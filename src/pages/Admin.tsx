@@ -37,8 +37,18 @@ const Admin = () => {
   const [hackathonTeams, setHackathonTeams] = useState<any[]>([]);
   const [selectedApp, setSelectedApp] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [configError, setConfigError] = useState(false);
 
   useEffect(() => {
+    // Verify Supabase Config
+    const url = import.meta.env.VITE_SUPABASE_URL;
+    const key = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    
+    if (!url || url.includes('placeholder') || !key || key.includes('your-anon-key')) {
+      setConfigError(true);
+      return;
+    }
+
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
@@ -166,6 +176,21 @@ const Admin = () => {
     setActiveTab(tab);
     fetchData(tab);
   };
+
+  if (configError) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-destructive/10 border border-destructive/20 p-8 rounded-3xl text-center">
+          <XCircle className="mx-auto text-destructive mb-4" size={48} />
+          <h2 className="text-xl font-bold mb-2 uppercase tracking-tight">Configuration Missing</h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            Supabase environment variables are not set. Please add <strong>VITE_SUPABASE_URL</strong> and <strong>VITE_SUPABASE_ANON_KEY</strong> to your Vercel Dashboard settings and redeploy.
+          </p>
+          <button onClick={() => window.location.reload()} className="px-6 py-2 bg-secondary rounded-xl text-xs font-bold uppercase">Check Again</button>
+        </div>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return (
