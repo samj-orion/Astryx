@@ -574,6 +574,9 @@ const Index = () => {
             © 2026 <span className="text-primary font-bold">ASTRYX</span>. All rights reserved.
           </span>
           <div className="flex items-center gap-6">
+            <Link to="/admin" className="text-[10px] font-mono font-bold text-muted-foreground hover:text-primary tracking-widest uppercase transition-colors">
+              [ System Core ]
+            </Link>
             <a href="#" className="w-10 h-10 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-all">
               <Github size={20} />
             </a>
