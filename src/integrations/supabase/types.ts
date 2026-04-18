@@ -14,30 +14,111 @@ export type Database = {
   }
   public: {
     Tables: {
+      applications: {
+        Row: {
+          id: string
+          app_id: string
+          first_name: string
+          last_name: string
+          email: string
+          college: string
+          branch: string
+          year: string
+          experience: string | null
+          interests: string[] | null
+          status: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          app_id: string
+          first_name: string
+          last_name: string
+          email: string
+          college: string
+          branch: string
+          year: string
+          experience?: string | null
+          interests?: string[] | null
+          status?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          app_id?: string
+          first_name?: string
+          last_name?: string
+          email?: string
+          college?: string
+          branch?: string
+          year?: string
+          experience?: string | null
+          interests?: string[] | null
+          status?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       club_members: {
         Row: {
           created_at: string
           id: string
           member_id: string
           name: string
-          password_hash: string
           role: string
+          can_write_post: boolean
+          can_manage_events: boolean
+          can_take_attendance: boolean
         }
         Insert: {
           created_at?: string
           id?: string
           member_id: string
           name: string
-          password_hash: string
           role?: string
+          can_write_post?: boolean
+          can_manage_events?: boolean
+          can_take_attendance?: boolean
         }
         Update: {
           created_at?: string
           id?: string
           member_id?: string
           name?: string
-          password_hash?: string
           role?: string
+          can_write_post?: boolean
+          can_manage_events?: boolean
+          can_take_attendance?: boolean
+        }
+        Relationships: []
+      }
+      events: {
+        Row: {
+          id: string
+          title: string
+          date: string
+          location: string
+          category: string
+          description: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          date: string
+          location: string
+          category: string
+          description?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          date?: string
+          location?: string
+          category?: string
+          description?: string | null
+          created_at?: string
         }
         Relationships: []
       }
@@ -208,6 +289,42 @@ export type Database = {
           },
         ]
       }
+      hackathon_teams: {
+        Row: {
+          id: string
+          registration_id: string
+          team_name: string
+          l_name: string
+          l_email: string
+          status: string
+          score: number
+          rank_number: number | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          registration_id: string
+          team_name: string
+          l_name: string
+          l_email: string
+          status?: string
+          score?: number
+          rank_number?: number | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          registration_id?: string
+          team_name?: string
+          l_name?: string
+          l_email?: string
+          status?: string
+          score?: number
+          rank_number?: number | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       member_tasks: {
         Row: {
           assigned_by: string | null
@@ -252,6 +369,57 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          id: string
+          target_id: string | null
+          content: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          target_id?: string | null
+          content: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          target_id?: string | null
+          content?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      posts: {
+        Row: {
+          id: string
+          title: string
+          content: string
+          author_name: string
+          cover_emoji: string
+          tags: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          content: string
+          author_name: string
+          cover_emoji?: string
+          tags?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          content?: string
+          author_name?: string
+          cover_emoji?: string
+          tags?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -288,7 +456,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "member" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -416,7 +584,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "member", "user"],
     },
   },
 } as const
