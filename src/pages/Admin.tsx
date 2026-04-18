@@ -1,0 +1,498 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { 
+  Shield, 
+  LogOut, 
+  LayoutDashboard, 
+  Users, 
+  Trophy, 
+  Settings, 
+  Bell, 
+  CheckCircle, 
+  XCircle, 
+  Eye, 
+  UserPlus, 
+  ClipboardCheck,
+  Search,
+  MoreVertical,
+  ChevronRight,
+  Globe,
+  Loader2,
+  Trash2
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/lib/supabase';
+
+const Admin = () => {
+  const navigate = useNavigate();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [activeTab, setActiveTab] = useState('apps');
+  const [isLoading, setIsLoading] = useState(false);
+  const [loginData, setLoginData] = useState({ username: '', password: '' });
+  const [loginError, setLoginError] = useState('');
+  
+  // Data states
+  const [applications, setApplications] = useState<any[]>([]);
+  const [members, setMembers] = useState<any[]>([]);
+  const [hackathonTeams, setHackathonTeams] = useState<any[]>([]);
+  const [selectedApp, setSelectedApp] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        const { data: roles } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', session.user.id)
+          .eq('role', 'admin')
+          .single();
+        
+        if (roles) {
+          setIsAuthenticated(true);
+          fetchData('apps');
+        }
+      }
+    };
+    checkSession();
+  }, []);
+
+  const fetchData = async (tab: string) => {
+    setIsLoading(true);
+    try {
+      if (tab === 'apps') {
+        const { data } = await supabase.from('applications').select('*').order('created_at', { ascending: false });
+        setApplications(data || []);
+      } else if (tab === 'members') {
+        const { data } = await supabase.from('club_members').select('*').order('created_at', { ascending: false });
+        setMembers(data || []);
+      } else if (tab === 'hackathon') {
+        const { data } = await supabase.from('hackathon_teams').select('*').order('created_at', { ascending: false });
+        setHackathonTeams(data || []);
+      } else if (tab === 'notifications') {
+        const { data } = await supabase.from('notifications').select('*').order('created_at', { ascending: false });
+        setNotifications(data || []);
+      }
+    } catch (err: any) {
+      console.error('Error fetching data:', err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [notifTarget, setNotifTarget] = useState('all');
+  const [notifContent, setNotifContent] = useState('');
+
+  const handleUpdateRole = async (memberId: string, currentRole: string) => {
+    const newRole = prompt(`Update role for ${memberId}:`, currentRole);
+    if (newRole === null || newRole === currentRole) return;
+    const { error } = await supabase.from('club_members').update({ role: newRole }).eq('member_id', memberId);
+    if (!error) fetchData('members');
+  };
+
+  const toggleAccess = async (memberId: string, field: string, currentState: boolean) => {
+    const { error } = await supabase.from('club_members').update({ [field]: !currentState }).eq('member_id', memberId);
+    if (!error) fetchData('members');
+  };
+
+  const sendNotification = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!notifContent) return;
+    const { error } = await supabase.from('notifications').insert({
+      target_id: notifTarget === 'all' ? null : notifTarget,
+      content: notifContent
+    });
+    if (!error) {
+      setNotifContent('');
+      fetchData('notifications');
+    }
+  };
+
+  const deleteNotif = async (id: number) => {
+    if (!confirm('Delete notification?')) return;
+    await supabase.from('notifications').delete().eq('id', id);
+    fetchData('notifications');
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError('');
+    setIsLoading(true);
+    try {
+      // 1. Sign in with Supabase Auth
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: loginData.username, // Assuming email is used as username
+        password: loginData.password
+      });
+
+      if (authError) {
+        setLoginError(authError.message);
+        return;
+      }
+
+      // 2. Verify Admin Role
+      if (authData.user) {
+        const { data: roleData, error: roleError } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', authData.user.id)
+          .eq('role', 'admin')
+          .single();
+
+        if (roleError || !roleData) {
+          await supabase.auth.signOut();
+          setLoginError("Access Denied: You do not have administrator privileges.");
+        } else {
+          setIsAuthenticated(true);
+          fetchData('apps');
+        }
+      }
+    } catch (e) {
+      setLoginError("An unexpected error occurred.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setIsAuthenticated(false);
+    navigate('/admin');
+  };
+
+  const switchTab = (tab: string) => {
+    setActiveTab(tab);
+    fetchData(tab);
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6 relative overflow-hidden">
+        <div className="absolute inset-0 grid-bg opacity-10"></div>
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-md bg-card border border-border rounded-3xl p-10 shadow-2xl relative z-10"
+        >
+          <div className="text-center mb-10">
+            <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
+              <Shield size={32} />
+            </div>
+            <h2 className="text-2xl font-mono font-bold text-primary tracking-tighter uppercase">// System Core</h2>
+            <p className="text-muted-foreground text-xs mt-1 font-mono uppercase tracking-widest opacity-50">Secure Admin Gateway</p>
+          </div>
+
+          {loginError && (
+            <div className="bg-destructive/10 border border-destructive/20 text-destructive text-xs p-4 rounded-xl mb-8 flex items-center gap-3">
+              <XCircle size={16} />
+              {loginError}
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-6">
+            <div className="space-y-2">
+              <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1">Admin Identity</label>
+              <input 
+                type="text" 
+                placeholder="Username" 
+                className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 outline-none focus:border-primary transition-all font-mono text-sm"
+                value={loginData.username}
+                onChange={e => setLoginData({...loginData, username: e.target.value})}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1">Access Key</label>
+              <input 
+                type="password" 
+                placeholder="Password" 
+                className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 outline-none focus:border-primary transition-all font-mono text-sm"
+                value={loginData.password}
+                onChange={e => setLoginData({...loginData, password: e.target.value})}
+                required
+              />
+            </div>
+            <button 
+              type="submit" 
+              disabled={isLoading}
+              className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-xl shadow-[0_10px_30px_rgba(175,85,50,0.3)] hover:shadow-primary/40 transition-all flex items-center justify-center gap-2"
+            >
+              {isLoading ? <Loader2 size={20} className="animate-spin" /> : 'AUTHENTICATE'}
+            </button>
+          </form>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground font-display pb-20">
+      <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link to="/" className="text-lg font-mono font-bold tracking-widest text-primary text-glow flex items-center gap-2">
+            <Shield size={20} /> ASTRYX ADMIN
+          </Link>
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={handleLogout}
+              className="text-[10px] font-bold px-4 py-2 bg-destructive/5 text-destructive border border-destructive/20 rounded-lg hover:bg-destructive hover:text-white transition-all flex items-center gap-2 uppercase tracking-widest font-mono"
+            >
+              <LogOut size={14} /> Terminate Session
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <main className="max-w-7xl mx-auto px-6 py-12">
+        <div className="flex flex-wrap gap-2 mb-10 border-b border-border overflow-x-auto no-scrollbar">
+          {[
+            { id: 'apps', name: 'Applications', icon: <UserPlus size={16} /> },
+            { id: 'members', name: 'Members', icon: <Users size={16} /> },
+            { id: 'hackathon', name: 'Hackathon', icon: <Trophy size={16} /> },
+            { id: 'notifications', name: 'Broadcast', icon: <Bell size={16} /> },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => switchTab(tab.id)}
+              className={`flex items-center gap-2 px-6 py-4 text-xs font-bold font-mono uppercase tracking-widest transition-all border-b-2 whitespace-nowrap ${activeTab === tab.id ? 'text-primary border-primary' : 'text-muted-foreground border-transparent hover:text-foreground'}`}
+            >
+              {tab.icon}
+              {tab.name}
+            </button>
+          ))}
+        </div>
+
+        <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+          
+          {/* APPLICATIONS TAB */}
+          {activeTab === 'apps' && (
+            <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xl">
+              <div className="p-6 border-b border-border flex items-center justify-between">
+                <h2 className="text-sm font-mono font-bold text-primary uppercase tracking-widest">// Join Requests</h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-background/50">
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Applicant</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Background</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Experience</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Status</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {applications.map((app) => (
+                      <tr key={app.id} className="hover:bg-primary/5 transition-colors group">
+                        <td className="px-6 py-4">
+                          <div className="font-bold text-sm">{app.first_name} {app.last_name}</div>
+                          <div className="text-[10px] font-mono text-muted-foreground uppercase">{app.app_id}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="text-xs font-bold">{app.college}</div>
+                          <div className="text-[10px] text-muted-foreground font-mono">{app.branch} · Y{app.year}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="text-xs text-primary font-bold">{app.experience}</div>
+                          <div className="text-[10px] text-muted-foreground line-clamp-1 max-w-[200px]">{app.interests?.join(', ')}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`px-2 py-0.5 rounded text-[8px] font-mono font-bold uppercase border ${app.status === 'accepted' ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-yellow-500/10 border-yellow-500/20 text-yellow-500'}`}>
+                            {app.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                             <button className="p-2 hover:bg-background rounded-lg transition-all text-muted-foreground" onClick={() => { setSelectedApp(app); setIsModalOpen(true); }}>
+                               <Eye size={16} />
+                             </button>
+                             {app.status === 'pending' && (
+                               <button className="px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded font-mono text-[10px] font-bold uppercase hover:bg-primary hover:text-primary-foreground transition-all">Accept</button>
+                             )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* MEMBERS TAB */}
+          {activeTab === 'members' && (
+            <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xl">
+              <div className="p-6 border-b border-border flex items-center justify-between">
+                <h2 className="text-sm font-mono font-bold text-primary uppercase tracking-widest">// Club Directory</h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-background/50">
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">ID / Name</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Role</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Blog</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Events</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Attendance</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground text-right">Permissions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {members.map((m) => (
+                      <tr key={m.id} className="hover:bg-primary/5 transition-colors">
+                        <td className="px-6 py-4">
+                          <div className="font-mono text-primary text-xs font-bold">{m.member_id}</div>
+                          <div className="font-bold text-sm">{m.name}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <button onClick={() => handleUpdateRole(m.member_id, m.role)} className="px-2 py-1 rounded bg-secondary border border-border text-[10px] font-bold hover:border-primary transition-all">
+                            {m.role}
+                          </button>
+                        </td>
+                        <td className="px-6 py-4">{m.can_write_post ? <CheckCircle className="text-primary" size={16} /> : <XCircle className="text-muted-foreground opacity-20" size={16} />}</td>
+                        <td className="px-6 py-4">{m.can_manage_events ? <CheckCircle className="text-accent" size={16} /> : <XCircle className="text-muted-foreground opacity-20" size={16} />}</td>
+                        <td className="px-6 py-4">{m.can_take_attendance ? <CheckCircle className="text-purple-400" size={16} /> : <XCircle className="text-muted-foreground opacity-20" size={16} />}</td>
+                        <td className="px-6 py-4 text-right space-x-1">
+                          <button onClick={() => toggleAccess(m.member_id, 'can_write_post', m.can_write_post)} className="px-2 py-1 border border-border rounded text-[8px] font-bold uppercase hover:border-primary">Post</button>
+                          <button onClick={() => toggleAccess(m.member_id, 'can_manage_events', m.can_manage_events)} className="px-2 py-1 border border-border rounded text-[8px] font-bold uppercase hover:border-accent">Evt</button>
+                          <button onClick={() => toggleAccess(m.member_id, 'can_take_attendance', m.can_take_attendance)} className="px-2 py-1 border border-border rounded text-[8px] font-bold uppercase hover:border-purple-400">Att</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* HACKATHON TAB */}
+          {activeTab === 'hackathon' && (
+            <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xl">
+               <div className="p-6 border-b border-border">
+                <h2 className="text-sm font-mono font-bold text-primary uppercase tracking-widest">// Hackathon Teams</h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-background/50">
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Team</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Leader</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Stats</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Status</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {hackathonTeams.map((t) => (
+                      <tr key={t.id} className="hover:bg-primary/5 transition-colors">
+                        <td className="px-6 py-4">
+                          <div className="font-mono text-primary text-xs font-bold">{t.registration_id}</div>
+                          <div className="font-bold text-sm">{t.team_name}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="text-xs font-bold">{t.l_name}</div>
+                          <div className="text-[10px] text-muted-foreground font-mono">{t.l_email}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="text-xs">Score: <span className="font-bold text-primary">{t.score || '-'}</span></div>
+                          <div className="text-[10px] text-muted-foreground uppercase font-mono">Rank: {t.rank_number || '-'}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`px-2 py-0.5 rounded text-[8px] font-mono font-bold uppercase border ${t.status === 'confirmed' ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-accent/10 border-accent/20 text-accent'}`}>
+                            {t.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <button className="px-3 py-1.5 border border-border rounded font-mono text-[10px] font-bold uppercase hover:border-primary transition-all">Manage</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* NOTIFICATIONS TAB */}
+          {activeTab === 'notifications' && (
+            <div className="grid lg:grid-cols-2 gap-8">
+              <div className="bg-card border border-border rounded-2xl p-8 shadow-xl">
+                <h2 className="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-8">// Broadcast Control</h2>
+                <form onSubmit={sendNotification} className="space-y-6">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1">Target Audience</label>
+                    <select 
+                      className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-sm outline-none focus:border-primary font-mono appearance-none"
+                      value={notifTarget}
+                      onChange={e => setNotifTarget(e.target.value)}
+                    >
+                      <option value="all">BROADCAST TO ALL MEMBERS</option>
+                      {members.map(m => (
+                        <option key={m.member_id} value={m.member_id}>{m.name} ({m.member_id})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1">Message Content</label>
+                    <textarea 
+                      rows={5}
+                      placeholder="Enter broadcast message here..."
+                      className="w-full bg-secondary border border-border rounded-xl px-5 py-4 text-sm outline-none focus:border-primary transition-all"
+                      value={notifContent}
+                      onChange={e => setNotifContent(e.target.value)}
+                    />
+                  </div>
+                  <button className="w-full py-4 bg-primary text-primary-foreground font-bold rounded-xl shadow-lg hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
+                    <Bell size={18} /> SEND NOTIFICATION
+                  </button>
+                </form>
+              </div>
+
+              <div className="bg-card border border-border rounded-2xl p-8 shadow-xl">
+                <h2 className="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-8">// Transmission History</h2>
+                <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                  {notifications.map((n) => (
+                    <div key={n.id} className="p-4 rounded-xl bg-secondary border border-border relative group">
+                      <div className="flex justify-between items-start mb-2">
+                        <span className="text-[10px] font-mono text-primary font-bold uppercase">{n.target_id || 'Global Broadcast'}</span>
+                        <span className="text-[9px] text-muted-foreground font-mono">{new Date(n.created_at).toLocaleString()}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed pr-8">{n.content}</p>
+                      <button onClick={() => deleteNotif(n.id)} className="absolute top-4 right-4 text-destructive opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                  {notifications.length === 0 && (
+                    <div className="py-20 text-center text-muted-foreground font-mono text-xs uppercase opacity-40">No records found</div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* Detail Modal (Simplified for restoration) */}
+      <AnimatePresence>
+        {isModalOpen && selectedApp && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="bg-card border border-border rounded-3xl p-8 max-w-lg w-full shadow-2xl"
+            >
+              <h3 className="text-xl font-bold mb-4">{selectedApp.first_name} {selectedApp.last_name}</h3>
+              <p className="text-sm text-muted-foreground mb-6">{selectedApp.experience}</p>
+              <button onClick={() => setIsModalOpen(false)} className="w-full py-3 bg-secondary rounded-xl font-bold uppercase tracking-widest text-xs">Close</button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default Admin;

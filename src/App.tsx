@@ -1,0 +1,47 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+
+import Index from "./pages/Index";
+import Join from "./pages/Join";
+import Admin from "./pages/Admin";
+import MemberLogin from "./pages/MemberLogin";
+import MemberDashboard from "./pages/MemberDashboard";
+import HackathonLogin from "./pages/HackathonLogin";
+import HackathonDashboard from "./pages/HackathonDashboard";
+import HackathonRegister from "./pages/HackathonRegister";
+import Attendance from "./pages/Attendance";
+import ManageEvents from "./pages/ManageEvents";
+import WriteBlog from "./pages/WriteBlog";
+import NotFound from "./pages/NotFound";
+
+const queryClient = new QueryClient();
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <Toaster />
+      <Sonner />
+      <Router>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/join" element={<Join />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/member-login" element={<MemberLogin />} />
+          <Route path="/member-dashboard" element={<MemberDashboard />} />
+          <Route path="/hackathon-login" element={<HackathonLogin />} />
+          <Route path="/hackathon-dashboard" element={<HackathonDashboard />} />
+          <Route path="/hackathon-register" element={<HackathonRegister />} />
+          <Route path="/attendance" element={<Attendance />} />
+          <Route path="/manage-events" element={<ManageEvents />} />
+          <Route path="/write-blog" element={<WriteBlog />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Router>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
+export default App;

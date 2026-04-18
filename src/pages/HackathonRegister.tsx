@@ -1,0 +1,409 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { 
+  Users, 
+  ChevronLeft, 
+  Zap, 
+  Calendar, 
+  MapPin, 
+  ChevronRight,
+  User,
+  Building,
+  Loader2,
+  AlertCircle,
+  CreditCard,
+  CircleDot,
+  Upload,
+  FileText
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const HackathonRegister = () => {
+  const [teamSize, setTeamSize] = useState<number>(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successData, setSuccessData] = useState<any>(null);
+  const [error, setError] = useState('');
+  const [isMember, setIsMember] = useState(false);
+  const [paymentSlip, setPaymentSlip] = useState<File | null>(null);
+  
+  const [formData, setFormData] = useState({
+    team_name: '',
+    payment_ref: '',
+    l_name: '',
+    l_email: '',
+    l_phone: '',
+    l_college: '',
+    l_member_id: '',
+    m2_name: '', m2_email: '', m2_phone: '', m2_college: '',
+    m3_name: '', m3_email: '', m3_phone: '', m3_college: '',
+    m4_name: '', m4_email: '', m4_phone: '', m4_college: ''
+  });
+
+  useEffect(() => {
+    // Pre-fill from member session if exists
+    try {
+      const raw = localStorage.getItem('club_member');
+      if (raw) {
+        const m = JSON.parse(raw);
+        if (m && m.member_id) {
+          setIsMember(true);
+          setFormData(prev => ({
+            ...prev,
+            l_name: m.name || '',
+            l_email: m.email || '',
+            l_member_id: m.member_id || ''
+          }));
+        }
+      }
+    } catch (e) {}
+  }, []);
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!teamSize) {
+      setError('Please select your team size.');
+      return;
+    }
+    if (!paymentSlip) {
+      setError('Please upload your payment slip.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError('');
+
+    try {
+      const fd = new FormData();
+      fd.append('team_size', teamSize.toString());
+      
+      // Append basic form data
+      Object.entries(formData).forEach(([key, value]) => {
+        if (value) fd.append(key, value);
+      });
+
+      // Append payment slip
+      if (paymentSlip) {
+        fd.append('payment_slip', paymentSlip);
+      }
+
+      // Point back to the PHP backend
+      const res = await fetch('/hackathon_register.php', {
+        method: 'POST',
+        body: fd
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setSuccessData(data);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setError(data.message || 'Registration failed. Please try again.');
+      }
+    } catch (err) {
+      setError('Cannot connect to server. Ensure the site is hosted on a PHP server.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (successData) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0c] text-[#e5e7eb] flex items-center justify-center p-6 relative font-display">
+        <div className="absolute inset-0 grid-bg opacity-10 pointer-events-none"></div>
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="max-w-[580px] w-full bg-[#0f0f11] border border-[#202024] p-10 md:p-14 rounded-[1.25rem] text-center shadow-2xl relative"
+        >
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#32ffda] to-transparent"></div>
+          
+          <div className="w-20 h-20 bg-[#32ffda]/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-[#32ffda]/30 text-[#32ffda] shadow-[0_0_30px_rgba(50,255,218,0.2)]">
+            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 12 }}>
+              <Zap size={40} className="fill-[#32ffda]" />
+            </motion.div>
+          </div>
+          
+          <h2 className="text-[1.8rem] font-bold mb-4">🎉 Registration Successful!</h2>
+          <p className="text-[#71717a] text-[0.95rem] leading-relaxed mb-10 max-w-[420px] mx-auto">
+            Your team has been registered. Please save these details securely to access your team dashboard:
+          </p>
+
+          <div className="space-y-6 mb-12">
+            <div>
+              <div className="text-[0.8rem] text-[#71717a] font-mono uppercase tracking-widest mb-2">Team ID (for login):</div>
+              <div className="inline-block px-6 py-3 bg-[#32ffda]/[0.08] border border-[#32ffda]/20 rounded-lg font-mono text-xl font-bold text-[#32ffda] tracking-wider">
+                {successData.registration_id}
+              </div>
+            </div>
+            <div>
+              <div className="text-[0.8rem] text-[#71717a] font-mono uppercase tracking-widest mb-2">Password (DO NOT LOSE THIS!):</div>
+              <div className="inline-block px-6 py-3 bg-[#f59e0b]/[0.08] border border-[#f59e0b]/20 rounded-lg font-mono text-xl font-bold text-[#f59e0b] tracking-wider">
+                {successData.team_password}
+              </div>
+            </div>
+          </div>
+
+          <p className="text-[#71717a] text-[0.85rem] mb-10 border-t border-[#202024] pt-8">
+            We will review your payment reference. You can now log into your team dashboard.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link to="/hackathon-login" className="px-8 py-3.5 bg-[#32ffda] text-[#0a0a0c] font-bold rounded-lg shadow-lg hover:shadow-[#32ffda]/30 transition-all flex items-center justify-center gap-2">
+              Go to Team Login <ChevronRight size={18} />
+            </Link>
+            <Link to="/" className="px-8 py-3.5 border border-[#202024] text-[#71717a] font-bold rounded-lg hover:text-[#e5e7eb] hover:border-[#3f3f46] transition-all">
+              Back to Home
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0c] text-[#e5e7eb] font-display selection:bg-primary/30 relative overflow-x-hidden">
+      <nav className="sticky top-0 z-50 border-b border-[#202024]/60 bg-[#0a0a0c]/85 backdrop-blur-xl">
+        <div className="max-w-[1000px] mx-auto px-6 h-[60px] flex items-center justify-between">
+          <Link to="/" className="text-xl font-mono font-bold tracking-widest text-[#32ffda]">ASTRYX</Link>
+          <Link to="/" className="flex items-center gap-1.5 text-[0.85rem] text-[#71717a] hover:text-[#32ffda] transition-colors font-mono uppercase">
+            <ChevronLeft size={16} /> Back to Events
+          </Link>
+        </div>
+      </nav>
+
+      {/* Banner */}
+      <div className="relative py-16 md:py-20 bg-gradient-to-br from-[#0a0a0c] to-[#121214] border-b border-[#202024] text-center px-6">
+        <div className="absolute inset-0 grid-bg opacity-10 pointer-events-none"></div>
+        <div className="relative z-10 max-w-[700px] mx-auto">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#32ffda]/30 bg-[#32ffda]/[0.06] font-mono text-[0.78rem] text-[#32ffda] mb-6">
+            <CircleDot size={10} className="fill-[#32ffda] animate-pulse" /> Registration Open
+          </div>
+          <h1 className="text-3xl md:text-[2.8rem] font-bold tracking-tight mb-4">
+            Astryx <span className="gradient-text">Hackathon 2026</span>
+          </h1>
+          <p className="text-[#71717a] text-[0.95rem] mb-10">48 hours. No rules. Just build. Compete with your team and win amazing prizes.</p>
+          
+          <div className="flex flex-wrap justify-center gap-6 text-[0.875rem] text-[#71717a] font-mono uppercase tracking-wider">
+            <span className="flex items-center gap-2"><Calendar size={15} className="text-[#32ffda]" /> April 19–20, 2026</span>
+            <span className="flex items-center gap-2"><MapPin size={15} className="text-[#32ffda]" /> Main Auditorium</span>
+            <span className="flex items-center gap-2"><Users size={15} className="text-[#32ffda]" /> Teams of 2–4</span>
+          </div>
+        </div>
+      </div>
+
+      <main className="max-w-[750px] mx-auto px-6 py-12 md:py-16">
+        {isMember && (
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 p-4 rounded-xl border border-[#32ffda]/30 bg-[#32ffda]/[0.05] flex items-center gap-4">
+            <div className="text-xl">🎖️</div>
+            <div className="flex-1">
+              <strong className="text-[#32ffda] text-[0.875rem] block">Registering as Astryx Club Member</strong>
+              <p className="text-[#71717a] text-[0.78rem] mt-0.5">Your leader details have been pre-filled. You can still edit them below.</p>
+            </div>
+            <Link to="/member-dashboard" className="text-[#71717a] text-[0.8rem] hover:text-[#e5e7eb] transition-colors font-mono">← Dashboard</Link>
+          </motion.div>
+        )}
+
+        {error && (
+          <div className="mb-6 p-4 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/20 text-[#ef4444] text-[0.875rem] flex items-center gap-3">
+            <AlertCircle size={18} /> {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Team Info */}
+          <div className="bg-[#0f0f11] border border-[#202024] p-8 rounded-[1.25rem] shadow-xl">
+            <h3 className="flex items-center gap-2 font-mono text-[0.9rem] font-bold text-[#32ffda] mb-8">
+              <Users size={16} /> // Team Details
+            </h3>
+            <div className="grid gap-6">
+              <div className="space-y-2">
+                <label className="text-[0.8rem] font-mono text-[#71717a]">Team Name <span className="text-[#ef4444]">*</span></label>
+                <input 
+                  type="text" 
+                  placeholder="e.g. Binary Wolves" 
+                  required 
+                  className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all"
+                  value={formData.team_name}
+                  onChange={e => handleInputChange('team_name', e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[0.8rem] font-mono text-[#71717a]">Team Size <span className="text-[#ef4444]">*</span></label>
+                <div className="relative">
+                  <select 
+                    required 
+                    className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] appearance-none cursor-pointer"
+                    value={teamSize || ''}
+                    onChange={e => setTeamSize(parseInt(e.target.value))}
+                  >
+                    <option value="">Select size...</option>
+                    <option value="2">2 Members</option>
+                    <option value="3">3 Members</option>
+                    <option value="4">4 Members</option>
+                  </select>
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#71717a]">
+                    <ChevronRight size={14} className="rotate-90" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Team Leader */}
+          <div className="bg-[#0f0f11] border border-[#202024] p-8 rounded-[1.25rem] shadow-xl">
+            <h3 className="flex items-center gap-2 font-mono text-[0.9rem] font-bold text-[#32ffda] mb-8">
+              <Zap size={16} /> // Team Leader (Member 1)
+            </h3>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-[0.8rem] font-mono text-[#71717a]">Full Name <span className="text-[#ef4444]">*</span></label>
+                <input type="text" placeholder="Full name" required className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all" value={formData.l_name} onChange={e => handleInputChange('l_name', e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[0.8rem] font-mono text-[#71717a]">Email <span className="text-[#ef4444]">*</span></label>
+                <input type="email" placeholder="email@example.com" required className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all" value={formData.l_email} onChange={e => handleInputChange('l_email', e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[0.8rem] font-mono text-[#71717a]">Phone <span className="text-[#ef4444]">*</span></label>
+                <input type="tel" placeholder="+91 XXXXX XXXXX" required className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all" value={formData.l_phone} onChange={e => handleInputChange('l_phone', e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[0.8rem] font-mono text-[#71717a]">College / University <span className="text-[#ef4444]">*</span></label>
+                <input type="text" placeholder="Institution name" required className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all" value={formData.l_college} onChange={e => handleInputChange('l_college', e.target.value)} />
+              </div>
+              {formData.l_member_id && (
+                <div className="md:col-span-2 space-y-2">
+                  <label className="text-[0.8rem] font-mono text-[#32ffda]">Member ID (auto-linked)</label>
+                  <input type="text" readOnly className="w-full bg-[#32ffda]/[0.05] border border-[#32ffda]/30 rounded-lg px-4 py-3 text-[0.95rem] text-[#32ffda] cursor-default" value={formData.l_member_id} />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Member 2-4 (Dynamic) */}
+          <AnimatePresence>
+            {[2, 3, 4].map(num => (
+              teamSize >= num && (
+                <motion.div 
+                  key={num} 
+                  initial={{ opacity: 0, height: 0 }} 
+                  animate={{ opacity: 1, height: 'auto' }} 
+                  exit={{ opacity: 0, height: 0 }}
+                  className="bg-[#121214] border border-[#202024] p-8 rounded-[1rem] shadow-lg"
+                >
+                  <h3 className="flex items-center gap-2 font-mono text-[0.8rem] font-bold text-[#71717a] mb-6">
+                    <User size={14} /> // Member {num}
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-[0.75rem] font-mono text-[#71717a]">Full Name</label>
+                      <input type="text" placeholder="Full name" className="w-full bg-[#0d0d0d] border border-[#202024] rounded-lg px-4 py-2.5 text-[0.9rem] outline-none focus:border-[#32ffda]" value={(formData as any)[`m${num}_name`]} onChange={e => handleInputChange(`m${num}_name`, e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-[0.75rem] font-mono text-[#71717a]">Email</label>
+                      <input type="email" placeholder="email@example.com" className="w-full bg-[#0d0d0d] border border-[#202024] rounded-lg px-4 py-2.5 text-[0.9rem] outline-none focus:border-[#32ffda]" value={(formData as any)[`m${num}_email`]} onChange={e => handleInputChange(`m${num}_email`, e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-[0.75rem] font-mono text-[#71717a]">Phone</label>
+                      <input type="tel" placeholder="+91 XXXXX XXXXX" className="w-full bg-[#0d0d0d] border border-[#202024] rounded-lg px-4 py-2.5 text-[0.9rem] outline-none focus:border-[#32ffda]" value={(formData as any)[`m${num}_phone`]} onChange={e => handleInputChange(`m${num}_phone`, e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-[0.75rem] font-mono text-[#71717a]">College / University</label>
+                      <input type="text" placeholder="Institution name" className="w-full bg-[#0d0d0d] border border-[#202024] rounded-lg px-4 py-2.5 text-[0.9rem] outline-none focus:border-[#32ffda]" value={(formData as any)[`m${num}_college`]} onChange={e => handleInputChange(`m${num}_college`, e.target.value)} />
+                    </div>
+                  </div>
+                </motion.div>
+              )
+            ))}
+          </AnimatePresence>
+
+          {/* Payment Section */}
+          <AnimatePresence>
+            {teamSize >= 2 && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-[#0f0f11] border border-[#202024] p-8 rounded-[1.25rem] shadow-xl text-center">
+                <h3 className="flex items-center justify-center gap-2 font-mono text-[0.9rem] font-bold text-[#32ffda] mb-8">
+                  <CreditCard size={16} /> // Registration Fee Payment
+                </h3>
+                
+                <div className="inline-block px-8 py-5 bg-[#32ffda]/[0.05] border border-dashed border-[#32ffda]/40 rounded-xl mb-6">
+                  <div className="text-3xl font-mono font-bold text-[#32ffda]">Total: ₹200</div>
+                  <p className="text-[#71717a] text-[0.75rem] mt-1 font-mono uppercase tracking-widest">Fixed fee per team</p>
+                </div>
+
+                <p className="text-[#71717a] text-[0.9rem] mb-8 max-w-[450px] mx-auto leading-relaxed">
+                  Please pay the exact registration fee by scanning the QR code below. Then enter your transaction reference ID.
+                </p>
+
+                <div className="mb-8">
+                  <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=AstryxHackathon2026" alt="QR" className="w-48 h-48 mx-auto rounded-xl border-2 border-[#202024] p-2 bg-white" />
+                </div>
+
+                <div className="text-left space-y-2 max-w-[450px] mx-auto">
+                  <label className="text-[0.8rem] font-mono text-[#71717a]">Transaction Reference ID <span className="text-[#ef4444]">*</span></label>
+                  <input 
+                    type="text" 
+                    placeholder="e.g. UPI Ref ID or Transaction No." 
+                    required 
+                    className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] mb-6"
+                    value={formData.payment_ref}
+                    onChange={e => handleInputChange('payment_ref', e.target.value)}
+                  />
+
+                  <div className="space-y-2">
+                    <label className="text-[0.8rem] font-mono text-[#71717a]">Upload Payment Slip / Screenshot <span className="text-[#ef4444]">*</span></label>
+                    <div className="relative">
+                      <input 
+                        type="file" 
+                        accept="image/*,.pdf"
+                        required
+                        className="hidden" 
+                        id="slip-upload"
+                        onChange={e => setPaymentSlip(e.target.files?.[0] || null)}
+                      />
+                      <label 
+                        htmlFor="slip-upload"
+                        className={`w-full flex items-center justify-center gap-3 px-4 py-8 border-2 border-dashed rounded-xl cursor-pointer transition-all ${paymentSlip ? 'border-[#32ffda] bg-[#32ffda]/5 text-[#32ffda]' : 'border-[#202024] hover:border-[#32ffda]/40 text-[#71717a]'}`}
+                      >
+                        {paymentSlip ? (
+                          <>
+                            <FileText size={24} />
+                            <div className="text-left">
+                              <div className="text-[0.9rem] font-bold truncate max-w-[200px]">{paymentSlip.name}</div>
+                              <div className="text-[0.7rem] opacity-70">File selected successfully</div>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <Upload size={24} />
+                            <div className="text-left">
+                              <div className="text-[0.9rem] font-bold">Choose a file...</div>
+                              <div className="text-[0.7rem]">PNG, JPG or PDF (Max 5MB)</div>
+                            </div>
+                          </>
+                        )}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <button 
+            type="submit" 
+            disabled={isSubmitting}
+            className="w-full py-4 bg-[#32ffda] text-[#0a0a0c] font-bold rounded-lg shadow-[0_0_20px_rgba(50,255,218,0.3)] hover:shadow-[#32ffda]/40 transition-all flex items-center justify-center gap-2 text-lg disabled:opacity-50"
+          >
+            {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : 'Register Team →'}
+          </button>
+        </form>
+      </main>
+    </div>
+  );
+};
+
+export default HackathonRegister;

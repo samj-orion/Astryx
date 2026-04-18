@@ -1,0 +1,271 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { 
+  Trophy, 
+  LogOut, 
+  ChevronRight, 
+  Save, 
+  ExternalLink, 
+  ShieldCheck, 
+  Code2, 
+  FileText,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  Bell,
+  Users
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const HackathonDashboard = () => {
+  const navigate = useNavigate();
+  const [team, setTeam] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  
+  const [problemStatement, setProblemStatement] = useState('');
+  const [projectLink, setProjectLink] = useState('');
+
+  useEffect(() => {
+    const raw = localStorage.getItem('hackathon_team');
+    if (!raw) {
+      navigate('/hackathon-login');
+      return;
+    }
+    const parsed = JSON.parse(raw);
+    setTeam(parsed);
+    fetchFreshData(parsed.registration_id);
+  }, [navigate]);
+
+  const fetchFreshData = async (id: string) => {
+    try {
+      const res = await fetch('/hackathon_api.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'get_dashboard', registration_id: id })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setTeam(data.team);
+        localStorage.setItem('hackathon_team', JSON.stringify(data.team));
+        setProblemStatement(data.team.problem_statement || '');
+        setProjectLink(data.team.project_link || '');
+      }
+    } catch (e) {
+      console.error('Data fetch error', e);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+    try {
+      const res = await fetch('/hackathon_api.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_submission',
+          registration_id: team.registration_id,
+          problem_statement: problemStatement,
+          project_link: projectLink
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setShowToast(true);
+        setTimeout(() => setShowToast(false), 3000);
+      }
+    } catch (err) {
+      alert('Network error.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const logout = () => {
+    localStorage.removeItem('hackathon_team');
+    navigate('/hackathon-login');
+  };
+
+  if (!team) return null;
+
+  return (
+    <div className="min-h-screen bg-background text-foreground font-display pb-20">
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link to="/" className="text-xl font-mono font-bold tracking-widest text-primary">ASTRYX</Link>
+          <button 
+            onClick={logout}
+            className="flex items-center gap-2 px-4 py-1.5 rounded-lg border border-border text-xs font-bold text-muted-foreground hover:text-destructive hover:border-destructive transition-all font-mono"
+          >
+            LOGOUT <LogOut size={14} />
+          </button>
+        </div>
+      </nav>
+
+      <main className="max-w-7xl mx-auto px-6 pt-28">
+        
+        {/* Status Alert Banner */}
+        <AnimatePresence>
+          {team.notification && (
+            <motion.div 
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-10 p-5 rounded-2xl bg-accent/10 border border-accent/20 flex items-start gap-4 text-accent"
+            >
+              <Bell className="shrink-0 mt-1" size={20} />
+              <div>
+                <strong className="text-sm font-bold uppercase tracking-wider block mb-1">Important Notification</strong>
+                <p className="text-sm opacity-90">{team.notification}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Top Header Grid */}
+        <div className="grid lg:grid-cols-3 gap-6 mb-10">
+          <div className="lg:col-span-2 p-8 md:p-12 rounded-[2.5rem] bg-card border border-primary/20 shadow-2xl relative overflow-hidden flex flex-col justify-center">
+            <div className="absolute top-0 right-0 p-8 opacity-5">
+              <Trophy size={140} className="text-primary rotate-12" />
+            </div>
+            <div className="relative z-10 space-y-4">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+                {team.status} Team
+              </div>
+              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">
+                {team.team_name}
+              </h1>
+              <div className="flex items-center gap-4 text-sm font-mono text-muted-foreground">
+                <span className="flex items-center gap-2"><Code2 size={16} /> ID: {team.registration_id}</span>
+                <span className="flex items-center gap-2"><CheckCircle2 size={16} /> Verified Slot</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-rows-2 gap-4">
+            <div className="p-8 rounded-[2rem] bg-card border border-border flex flex-col justify-center items-center text-center group hover:border-primary/40 transition-all">
+              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Current Score</div>
+              <div className="text-5xl font-mono font-bold text-primary group-hover:scale-110 transition-transform">
+                {team.score || '—'}
+              </div>
+            </div>
+            <div className="p-8 rounded-[2rem] bg-card border border-border flex flex-col justify-center items-center text-center group hover:border-accent/40 transition-all">
+              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Global Rank</div>
+              <div className="text-5xl font-mono font-bold text-accent group-hover:scale-110 transition-transform">
+                {team.rank_number ? `#${team.rank_number}` : '—'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-10">
+          {/* Submission Form */}
+          <div className="lg:col-span-2">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-card border border-border rounded-[2.5rem] p-8 md:p-12 shadow-xl"
+            >
+              <h2 className="text-xl font-mono font-bold uppercase tracking-tight text-primary mb-8 flex items-center gap-3">
+                <FileText size={20} /> // Project Submission
+              </h2>
+              <p className="text-sm text-muted-foreground mb-10 leading-relaxed max-w-2xl">
+                Update your problem statement and final project link (GitHub/Drive/Video). You can update these details as many times as you need until the final submission deadline.
+              </p>
+
+              <form onSubmit={handleSave} className="space-y-8">
+                <div className="space-y-3">
+                  <label className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1">Problem Statement</label>
+                  <textarea 
+                    placeholder="Describe the problem you are solving and your technical approach…"
+                    required
+                    rows={6}
+                    className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm leading-relaxed"
+                    value={problemStatement}
+                    onChange={e => setProblemStatement(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-3">
+                  <label className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1">Project Link (GitHub / Drive)</label>
+                  <div className="relative group">
+                    <ExternalLink className="absolute left-6 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={18} />
+                    <input 
+                      type="url" 
+                      placeholder="https://github.com/your-team/repo"
+                      className="w-full bg-secondary border border-border rounded-2xl pl-16 pr-6 py-4 outline-none focus:border-primary transition-all text-sm font-mono"
+                      value={projectLink}
+                      onChange={e => setProjectLink(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <button 
+                  type="submit" 
+                  disabled={isSaving}
+                  className="px-10 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-xl hover:-translate-y-1 active:translate-y-0 transition-all flex items-center gap-3 disabled:opacity-50"
+                >
+                  {isSaving ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
+                  {isSaving ? 'SAVING...' : 'SAVE SUBMISSION'}
+                </button>
+              </form>
+            </motion.div>
+          </div>
+
+          {/* Side Info */}
+          <div className="space-y-8">
+            <div className="bg-card border border-border p-8 rounded-[2rem] shadow-lg">
+              <h3 className="text-sm font-mono font-bold uppercase tracking-widest text-primary mb-6 flex items-center gap-2">
+                <Users size={16} /> Team Composition
+              </h3>
+              <div className="space-y-4">
+                <div className="p-4 rounded-xl bg-secondary border border-border">
+                  <div className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Leader</div>
+                  <div className="font-bold text-sm">{team.l_name}</div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-4 rounded-xl bg-secondary border border-border text-center">
+                    <div className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Team Size</div>
+                    <div className="font-bold">{team.team_size}</div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-secondary border border-border text-center">
+                    <div className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Status</div>
+                    <div className={`font-bold text-[10px] uppercase tracking-tighter ${team.status === 'confirmed' ? 'text-primary' : 'text-accent'}`}>{team.status}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-8 rounded-[2rem] border-2 border-dashed border-border bg-primary/5 flex flex-col items-center text-center gap-4 group hover:border-primary/40 transition-all">
+              <ShieldCheck size={40} className="text-primary group-hover:scale-110 transition-transform" />
+              <div>
+                <h4 className="font-bold text-sm">Official Entry</h4>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">Verified Hackathon Participant</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Success Toast */}
+      <AnimatePresence>
+        {showToast && (
+          <motion.div 
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            className="fixed bottom-10 right-10 z-[100] px-6 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-2xl flex items-center gap-3 border border-white/20"
+          >
+            <CheckCircle2 size={20} />
+            Submission Saved Successfully!
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default HackathonDashboard;
