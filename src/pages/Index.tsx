@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 import { 
   Terminal, 
   Cpu, 
@@ -108,13 +109,13 @@ const Index = () => {
   const fetchPosts = async () => {
     setIsLoadingPosts(true);
     try {
-      const res = await fetch('/blog_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'list_posts' })
-      });
-      const d = await res.json();
-      if (d.success) setPosts(d.posts);
+      const { data, error } = await supabase
+        .from('posts')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      setPosts(data || []);
     } catch (e) {
       console.error('Failed to fetch posts', e);
     } finally {
@@ -125,13 +126,13 @@ const Index = () => {
   const fetchEvents = async () => {
     setIsLoadingEvents(true);
     try {
-      const res = await fetch('/events_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'list_events' })
-      });
-      const d = await res.json();
-      if (d.success) setEvents(d.events);
+      const { data, error } = await supabase
+        .from('events')
+        .select('*')
+        .order('date', { ascending: true });
+      
+      if (error) throw error;
+      setEvents(data || []);
     } catch (e) {
       console.error('Failed to fetch events', e);
     } finally {
