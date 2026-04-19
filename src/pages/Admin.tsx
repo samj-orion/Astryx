@@ -105,7 +105,12 @@ const Admin = () => {
     
     try {
       setIsLoading(true);
-      // 1. Update application status
+      
+      // 1. Generate a Member ID and a Unique Temporary Password
+      const memberId = 'AST-' + Math.floor(Math.random() * 900 + 100);
+      const tempPassword = Math.random().toString(36).slice(-8).toUpperCase();
+
+      // 2. Update application status
       const { error: appError } = await supabase
         .from('applications')
         .update({ status: 'accepted' })
@@ -113,21 +118,19 @@ const Admin = () => {
       
       if (appError) throw appError;
 
-      // 2. Generate a member ID
-      const memberId = 'AST-' + Math.floor(Math.random() * 900 + 100);
-
       // 3. Add to club_members
       const { error: memberError } = await supabase
         .from('club_members')
         .insert({
           member_id: memberId,
           name: app.name,
-          role: 'Member'
+          role: 'Member',
+          password_hash: tempPassword // Storing the generated password
         });
       
       if (memberError) throw memberError;
 
-      alert(`Application accepted! Member ID: ${memberId}`);
+      alert(`✅ Application Accepted!\n\nMember ID: ${memberId}\nTemporary Password: ${tempPassword}\n\nPlease provide these credentials to the new member.`);
       fetchData('apps');
       setIsModalOpen(false);
     } catch (err: any) {
@@ -149,6 +152,26 @@ const Admin = () => {
     const updateData: any = { [field]: !currentState };
     const { error } = await supabase.from('club_members').update(updateData).eq('member_id', memberId);
     if (!error) fetchData('members');
+  };
+
+  const handleResetPassword = async (memberId: string) => {
+    const newPassword = Math.random().toString(36).slice(-8).toUpperCase();
+    if (!confirm(`Are you sure you want to reset password for ${memberId}?\nNew password will be: ${newPassword}`)) return;
+    
+    try {
+      setIsLoading(true);
+      const { error } = await supabase
+        .from('club_members')
+        .update({ password_hash: newPassword })
+        .eq('member_id', memberId);
+        
+      if (error) throw error;
+      alert(`✅ Password reset successfully!\n\nNew Password: ${newPassword}`);
+    } catch (err: any) {
+      alert('Error resetting password: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const sendNotification = async (e: React.FormEvent) => {
@@ -441,6 +464,7 @@ const Admin = () => {
                           <button onClick={() => toggleAccess(m.member_id, 'can_write_post', m.can_write_post)} className="px-2 py-1 border border-border rounded text-[8px] font-bold uppercase hover:border-primary">Post</button>
                           <button onClick={() => toggleAccess(m.member_id, 'can_manage_events', m.can_manage_events)} className="px-2 py-1 border border-border rounded text-[8px] font-bold uppercase hover:border-accent">Evt</button>
                           <button onClick={() => toggleAccess(m.member_id, 'can_take_attendance', m.can_take_attendance)} className="px-2 py-1 border border-border rounded text-[8px] font-bold uppercase hover:border-purple-400">Att</button>
+                          <button onClick={() => handleResetPassword(m.member_id)} className="px-2 py-1 border border-destructive/30 rounded text-[8px] font-bold uppercase text-destructive hover:bg-destructive hover:text-white transition-all">Reset</button>
                         </td>
                       </tr>
                     ))}

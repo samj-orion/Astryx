@@ -22,6 +22,7 @@ export type Database = {
           name: string
           password: string | null
           role: string
+          password_hash: string | null
           can_write_post: boolean
           can_manage_events: boolean
           can_take_attendance: boolean
@@ -32,6 +33,7 @@ export type Database = {
           member_id: string
           name: string
           password?: string | null
+          password_hash?: string | null
           role?: string
           can_write_post?: boolean
           can_manage_events?: boolean
@@ -43,6 +45,7 @@ export type Database = {
           member_id?: string
           name?: string
           password?: string | null
+          password_hash?: string | null
           role?: string
           can_write_post?: boolean
           can_manage_events?: boolean
