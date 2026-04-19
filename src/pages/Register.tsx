@@ -7,8 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
-import { Rocket, Users, ArrowLeft } from "lucide-react";
+import { Rocket, Users, ArrowLeft, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import bcrypt from "bcryptjs";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -33,7 +34,12 @@ const Register = () => {
     if (!teamSize) return;
     setLoading(true);
     try {
+      const teamPass = Math.random().toString(36).slice(-8).toUpperCase();
+      const hashedPassword = bcrypt.hashSync(teamPass, 10);
+      const regId = 'H' + Math.floor(1000 + Math.random() * 9000);
+
       const { error } = await supabase.from("hackathon_registrations").insert({
+        registration_id: regId,
         team_name: formData.team_name,
         team_size: teamSize,
         l_name: formData.l_name,
@@ -44,10 +50,14 @@ const Register = () => {
         ...(teamSize >= 3 && { m3_name: formData.m3_name, m3_email: formData.m3_email, m3_phone: formData.m3_phone, m3_college: formData.m3_college }),
         ...(teamSize >= 4 && { m4_name: formData.m4_name, m4_email: formData.m4_email, m4_phone: formData.m4_phone, m4_college: formData.m4_college }),
         ...(teamSize >= 5 && { m5_name: formData.m5_name, m5_email: formData.m5_email, m5_phone: formData.m5_phone, m5_college: formData.m5_college }),
+        password: hashedPassword
       });
       if (error) throw error;
+      
+      alert(`✅ Registration Successful!\n\nTeam ID: ${regId}\nPassword: ${teamPass}\n\nPlease save these credentials to login.`);
+      
       toast({ title: "✅ Registration Successful!", description: "Your team has been registered for the hackathon." });
-      navigate("/");
+      navigate("/hackathon-login");
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {

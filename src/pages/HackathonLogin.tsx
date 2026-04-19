@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import bcrypt from 'bcryptjs';
 
 const HackathonLogin = () => {
   const navigate = useNavigate();
@@ -36,14 +37,15 @@ const HackathonLogin = () => {
         .from('hackathon_registrations')
         .select('*')
         .eq('registration_id', teamId.trim())
-        .eq('password', password)
-        .single();
+        .maybeSingle();
 
-      if (sbError || !data) {
-        setError('Invalid Team ID or Password.');
-      } else {
+      if (sbError) throw sbError;
+
+      if (data && bcrypt.compareSync(password, data.password || '')) {
         localStorage.setItem('hackathon_team', JSON.stringify(data));
         navigate('/hackathon-dashboard');
+      } else {
+        setError('Invalid Team ID or Password.');
       }
     } catch (err) {
       setError('Connection error. Please try again.');

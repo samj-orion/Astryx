@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import bcrypt from 'bcryptjs';
 
 const HackathonRegister = () => {
   const [teamSize, setTeamSize] = useState<number>(0);
@@ -82,6 +83,8 @@ const HackathonRegister = () => {
       const regId = 'ATX' + Math.floor(1000 + Math.random() * 9000);
       const teamPass = Math.random().toString(36).slice(-8).toUpperCase();
 
+      const hashedPassword = bcrypt.hashSync(teamPass, 10);
+
       const { data, error: sbError } = await supabase
         .from('hackathon_registrations')
         .insert([{
@@ -106,7 +109,7 @@ const HackathonRegister = () => {
           m4_college: formData.m4_college || null,
           status: 'pending',
           score: 0,
-          password: teamPass
+          password: hashedPassword
         }])
         .select()
         .single();

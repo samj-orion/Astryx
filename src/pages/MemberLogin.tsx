@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import bcrypt from 'bcryptjs';
 
 const MemberLogin = () => {
   const navigate = useNavigate();
@@ -54,9 +55,9 @@ const MemberLogin = () => {
         return;
       }
 
-      // Check if password matches either column
-      const matchesHash = member.password_hash === trimmedPass;
-      const matchesPass = member.password === trimmedPass;
+      // Check if password matches using bcrypt
+      const matchesHash = member.password_hash ? bcrypt.compareSync(trimmedPass, member.password_hash) : false;
+      const matchesPass = member.password === trimmedPass; // Still checking plain text for legacy/transition
 
       console.log('Password verification:', { matchesHash, matchesPass });
 

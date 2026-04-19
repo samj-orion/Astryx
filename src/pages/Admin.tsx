@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import bcrypt from 'bcryptjs';
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -117,18 +118,19 @@ const Admin = () => {
       if (appError) throw appError;
 
       // 3. Add to club_members
+      const hashedPassword = bcrypt.hashSync(tempPassword, 10);
       const { error: memberError } = await supabase
         .from('club_members')
         .insert({
           member_id: memberId,
           name: app.name,
           role: 'Member',
-          password_hash: tempPassword // Storing the generated password
+          password_hash: hashedPassword
         });
       
       if (memberError) throw memberError;
 
-      alert(`✅ Application Accepted!\n\nMember ID: ${memberId}\nTemporary Password: ${tempPassword}\n\nPlease provide these credentials to the new member.`);
+      alert(`✅ Application Accepted!\n\nMember ID: ${memberId}\nTemporary Password: ${tempPassword}\n\nPlease provide these credentials to the new member.\n\nNOTE: Password has been securely hashed.`);
       fetchData('apps');
       setIsModalOpen(false);
     } catch (err: any) {
@@ -158,13 +160,14 @@ const Admin = () => {
     
     try {
       setIsLoading(true);
+      const hashedPassword = bcrypt.hashSync(newPassword, 10);
       const { error } = await supabase
         .from('club_members')
-        .update({ password_hash: newPassword })
+        .update({ password_hash: hashedPassword })
         .eq('member_id', memberId);
         
       if (error) throw error;
-      alert(`✅ Password reset successfully!\n\nNew Password: ${newPassword}`);
+      alert(`✅ Password reset successfully!\n\nNew Password: ${newPassword}\n\nNOTE: Password has been securely hashed.`);
     } catch (err: any) {
       alert('Error resetting password: ' + err.message);
     } finally {

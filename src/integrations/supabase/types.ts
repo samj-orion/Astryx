@@ -139,6 +139,8 @@ export type Database = {
           password: string | null
           problem_statement: string | null
           project_link: string | null
+          rank_number: number | null
+          notification: string | null
         }
         Insert: {
           created_at?: string
@@ -171,6 +173,8 @@ export type Database = {
           password?: string | null
           problem_statement?: string | null
           project_link?: string | null
+          rank_number?: number | null
+          notification?: string | null
         }
         Update: {
           created_at?: string
@@ -203,6 +207,8 @@ export type Database = {
           password?: string | null
           problem_statement?: string | null
           project_link?: string | null
+          rank_number?: number | null
+          notification?: string | null
         }
         Relationships: []
       }
@@ -270,6 +276,7 @@ export type Database = {
           description: string | null
           register_url: string | null
           created_at: string
+          sort_date: string | null
         }
         Insert: {
           id?: string
@@ -280,6 +287,7 @@ export type Database = {
           description?: string | null
           register_url?: string | null
           created_at?: string
+          sort_date?: string | null
         }
         Update: {
           id?: string
@@ -290,6 +298,7 @@ export type Database = {
           description?: string | null
           register_url?: string | null
           created_at?: string
+          sort_date?: string | null
         }
         Relationships: []
       }
