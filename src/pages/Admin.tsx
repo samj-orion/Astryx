@@ -36,7 +36,9 @@ const Admin = () => {
   const [members, setMembers] = useState<any[]>([]);
   const [hackathonTeams, setHackathonTeams] = useState<any[]>([]);
   const [selectedApp, setSelectedApp] = useState<any>(null);
+  const [selectedTeam, setSelectedTeam] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
   const [configError, setConfigError] = useState(false);
 
   useEffect(() => {
@@ -431,7 +433,12 @@ const Admin = () => {
                           </span>
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <button className="px-3 py-1.5 border border-border rounded font-mono text-[10px] font-bold uppercase hover:border-primary transition-all">Manage</button>
+                          <button 
+                            onClick={() => { setSelectedTeam(t); setIsTeamModalOpen(true); }}
+                            className="px-3 py-1.5 border border-border rounded font-mono text-[10px] font-bold uppercase hover:border-primary transition-all"
+                          >
+                            Manage
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -513,6 +520,110 @@ const Admin = () => {
               <h3 className="text-xl font-bold mb-4">{selectedApp.first_name} {selectedApp.last_name}</h3>
               <p className="text-sm text-muted-foreground mb-6">{selectedApp.experience}</p>
               <button onClick={() => setIsModalOpen(false)} className="w-full py-3 bg-secondary rounded-xl font-bold uppercase tracking-widest text-xs">Close</button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+      {/* Team Detail Modal */}
+      <AnimatePresence>
+        {isTeamModalOpen && selectedTeam && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-card border border-border rounded-[2.5rem] p-10 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar"
+            >
+              <div className="flex justify-between items-start mb-8">
+                <div>
+                  <h3 className="text-2xl font-bold text-primary">{selectedTeam.team_name}</h3>
+                  <div className="text-xs font-mono text-muted-foreground mt-1 uppercase tracking-widest">{selectedTeam.registration_id}</div>
+                </div>
+                <div className={`px-4 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest ${selectedTeam.status === 'confirmed' ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-accent/10 border-accent/20 text-accent'}`}>
+                  {selectedTeam.status}
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-8 mb-10">
+                <div className="space-y-6">
+                  <div>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Leader / Contact</h4>
+                    <div className="p-4 rounded-2xl bg-secondary border border-border">
+                      <div className="font-bold text-sm">{selectedTeam.l_name}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{selectedTeam.l_email}</div>
+                      <div className="text-xs text-muted-foreground">{selectedTeam.l_phone}</div>
+                      <div className="text-[10px] font-mono text-primary mt-2 uppercase">{selectedTeam.l_college}</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Submission Details</h4>
+                    <div className="space-y-3">
+                      <div className="p-4 rounded-xl bg-secondary border border-border">
+                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Problem Statement</div>
+                        <p className="text-xs leading-relaxed italic">{selectedTeam.problem_statement || 'No submission yet'}</p>
+                      </div>
+                      <div className="p-4 rounded-xl bg-secondary border border-border">
+                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Project Link</div>
+                        {selectedTeam.project_link ? (
+                          <a href={selectedTeam.project_link} target="_blank" rel="noreferrer" className="text-xs text-primary underline break-all flex items-center gap-1">
+                            Visit Project <ExternalLink size={12} />
+                          </a>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">Not provided</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Team Members</h4>
+                    <div className="grid gap-3">
+                      {[2, 3, 4, 5].map(num => {
+                        const name = selectedTeam[`m${num}_name`];
+                        if (!name) return null;
+                        return (
+                          <div key={num} className="p-4 rounded-xl bg-secondary border border-border">
+                            <div className="text-[9px] font-mono text-primary uppercase mb-1">Member {num}</div>
+                            <div className="font-bold text-xs">{name}</div>
+                            <div className="text-[10px] text-muted-foreground">{selectedTeam[`m${num}_email`]}</div>
+                          </div>
+                        );
+                      })}
+                      {![2, 3, 4, 5].some(num => selectedTeam[`m${num}_name`]) && (
+                        <div className="py-8 text-center border-2 border-dashed border-border rounded-xl text-[10px] font-mono text-muted-foreground uppercase">
+                          Solo Participant
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button 
+                  onClick={() => setIsTeamModalOpen(false)}
+                  className="flex-1 py-4 bg-secondary text-foreground font-bold rounded-2xl hover:bg-border transition-all text-xs uppercase tracking-widest"
+                >
+                  Close Portal
+                </button>
+                <button 
+                  onClick={() => {
+                    const newScore = prompt('Enter new score:', selectedTeam.score || 0);
+                    if (newScore !== null) {
+                      supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', selectedTeam.id).then(() => {
+                        setIsTeamModalOpen(false);
+                        fetchData('hackathon');
+                      });
+                    }
+                  }}
+                  className="flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest"
+                >
+                  Update Score
+                </button>
+              </div>
             </motion.div>
           </div>
         )}
