@@ -129,7 +129,7 @@ const Index = () => {
       const { data, error } = await supabase
         .from('events')
         .select('*')
-        .order('date', { ascending: true });
+        .order('sort_date', { ascending: true });
       
       if (error) throw error;
       setEvents(data || []);
@@ -415,7 +415,7 @@ const Index = () => {
                     </div>
                     <p className="text-muted-foreground text-sm mb-4">{ev.description}</p>
                     <div className="flex flex-wrap gap-4 text-xs text-muted-foreground font-mono">
-                      <span className="flex items-center gap-1.5"><Calendar size={14} className="text-primary" /> {new Date(ev.date).toLocaleDateString()}</span>
+                      <span className="flex items-center gap-1.5"><Calendar size={14} className="text-primary" /> {ev.date}</span>
                       <span className="flex items-center gap-1.5"><MapPin size={14} className="text-primary" /> {ev.location}</span>
                     </div>
                   </div>
