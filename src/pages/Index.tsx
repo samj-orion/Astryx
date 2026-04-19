@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import DOMPurify from 'dompurify';
 import { 
   Terminal, 
   Cpu, 
@@ -533,7 +534,7 @@ const Index = () => {
 
               <div 
                 className="prose prose-invert max-w-none text-muted-foreground leading-relaxed text-lg"
-                dangerouslySetInnerHTML={{ __html: selectedPost.content }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(selectedPost.content) }}
               ></div>
 
               <div className="mt-12 pt-10 border-t border-border flex flex-wrap gap-2">

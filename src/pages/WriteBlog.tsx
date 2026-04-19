@@ -25,6 +25,7 @@ import {
   User
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import DOMPurify from 'dompurify';
 
 const EMOJIS = ['📝','🚀','💡','🤖','🌐','🔥','⚡','🛠','🎯','📊','🧠','🔬','📡','🎮','🧩','🌟','💻','🔐','📱','🏆'];
 
@@ -101,7 +102,7 @@ const WriteBlog = () => {
       const postData = {
         title,
         summary,
-        content,
+        content: DOMPurify.sanitize(content),
         tags,
         cover_emoji: selectedEmoji,
         author_name: member.name
@@ -437,7 +438,7 @@ const WriteBlog = () => {
               
               <div 
                 className="prose prose-invert prose-lg max-w-none text-muted-foreground leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: editorRef.current?.innerHTML || '' }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(editorRef.current?.innerHTML || '') }}
               />
             </div>
           </motion.div>
