@@ -19,7 +19,9 @@ import {
   Globe,
   Loader2,
   Trash2,
-  ExternalLink
+  ExternalLink,
+  Github,
+  Linkedin
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
@@ -316,8 +318,8 @@ const Admin = () => {
                     {applications.map((app) => (
                       <tr key={app.id} className="hover:bg-primary/5 transition-colors group">
                         <td className="px-6 py-4">
-                          <div className="font-bold text-sm">{app.first_name} {app.last_name}</div>
-                          <div className="text-[10px] font-mono text-muted-foreground uppercase">{app.app_id}</div>
+                          <div className="font-bold text-sm">{app.name}</div>
+                          <div className="text-[10px] font-mono text-muted-foreground uppercase">{app.id}</div>
                         </td>
                         <td className="px-6 py-4">
                           <div className="text-xs font-bold">{app.college}</div>
