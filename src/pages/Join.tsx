@@ -116,6 +116,10 @@ const Join = () => {
           email: formData.email,
           phone: formData.phone,
           college: formData.college,
+          branch: formData.branch,
+          year: formData.year,
+          experience: formData.experience,
+          interests: formData.interests,
           status: 'pending'
         }])
         .select()
