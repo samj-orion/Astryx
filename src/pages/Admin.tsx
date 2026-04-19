@@ -460,11 +460,33 @@ const Admin = () => {
                         <td className="px-6 py-4">{m.can_write_post ? <CheckCircle className="text-primary" size={16} /> : <XCircle className="text-muted-foreground opacity-20" size={16} />}</td>
                         <td className="px-6 py-4">{m.can_manage_events ? <CheckCircle className="text-accent" size={16} /> : <XCircle className="text-muted-foreground opacity-20" size={16} />}</td>
                         <td className="px-6 py-4">{m.can_take_attendance ? <CheckCircle className="text-purple-400" size={16} /> : <XCircle className="text-muted-foreground opacity-20" size={16} />}</td>
-                        <td className="px-6 py-4 text-right space-x-1">
-                          <button onClick={() => toggleAccess(m.member_id, 'can_write_post', m.can_write_post)} className="px-2 py-1 border border-border rounded text-[8px] font-bold uppercase hover:border-primary">Post</button>
-                          <button onClick={() => toggleAccess(m.member_id, 'can_manage_events', m.can_manage_events)} className="px-2 py-1 border border-border rounded text-[8px] font-bold uppercase hover:border-accent">Evt</button>
-                          <button onClick={() => toggleAccess(m.member_id, 'can_take_attendance', m.can_take_attendance)} className="px-2 py-1 border border-border rounded text-[8px] font-bold uppercase hover:border-purple-400">Att</button>
-                          <button onClick={() => handleResetPassword(m.member_id)} className="px-2 py-1 border border-destructive/30 rounded text-[8px] font-bold uppercase text-destructive hover:bg-destructive hover:text-white transition-all">Reset</button>
+                        <td className="px-6 py-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button 
+                              onClick={() => toggleAccess(m.member_id, 'can_write_post', m.can_write_post)} 
+                              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border ${m.can_write_post ? 'bg-primary/10 border-primary/30 text-primary shadow-[0_0_10px_rgba(175,85,50,0.1)]' : 'bg-secondary border-border text-muted-foreground hover:border-primary/50'}`}
+                            >
+                              Post
+                            </button>
+                            <button 
+                              onClick={() => toggleAccess(m.member_id, 'can_manage_events', m.can_manage_events)} 
+                              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border ${m.can_manage_events ? 'bg-accent/10 border-accent/30 text-accent shadow-[0_0_10px_rgba(50,255,218,0.1)]' : 'bg-secondary border-border text-muted-foreground hover:border-accent/50'}`}
+                            >
+                              Evt
+                            </button>
+                            <button 
+                              onClick={() => toggleAccess(m.member_id, 'can_take_attendance', m.can_take_attendance)} 
+                              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border ${m.can_take_attendance ? 'bg-purple-500/10 border-purple-500/30 text-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.1)]' : 'bg-secondary border-border text-muted-foreground hover:border-purple-500/50'}`}
+                            >
+                              Att
+                            </button>
+                            <button 
+                              onClick={() => handleResetPassword(m.member_id)} 
+                              className="px-3 py-1.5 bg-destructive/5 border border-destructive/20 rounded-lg text-[10px] font-bold uppercase text-destructive hover:bg-destructive hover:text-white transition-all shadow-sm"
+                            >
+                              Reset
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
