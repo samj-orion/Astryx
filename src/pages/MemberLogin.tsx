@@ -30,21 +30,45 @@ const MemberLogin = () => {
     setError('');
 
     try {
-      const { data, error: sbError } = await supabase
+      const trimmedId = memberId.trim();
+      const trimmedPass = password.trim();
+      
+      console.log('Fetching member record for:', trimmedId);
+      
+      const { data: member, error: sbError } = await supabase
         .from('club_members')
         .select('*')
-        .eq('member_id', memberId.trim())
-        .or(`password_hash.eq.${password.trim()},password.eq.${password.trim()}`)
-        .single();
+        .eq('member_id', trimmedId)
+        .maybeSingle();
 
-      if (sbError || !data) {
+      console.log('Member record found:', member);
+
+      if (sbError) {
+        console.error('Supabase error:', sbError);
+        setError('Database error: ' + sbError.message);
+        return;
+      }
+
+      if (!member) {
         setError('Invalid Member ID or Password.');
         return;
       }
 
-      localStorage.setItem('club_member', JSON.stringify(data));
+      // Check if password matches either column
+      const matchesHash = member.password_hash === trimmedPass;
+      const matchesPass = member.password === trimmedPass;
+
+      console.log('Password verification:', { matchesHash, matchesPass });
+
+      if (!matchesHash && !matchesPass) {
+        setError('Invalid Member ID or Password.');
+        return;
+      }
+
+      // Success!
+      localStorage.setItem('club_member', JSON.stringify(member));
       navigate('/member-dashboard');
-      
+      return;
     } catch (err) {
       console.error('Login error:', err);
       setError('Cannot connect to database. Please check your connection.');
