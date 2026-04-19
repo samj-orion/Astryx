@@ -45,24 +45,15 @@ const App = () => {
     document.addEventListener("keydown", handleKeyDown);
 
     // ⛔ HIGH SECURITY: Debugger Trap
-    // This will pause the website execution if Inspect/Console is opened
     const trap = setInterval(() => {
-      (function() {
-        (function a() {
-          try {
-            (function b(i) {
-              if (("" + i / i).length !== 1 || i % 20 === 0) {
-                (function() {}).constructor("debugger")();
-              } else {
-                debugger;
-              }
-              b(++i);
-            })(0);
-          } catch (e) {
-            setTimeout(a, 50);
-          }
-        })();
-      })();
+      const startTime = Date.now();
+      debugger;
+      const endTime = Date.now();
+      // If DevTools is open, the 'debugger' statement will pause execution,
+      // creating a significant delay between startTime and endTime.
+      if (endTime - startTime > 100) {
+        window.location.reload(); // Force reload if they try to inspect
+      }
     }, 100);
 
     // ⛔ Console Wipe: Clears any logs instantly
