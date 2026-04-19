@@ -34,6 +34,7 @@ const ManageEvents = () => {
     title: '',
     description: '',
     date: '',
+    sort_date: new Date().toISOString().split('T')[0],
     location: '',
     category: 'Upcoming',
     register_url: ''
@@ -72,7 +73,7 @@ const ManageEvents = () => {
       const { data, error } = await supabase
         .from('events')
         .select('*')
-        .order('date', { ascending: true });
+        .order('sort_date', { ascending: true });
       
       if (data) setEvents(data);
     } catch(e) {}
@@ -90,6 +91,7 @@ const ManageEvents = () => {
       title: '',
       description: '',
       date: '',
+      sort_date: new Date().toISOString().split('T')[0],
       location: '',
       category: 'Upcoming',
       register_url: ''
@@ -102,6 +104,7 @@ const ManageEvents = () => {
       title: ev.title,
       description: ev.description,
       date: ev.date,
+      sort_date: ev.sort_date || new Date().toISOString().split('T')[0],
       location: ev.location || '',
       category: ev.category,
       register_url: ev.register_url || ''
@@ -121,6 +124,7 @@ const ManageEvents = () => {
         title: formData.title,
         description: formData.description,
         date: formData.date,
+        sort_date: formData.sort_date,
         location: formData.location,
         category: formData.category,
         register_url: formData.register_url
@@ -235,7 +239,7 @@ const ManageEvents = () => {
 
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1 flex items-center gap-2"><Calendar size={12} /> Date / Range *</label>
+                    <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1 flex items-center gap-2"><Calendar size={12} /> Display Date / Range *</label>
                     <input 
                       type="text" 
                       placeholder="e.g. Apr 19–20, 2026"
@@ -243,6 +247,16 @@ const ManageEvents = () => {
                       value={formData.date}
                       onChange={e => setFormData({...formData, date: e.target.value})}
                     />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1 flex items-center gap-2"><Calendar size={12} /> Sort Date (Hidden) *</label>
+                    <input 
+                      type="date" 
+                      className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm"
+                      value={formData.sort_date}
+                      onChange={e => setFormData({...formData, sort_date: e.target.value})}
+                    />
+                    <p className="text-[8px] font-mono text-muted-foreground ml-1">Used for chronological ordering only.</p>
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1 flex items-center gap-2"><MapPin size={12} /> Location</label>
