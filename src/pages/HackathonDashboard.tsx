@@ -37,6 +37,28 @@ const HackathonDashboard = () => {
     const parsed = JSON.parse(raw);
     setTeam(parsed);
     fetchFreshData(parsed.registration_id);
+
+    // ⚡ REAL-TIME: Listen for updates (Score, Rank, Notifications)
+    const channel = supabase
+      .channel(`team-${parsed.registration_id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'hackathon_registrations',
+          filter: `registration_id=eq.${parsed.registration_id}`
+        },
+        (payload) => {
+          console.log('Real-time update received:', payload);
+          fetchFreshData(parsed.registration_id);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [navigate]);
 
   const fetchFreshData = async (id: string) => {
