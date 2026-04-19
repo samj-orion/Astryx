@@ -34,7 +34,7 @@ const MemberLogin = () => {
         .from('club_members')
         .select('*')
         .eq('member_id', memberId.trim())
-        .eq('password', password)
+        .eq('password_hash', password)
         .single();
 
       if (sbError || !data) {
