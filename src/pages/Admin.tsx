@@ -105,9 +105,7 @@ const Admin = () => {
     
     try {
       setIsLoading(true);
-      
-      // 1. Generate a Member ID and a Unique Temporary Password
-      const memberId = 'AST-' + Math.floor(Math.random() * 900 + 100);
+      const memberId = app.id;
       const tempPassword = Math.random().toString(36).slice(-8).toUpperCase();
 
       // 2. Update application status

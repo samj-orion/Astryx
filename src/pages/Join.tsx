@@ -109,9 +109,12 @@ const Join = () => {
     if (!validateStep(3)) return;
     setIsSubmitting(true);
     try {
+      const generatedId = 'ASTX-2026-' + Math.floor(Math.random() * 9000 + 1000);
+      
       const { data, error } = await supabase
         .from('applications')
         .insert([{
+          id: generatedId,
           name: `${formData.firstName} ${formData.lastName}`,
           email: formData.email,
           phone: formData.phone,
@@ -131,7 +134,7 @@ const Join = () => {
 
       if (error) throw error;
 
-      setRegId('ASTX-2026-' + Math.floor(Math.random() * 9000 + 1000));
+      setRegId(generatedId);
       setIsSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e: any) {
