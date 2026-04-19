@@ -65,10 +65,16 @@ const App = () => {
       })();
     }, 100);
 
+    // ⛔ Console Wipe: Clears any logs instantly
+    const clearer = setInterval(() => {
+      console.clear();
+    }, 100);
+
     return () => {
       document.removeEventListener("contextmenu", handleContextMenu);
       document.removeEventListener("keydown", handleKeyDown);
       clearInterval(trap);
+      clearInterval(clearer);
     };
   }, []);
 
