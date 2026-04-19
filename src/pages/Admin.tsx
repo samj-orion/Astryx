@@ -709,12 +709,14 @@ const Admin = () => {
                 >
                   Close
                 </button>
-                <button 
-                  onClick={() => handleAcceptApplication(selectedApp)}
-                  className="flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest"
-                >
-                  Accept Applicant
-                </button>
+                {selectedApp.status === 'pending' && (
+                  <button 
+                    onClick={() => handleAcceptApplication(selectedApp)}
+                    className="flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest"
+                  >
+                    Accept Applicant
+                  </button>
+                )}
               </div>
             </motion.div>
           </div>
