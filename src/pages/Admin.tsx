@@ -18,7 +18,8 @@ import {
   ChevronRight,
   Globe,
   Loader2,
-  Trash2
+  Trash2,
+  ExternalLink
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';

@@ -55,8 +55,12 @@ export type Database = {
           id: string
           name: string
           email: string
-          phone: string
-          college: string
+          phone: string | null
+          college: string | null
+          branch: string | null
+          year: string | null
+          experience: string | null
+          interests: string[] | null
           status: string
           created_at: string
         }
@@ -64,8 +68,12 @@ export type Database = {
           id?: string
           name: string
           email: string
-          phone: string
-          college: string
+          phone?: string | null
+          college?: string | null
+          branch?: string | null
+          year?: string | null
+          experience?: string | null
+          interests?: string[] | null
           status?: string
           created_at?: string
         }
@@ -73,8 +81,12 @@ export type Database = {
           id?: string
           name?: string
           email?: string
-          phone?: string
-          college?: string
+          phone?: string | null
+          college?: string | null
+          branch?: string | null
+          year?: string | null
+          experience?: string | null
+          interests?: string[] | null
           status?: string
           created_at?: string
         }
