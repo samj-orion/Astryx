@@ -541,7 +541,7 @@ const Admin = () => {
                               }}
                               className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-primary hover:text-primary transition-all bg-secondary"
                             >
-                              Sts
+                              sts
                             </button>
                             <button 
                               onClick={() => {
@@ -550,7 +550,7 @@ const Admin = () => {
                               }}
                               className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-primary hover:text-primary transition-all bg-secondary"
                             >
-                              Scr
+                              stc
                             </button>
                             <button 
                               onClick={() => {
@@ -559,7 +559,7 @@ const Admin = () => {
                               }}
                               className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-accent hover:text-accent transition-all bg-secondary"
                             >
-                              Rnk
+                              rnk
                             </button>
                             <button 
                               onClick={() => {
@@ -568,7 +568,7 @@ const Admin = () => {
                               }}
                               className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-primary hover:text-primary transition-all bg-secondary"
                             >
-                              Msg
+                              msg
                             </button>
                             <button 
                               onClick={() => { setSelectedTeam(t); setIsTeamModalOpen(true); }}
