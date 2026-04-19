@@ -61,6 +61,10 @@ export type Database = {
           year: string | null
           experience: string | null
           interests: string[] | null
+          dob: string | null
+          why_join: string | null
+          github_url: string | null
+          linkedin_url: string | null
           status: string
           created_at: string
         }
@@ -74,6 +78,10 @@ export type Database = {
           year?: string | null
           experience?: string | null
           interests?: string[] | null
+          dob?: string | null
+          why_join?: string | null
+          github_url?: string | null
+          linkedin_url?: string | null
           status?: string
           created_at?: string
         }
@@ -87,6 +95,10 @@ export type Database = {
           year?: string | null
           experience?: string | null
           interests?: string[] | null
+          dob?: string | null
+          why_join?: string | null
+          github_url?: string | null
+          linkedin_url?: string | null
           status?: string
           created_at?: string
         }

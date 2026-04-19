@@ -120,6 +120,10 @@ const Join = () => {
           year: formData.year,
           experience: formData.experience,
           interests: formData.interests,
+          dob: formData.dob,
+          why_join: formData.whyJoin,
+          github_url: formData.github,
+          linkedin_url: formData.linkedin,
           status: 'pending'
         }])
         .select()
