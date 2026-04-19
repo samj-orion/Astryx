@@ -44,9 +44,31 @@ const App = () => {
     document.addEventListener("contextmenu", handleContextMenu);
     document.addEventListener("keydown", handleKeyDown);
 
+    // ⛔ HIGH SECURITY: Debugger Trap
+    // This will pause the website execution if Inspect/Console is opened
+    const trap = setInterval(() => {
+      (function() {
+        (function a() {
+          try {
+            (function b(i) {
+              if (("" + i / i).length !== 1 || i % 20 === 0) {
+                (function() {}).constructor("debugger")();
+              } else {
+                debugger;
+              }
+              b(++i);
+            })(0);
+          } catch (e) {
+            setTimeout(a, 50);
+          }
+        })();
+      })();
+    }, 100);
+
     return () => {
       document.removeEventListener("contextmenu", handleContextMenu);
       document.removeEventListener("keydown", handleKeyDown);
+      clearInterval(trap);
     };
   }, []);
 
