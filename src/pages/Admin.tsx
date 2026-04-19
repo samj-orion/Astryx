@@ -412,9 +412,10 @@ const Admin = () => {
                              {app.status === 'pending' && (
                                <button 
                                  onClick={() => handleAcceptApplication(app)}
-                                 className="px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded font-mono text-[10px] font-bold uppercase hover:bg-primary hover:text-primary-foreground transition-all"
+                                 disabled={isLoading}
+                                 className={`px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded font-mono text-[10px] font-bold uppercase hover:bg-primary hover:text-primary-foreground transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                                >
-                                 Accept
+                                 {isLoading ? 'Wait...' : 'Accept'}
                                </button>
                              )}
                           </div>
@@ -712,9 +713,10 @@ const Admin = () => {
                 {selectedApp.status === 'pending' && (
                   <button 
                     onClick={() => handleAcceptApplication(selectedApp)}
-                    className="flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest"
+                    disabled={isLoading}
+                    className={`flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
-                    Accept Applicant
+                    {isLoading ? 'Processing...' : 'Accept Applicant'}
                   </button>
                 )}
               </div>
