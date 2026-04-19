@@ -533,12 +533,42 @@ const Admin = () => {
                           </span>
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <button 
-                            onClick={() => { setSelectedTeam(t); setIsTeamModalOpen(true); }}
-                            className="px-3 py-1.5 border border-border rounded font-mono text-[10px] font-bold uppercase hover:border-primary transition-all"
-                          >
-                            Manage
-                          </button>
+                          <div className="flex items-center justify-end gap-2">
+                            <button 
+                              onClick={() => {
+                                const newScore = prompt('New Score:', t.score || 0);
+                                if (newScore !== null) supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', t.id).then(() => fetchData('hackathon'));
+                              }}
+                              className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-primary hover:text-primary transition-all bg-secondary"
+                            >
+                              Scr
+                            </button>
+                            <button 
+                              onClick={() => {
+                                const newRank = prompt('New Rank:', t.rank_number || '');
+                                if (newRank !== null) supabase.from('hackathon_registrations').update({ rank_number: parseInt(newRank) }).eq('id', t.id).then(() => fetchData('hackathon'));
+                              }}
+                              className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-accent hover:text-accent transition-all bg-secondary"
+                            >
+                              Rnk
+                            </button>
+                            <button 
+                              onClick={() => {
+                                const msg = prompt('Message for team:');
+                                if (msg) supabase.from('hackathon_registrations').update({ notification: msg }).eq('id', t.id).then(() => alert('Sent!'));
+                              }}
+                              className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-primary hover:text-primary transition-all bg-secondary"
+                            >
+                              Msg
+                            </button>
+                            <button 
+                              onClick={() => { setSelectedTeam(t); setIsTeamModalOpen(true); }}
+                              className="p-1.5 hover:bg-background rounded-lg transition-all text-muted-foreground ml-2"
+                              title="View Details"
+                            >
+                              <Eye size={16} />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
