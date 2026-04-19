@@ -800,27 +800,58 @@ const Admin = () => {
                 </div>
               </div>
 
-              <div className="flex gap-4">
-                <button 
-                  onClick={() => setIsTeamModalOpen(false)}
-                  className="flex-1 py-4 bg-secondary text-foreground font-bold rounded-2xl hover:bg-border transition-all text-xs uppercase tracking-widest"
-                >
-                  Close Portal
-                </button>
-                <button 
-                  onClick={() => {
-                    const newScore = prompt('Enter new score:', selectedTeam.score || 0);
-                    if (newScore !== null) {
-                      supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', selectedTeam.id).then(() => {
-                        setIsTeamModalOpen(false);
-                        fetchData('hackathon');
-                      });
-                    }
-                  }}
-                  className="flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest"
-                >
-                  Update Score
-                </button>
+              <div className="space-y-4">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary border-b border-primary/20 pb-2 mb-4">Tournament Control</h4>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <button 
+                    onClick={() => {
+                      const newScore = prompt('Enter new score:', selectedTeam.score || 0);
+                      if (newScore !== null) {
+                        supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', selectedTeam.id).then(() => {
+                          fetchData('hackathon');
+                          setIsTeamModalOpen(false);
+                        });
+                      }
+                    }}
+                    className="py-3 bg-secondary border border-border text-foreground font-bold rounded-xl hover:border-primary transition-all text-[10px] uppercase tracking-widest"
+                  >
+                    Set Score
+                  </button>
+                  <button 
+                    onClick={() => {
+                      const newRank = prompt('Enter new rank (e.g. 1, 2, 3):', selectedTeam.rank_number || '');
+                      if (newRank !== null) {
+                        supabase.from('hackathon_registrations').update({ rank_number: parseInt(newRank) }).eq('id', selectedTeam.id).then(() => {
+                          fetchData('hackathon');
+                          setIsTeamModalOpen(false);
+                        });
+                      }
+                    }}
+                    className="py-3 bg-secondary border border-border text-foreground font-bold rounded-xl hover:border-accent transition-all text-[10px] uppercase tracking-widest"
+                  >
+                    Set Rank
+                  </button>
+                  <button 
+                    onClick={() => {
+                      const msg = prompt('Enter message for team dashboard:');
+                      if (msg) {
+                        supabase.from('hackathon_registrations').update({ notification: msg }).eq('id', selectedTeam.id).then(() => {
+                          alert('Message sent to team dashboard!');
+                          setIsTeamModalOpen(false);
+                        });
+                      }
+                    }}
+                    className="py-3 bg-secondary border border-border text-foreground font-bold rounded-xl hover:border-primary transition-all text-[10px] uppercase tracking-widest flex items-center justify-center gap-2"
+                  >
+                    <Bell size={12} /> Notify Team
+                  </button>
+                  <button 
+                    onClick={() => setIsTeamModalOpen(false)}
+                    className="py-3 bg-primary text-primary-foreground font-bold rounded-xl shadow-lg hover:shadow-primary/40 transition-all text-[10px] uppercase tracking-widest"
+                  >
+                    Close
+                  </button>
+                </div>
               </div>
             </motion.div>
           </div>
