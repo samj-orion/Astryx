@@ -100,6 +100,44 @@ const Admin = () => {
   const [notifTarget, setNotifTarget] = useState('all');
   const [notifContent, setNotifContent] = useState('');
 
+  const handleAcceptApplication = async (app: any) => {
+    if (!confirm(`Are you sure you want to accept ${app.name}?`)) return;
+    
+    try {
+      setIsLoading(true);
+      // 1. Update application status
+      const { error: appError } = await supabase
+        .from('applications')
+        .update({ status: 'accepted' })
+        .eq('id', app.id);
+      
+      if (appError) throw appError;
+
+      // 2. Generate a member ID
+      const memberId = 'AST-' + Math.floor(Math.random() * 900 + 100);
+
+      // 3. Add to club_members
+      const { error: memberError } = await supabase
+        .from('club_members')
+        .insert({
+          member_id: memberId,
+          name: app.name,
+          role: 'Member'
+        });
+      
+      if (memberError) throw memberError;
+
+      alert(`Application accepted! Member ID: ${memberId}`);
+      fetchData('apps');
+      setIsModalOpen(false);
+    } catch (err: any) {
+      console.error('Error accepting application:', err.message);
+      alert('Error: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleUpdateRole = async (memberId: string, currentRole: string) => {
     const newRole = prompt(`Update role for ${memberId}:`, currentRole);
     if (newRole === null || newRole === currentRole) return;
@@ -349,7 +387,12 @@ const Admin = () => {
                                <Eye size={16} />
                              </button>
                              {app.status === 'pending' && (
-                               <button className="px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded font-mono text-[10px] font-bold uppercase hover:bg-primary hover:text-primary-foreground transition-all">Accept</button>
+                               <button 
+                                 onClick={() => handleAcceptApplication(app)}
+                                 className="px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded font-mono text-[10px] font-bold uppercase hover:bg-primary hover:text-primary-foreground transition-all"
+                               >
+                                 Accept
+                               </button>
                              )}
                           </div>
                         </td>
@@ -621,6 +664,7 @@ const Admin = () => {
                   Close
                 </button>
                 <button 
+                  onClick={() => handleAcceptApplication(selectedApp)}
                   className="flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest"
                 >
                   Accept Applicant
