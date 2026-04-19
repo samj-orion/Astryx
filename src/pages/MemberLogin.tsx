@@ -34,18 +34,13 @@ const MemberLogin = () => {
       const trimmedId = memberId.trim();
       const trimmedPass = password.trim();
       
-      console.log('Fetching member record for:', trimmedId);
-      
       const { data: member, error: sbError } = await supabase
         .from('club_members')
         .select('*')
         .eq('member_id', trimmedId)
         .maybeSingle();
 
-      console.log('Member record found:', member);
-
       if (sbError) {
-        console.error('Supabase error:', sbError);
         setError('Database error: ' + sbError.message);
         return;
       }
@@ -59,15 +54,21 @@ const MemberLogin = () => {
       const matchesHash = member.password_hash ? bcrypt.compareSync(trimmedPass, member.password_hash) : false;
       const matchesPass = member.password === trimmedPass; // Still checking plain text for legacy/transition
 
-      console.log('Password verification:', { matchesHash, matchesPass });
-
       if (!matchesHash && !matchesPass) {
         setError('Invalid Member ID or Password.');
         return;
       }
 
       // Success!
-      localStorage.setItem('club_member', JSON.stringify(member));
+      // Sanitize member object before storing (hide session-sensitive data like password/hash)
+      const sanitizedMember = {
+        member_id: member.member_id,
+        name: member.name,
+        role: member.role,
+        id: member.id
+      };
+      
+      localStorage.setItem('club_member', JSON.stringify(sanitizedMember));
       navigate('/member-dashboard');
       return;
     } catch (err) {

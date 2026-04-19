@@ -42,7 +42,16 @@ const HackathonLogin = () => {
       if (sbError) throw sbError;
 
       if (data && bcrypt.compareSync(password, data.password || '')) {
-        localStorage.setItem('hackathon_team', JSON.stringify(data));
+        // Sanitize data before storing (remove password)
+        const sanitizedTeam = {
+          registration_id: data.registration_id,
+          team_name: data.team_name,
+          team_size: data.team_size,
+          id: data.id,
+          status: data.status,
+          l_name: data.l_name
+        };
+        localStorage.setItem('hackathon_team', JSON.stringify(sanitizedTeam));
         navigate('/hackathon-dashboard');
       } else {
         setError('Invalid Team ID or Password.');
