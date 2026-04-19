@@ -528,12 +528,21 @@ const Admin = () => {
                           <div className="text-[10px] text-muted-foreground uppercase font-mono">Rank: {t.rank_number || '-'}</div>
                         </td>
                         <td className="px-6 py-4">
-                          <span className={`px-2 py-0.5 rounded text-[8px] font-mono font-bold uppercase border ${t.status === 'confirmed' ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-accent/10 border-accent/20 text-accent'}`}>
+                          <span className={`px-2 py-0.5 rounded text-[8px] font-mono font-bold uppercase border ${t.status === 'confirmed' || t.status === 'verified' ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-yellow-500/10 border-yellow-500/20 text-yellow-500'}`}>
                             {t.status}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            <button 
+                              onClick={() => {
+                                const newStatus = prompt('Enter new status (e.g. pending, verified, confirmed):', t.status);
+                                if (newStatus) supabase.from('hackathon_registrations').update({ status: newStatus }).eq('id', t.id).then(() => fetchData('hackathon'));
+                              }}
+                              className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-primary hover:text-primary transition-all bg-secondary"
+                            >
+                              Sts
+                            </button>
                             <button 
                               onClick={() => {
                                 const newScore = prompt('New Score:', t.score || 0);
