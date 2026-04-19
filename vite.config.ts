@@ -24,5 +24,6 @@ export default defineConfig(({ mode }) => ({
     sourcemap: false,
     minify: true,
     cssMinify: true,
+    chunkSizeWarningLimit: 2000,
   },
 }));
