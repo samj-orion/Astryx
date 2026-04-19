@@ -512,15 +512,109 @@ const Admin = () => {
       {/* Detail Modal (Simplified for restoration) */}
       <AnimatePresence>
         {isModalOpen && selectedApp && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
             <motion.div 
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="bg-card border border-border rounded-3xl p-8 max-w-lg w-full shadow-2xl"
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-card border border-border rounded-[2.5rem] p-10 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar"
             >
-              <h3 className="text-xl font-bold mb-4">{selectedApp.first_name} {selectedApp.last_name}</h3>
-              <p className="text-sm text-muted-foreground mb-6">{selectedApp.experience}</p>
-              <button onClick={() => setIsModalOpen(false)} className="w-full py-3 bg-secondary rounded-xl font-bold uppercase tracking-widest text-xs">Close</button>
+              <div className="flex justify-between items-start mb-8">
+                <div>
+                  <h3 className="text-2xl font-bold text-primary">{selectedApp.name}</h3>
+                  <div className="text-xs font-mono text-muted-foreground mt-1 uppercase tracking-widest">Applicant Profile</div>
+                </div>
+                <div className="px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest">
+                  {selectedApp.status}
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-8 mb-10">
+                <div className="space-y-6">
+                  <div>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Contact Information</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between border-b border-border py-2">
+                        <span className="text-muted-foreground">Email</span>
+                        <span className="font-bold">{selectedApp.email}</span>
+                      </div>
+                      <div className="flex justify-between border-b border-border py-2">
+                        <span className="text-muted-foreground">Phone</span>
+                        <span className="font-bold">{selectedApp.phone || 'N/A'}</span>
+                      </div>
+                      <div className="flex justify-between border-b border-border py-2">
+                        <span className="text-muted-foreground">DOB</span>
+                        <span className="font-bold">{selectedApp.dob || 'N/A'}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Education</h4>
+                    <div className="p-4 rounded-2xl bg-secondary border border-border">
+                      <div className="font-bold text-sm">{selectedApp.college}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{selectedApp.branch} · Year {selectedApp.year}</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Links</h4>
+                    <div className="flex gap-4">
+                      {selectedApp.github_url && (
+                        <a href={selectedApp.github_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs text-primary hover:underline">
+                          <Github size={14} /> GitHub
+                        </a>
+                      )}
+                      {selectedApp.linkedin_url && (
+                        <a href={selectedApp.linkedin_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs text-primary hover:underline">
+                          <Linkedin size={14} /> LinkedIn
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Interests</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedApp.interests?.map((interest: string, i: number) => (
+                        <span key={i} className="px-3 py-1 bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold rounded-full uppercase">
+                          {interest}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Experience & Motivation</h4>
+                    <div className="space-y-4">
+                      <div className="p-4 rounded-xl bg-secondary border border-border">
+                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Technical Background</div>
+                        <p className="text-xs leading-relaxed">{selectedApp.experience}</p>
+                      </div>
+                      <div className="p-4 rounded-xl bg-secondary border border-border">
+                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Why Astryx?</div>
+                        <p className="text-xs leading-relaxed italic">{selectedApp.why_join}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button 
+                  onClick={() => setIsModalOpen(false)}
+                  className="flex-1 py-4 bg-secondary text-foreground font-bold rounded-2xl hover:bg-border transition-all text-xs uppercase tracking-widest"
+                >
+                  Close
+                </button>
+                <button 
+                  className="flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest"
+                >
+                  Accept Applicant
+                </button>
+              </div>
             </motion.div>
           </div>
         )}
