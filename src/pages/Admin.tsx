@@ -138,7 +138,8 @@ const Admin = () => {
     setIsLoading(true);
     try {
       // 0. Check for Default System Admin Credentials
-      if (loginData.username === 'admin' && loginData.password === 'g9@:xH=y*5!?FfXq@98') {
+      if (loginData.username.trim() === 'admin' && loginData.password.trim() === 'g9@:xH=y*5!?FfXq@98') {
+        console.log("Default admin login successful");
         setIsAuthenticated(true);
         fetchData('apps');
         setIsLoading(false);
