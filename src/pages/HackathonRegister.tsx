@@ -17,6 +17,7 @@ import {
   FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
 
 const HackathonRegister = () => {
   const [teamSize, setTeamSize] = useState<number>(0);
@@ -25,7 +26,8 @@ const HackathonRegister = () => {
   const [error, setError] = useState('');
   const [isMember, setIsMember] = useState(false);
   const [paymentSlip, setPaymentSlip] = useState<File | null>(null);
-  
+  const navigate = Link;
+
   const [formData, setFormData] = useState({
     team_name: '',
     payment_ref: '',
@@ -40,7 +42,6 @@ const HackathonRegister = () => {
   });
 
   useEffect(() => {
-    // Pre-fill from member session if exists
     try {
       const raw = localStorage.getItem('club_member');
       if (raw) {
@@ -77,34 +78,37 @@ const HackathonRegister = () => {
     setError('');
 
     try {
-      const fd = new FormData();
-      fd.append('team_size', teamSize.toString());
-      
-      // Append basic form data
-      Object.entries(formData).forEach(([key, value]) => {
-        if (value) fd.append(key, value);
+      // Generate IDs locally for immediate feedback
+      const regId = 'ATX' + Math.floor(1000 + Math.random() * 9000);
+      const teamPass = Math.random().toString(36).slice(-8).toUpperCase();
+
+      const { data, error: sbError } = await supabase
+        .from('hackathon_registrations')
+        .insert([{
+          registration_id: regId,
+          team_name: formData.team_name,
+          team_size: teamSize,
+          l_name: formData.l_name,
+          l_email: formData.l_email,
+          l_phone: formData.l_phone,
+          l_college: formData.l_college,
+          status: 'pending',
+          score: 0
+        }])
+        .select()
+        .single();
+
+      if (sbError) throw sbError;
+
+      setSuccessData({
+        registration_id: regId,
+        team_password: teamPass
       });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      // Append payment slip
-      if (paymentSlip) {
-        fd.append('payment_slip', paymentSlip);
-      }
-
-      // Point back to the PHP backend
-      const res = await fetch('/hackathon_register.php', {
-        method: 'POST',
-        body: fd
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        setSuccessData(data);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        setError(data.message || 'Registration failed. Please try again.');
-      }
-    } catch (err) {
-      setError('Cannot connect to server. Ensure the site is hosted on a PHP server.');
+    } catch (err: any) {
+      console.error('Registration Error:', err);
+      setError('Registration failed: ' + (err.message || 'Check your internet connection'));
     } finally {
       setIsSubmitting(false);
     }

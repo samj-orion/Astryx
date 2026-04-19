@@ -27,6 +27,8 @@ interface Team {
   all_present: boolean;
 }
 
+import { supabase } from '@/integrations/supabase/client';
+
 const Attendance = () => {
   const navigate = useNavigate();
   const [member, setMember] = useState<any>(null);
@@ -57,16 +59,13 @@ const Attendance = () => {
 
   const checkPermission = async (memberId: string) => {
     try {
-      // In a real migration, we'd use an API. For now, we simulate based on the HTML logic.
-      const res = await fetch('/admin_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'get_member_status', id: memberId })
-      });
-      const d = await res.json();
-      const hasAtt = d.success && (d.can_take_attendance === 1 || d.can_take_attendance === '1' || d.can_take_attendance === true);
-      
-      if (!hasAtt) {
+      const { data, error } = await supabase
+        .from('club_members')
+        .select('can_take_attendance')
+        .eq('member_id', memberId)
+        .single();
+
+      if (error || !data || !data.can_take_attendance) {
         setHasAccess(false);
         setIsLoading(false);
         return;
@@ -75,10 +74,8 @@ const Attendance = () => {
       setHasAccess(true);
       fetchData(memberId);
     } catch (e) {
-      // For development/demo purposes if PHP backend isn't running, we might want to show access denied or a mock state.
-      // But according to the instructions, we should connect to the actual API.
       console.error('Permission check failed', e);
-      setHasAccess(false); // Default to false if check fails
+      setHasAccess(false);
       setIsLoading(false);
     }
   };
@@ -86,33 +83,32 @@ const Attendance = () => {
   const fetchData = async (memberId: string) => {
     setIsLoading(true);
     try {
-      // Fetch Summary
-      const summaryRes = await fetch('/attendance_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'summary', member_id: memberId })
-      });
-      const summaryData = await summaryRes.json();
-      if (summaryData.success) {
-        setStats({
-          totalTeams: summaryData.total_teams,
-          totalMembers: summaryData.total_members,
-          presentCount: summaryData.present_count,
-          fullTeamsPresent: summaryData.teams_fully_present
-        });
-      }
+      const { data: teamsData, error: teamsError } = await supabase
+        .from('hackathon_registrations')
+        .select('*');
 
-      // Fetch Teams
-      const teamsRes = await fetch('/attendance_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'get_teams', member_id: memberId })
+      if (teamsError) throw teamsError;
+
+      const formattedTeams: Team[] = (teamsData || []).map(t => ({
+        registration_id: t.registration_id || '',
+        team_name: t.team_name,
+        members: [
+          { no: 1, name: t.l_name, present: t.status === 'present' }
+        ],
+        all_present: t.status === 'present'
+      }));
+
+      setTeams(formattedTeams);
+      setFilteredTeams(formattedTeams);
+
+      const presentCount = formattedTeams.filter(t => t.all_present).length;
+      setStats({
+        totalTeams: formattedTeams.length,
+        totalMembers: formattedTeams.length, // Simplified for now
+        presentCount: presentCount,
+        fullTeamsPresent: presentCount
       });
-      const teamsData = await teamsRes.json();
-      if (teamsData.success) {
-        setTeams(teamsData.teams);
-        setFilteredTeams(teamsData.teams);
-      }
+
     } catch (e) {
       console.error('Failed to fetch attendance data', e);
     } finally {
@@ -127,94 +123,48 @@ const Attendance = () => {
     );
 
     if (activeFilter === 'present') {
-      result = result.filter(t => {
-        const presentCount = t.members.filter(m => m.present).length;
-        return presentCount === t.members.length && t.members.length > 0;
-      });
+      result = result.filter(t => t.all_present);
     } else if (activeFilter === 'absent') {
-      result = result.filter(t => {
-        const presentCount = t.members.filter(m => m.present).length;
-        return presentCount < t.members.length;
-      });
+      result = result.filter(t => !t.all_present);
     }
 
     setFilteredTeams(result);
   }, [searchQuery, activeFilter, teams]);
 
-  const toggleMemberStatus = async (regId: string, memberNo: number, memberName: string, currentStatus: boolean) => {
+  const toggleMemberStatus = async (regId: string, currentStatus: boolean) => {
     const newStatus = !currentStatus;
-    
-    // Optimistic Update
-    setTeams(prev => prev.map(t => {
-      if (t.registration_id === regId) {
-        return {
-          ...t,
-          members: t.members.map(m => m.no === memberNo ? { ...m, present: newStatus } : m)
-        };
-      }
-      return t;
-    }));
+    updateStatus(regId, newStatus ? 'present' : 'pending');
+  };
 
+  const updateStatus = async (regId: string, status: 'present' | 'absent' | 'pending') => {
     try {
-      await fetch('/attendance_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          action: 'mark', 
-          member_id: member.member_id, 
-          registration_id: regId, 
-          member_no: memberNo, 
-          member_name: memberName, 
-          present: newStatus 
-        })
-      });
-      // Refresh summary to get updated counts
-      const summaryRes = await fetch('/attendance_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'summary', member_id: member.member_id })
-      });
-      const summaryData = await summaryRes.json();
-      if (summaryData.success) {
-        setStats({
-          totalTeams: summaryData.total_teams,
-          totalMembers: summaryData.total_members,
-          presentCount: summaryData.present_count,
-          fullTeamsPresent: summaryData.teams_fully_present
-        });
-      }
+      const { error } = await supabase
+        .from('hackathon_registrations')
+        .update({ status })
+        .eq('registration_id', regId);
+
+      if (error) throw error;
+      fetchData(member.member_id);
     } catch (e) {
-      console.error('Failed to update member status', e);
+      console.error('Failed to update status', e);
     }
   };
 
   const markAllPresent = async (team: Team) => {
-    // Optimistic Update
-    setTeams(prev => prev.map(t => {
-      if (t.registration_id === team.registration_id) {
-        return {
-          ...t,
-          members: t.members.map(m => ({ ...m, present: true }))
-        };
-      }
-      return t;
-    }));
+    updateStatus(team.registration_id, 'present');
+  };
 
+  const updateScore = async (regId: string, score: number) => {
     try {
-      await fetch('/attendance_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          action: 'mark_all', 
-          member_id: member.member_id, 
-          registration_id: team.registration_id, 
-          members: team.members, 
-          present: 1 
-        })
-      });
-      fetchData(member.member_id); // Full refresh to be safe
+      const { error } = await supabase
+        .from('hackathon_registrations')
+        .update({ score })
+        .eq('registration_id', regId);
+
+      if (error) throw error;
+      fetchData(member.member_id);
     } catch (e) {
-      console.error('Failed to mark all present', e);
+      console.error('Failed to update score', e);
     }
   };
 
@@ -425,8 +375,8 @@ const Attendance = () => {
                                 <span className={`text-[10px] font-mono font-bold uppercase ${m.present ? 'text-primary' : 'text-muted-foreground'}`}>
                                   {m.present ? 'Present' : 'Absent'}
                                 </span>
-                                <button 
-                                  onClick={() => toggleMemberStatus(team.registration_id, m.no, m.name, m.present)}
+                                  <button 
+                                    onClick={() => toggleMemberStatus(team.registration_id, m.present)}
                                   className={`relative w-10 h-5 rounded-full transition-colors ${m.present ? 'bg-primary' : 'bg-secondary border border-border'}`}
                                 >
                                   <motion.div 

@@ -26,7 +26,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import heroBg from '../assets/hero-bg.jpg';
 
 interface BlogPost {
-  id: number;
+  id: string;
   title: string;
   author_name: string;
   created_at: string;
@@ -37,12 +37,12 @@ interface BlogPost {
 }
 
 interface Event {
-  id: number;
+  id: string;
   title: string;
   description: string;
-  event_date: string;
+  date: string;
   location: string;
-  tag: string;
+  category: string;
   register_url?: string;
 }
 
@@ -411,11 +411,11 @@ const Index = () => {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="text-xl font-bold">{ev.title}</h3>
-                      <span className="px-3 py-1 text-[10px] font-mono font-bold uppercase border border-primary/20 bg-primary/10 text-primary rounded-full">{ev.tag}</span>
+                      <span className="px-3 py-1 text-[10px] font-mono font-bold uppercase border border-primary/20 bg-primary/10 text-primary rounded-full">{ev.category}</span>
                     </div>
                     <p className="text-muted-foreground text-sm mb-4">{ev.description}</p>
                     <div className="flex flex-wrap gap-4 text-xs text-muted-foreground font-mono">
-                      <span className="flex items-center gap-1.5"><Calendar size={14} className="text-primary" /> {ev.event_date}</span>
+                      <span className="flex items-center gap-1.5"><Calendar size={14} className="text-primary" /> {new Date(ev.date).toLocaleDateString()}</span>
                       <span className="flex items-center gap-1.5"><MapPin size={14} className="text-primary" /> {ev.location}</span>
                     </div>
                   </div>

@@ -22,6 +22,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
 
 const Join = () => {
   const [step, setStep] = useState(1);
@@ -108,13 +109,26 @@ const Join = () => {
     if (!validateStep(3)) return;
     setIsSubmitting(true);
     try {
-      // For demo purposes, simulate success without backend
-      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate delay
+      const { data, error } = await supabase
+        .from('applications')
+        .insert([{
+          name: `${formData.firstName} ${formData.lastName}`,
+          email: formData.email,
+          phone: formData.phone,
+          college: formData.college,
+          status: 'pending'
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
+
       setRegId('ASTX-2026-' + Math.floor(Math.random() * 9000 + 1000));
       setIsSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (e) {
-      showToast('Submission failed. Please try again.', 'error');
+    } catch (e: any) {
+      console.error('Submission Error:', e);
+      showToast('Submission failed: ' + (e.message || 'Please try again.'), 'error');
     } finally {
       setIsSubmitting(false);
     }

@@ -14,57 +14,13 @@ export type Database = {
   }
   public: {
     Tables: {
-      applications: {
-        Row: {
-          id: string
-          app_id: string
-          first_name: string
-          last_name: string
-          email: string
-          college: string
-          branch: string
-          year: string
-          experience: string | null
-          interests: string[] | null
-          status: string
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          app_id: string
-          first_name: string
-          last_name: string
-          email: string
-          college: string
-          branch: string
-          year: string
-          experience?: string | null
-          interests?: string[] | null
-          status?: string
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          app_id?: string
-          first_name?: string
-          last_name?: string
-          email?: string
-          college?: string
-          branch?: string
-          year?: string
-          experience?: string | null
-          interests?: string[] | null
-          status?: string
-          created_at?: string
-        }
-        Relationships: []
-      }
       club_members: {
         Row: {
           created_at: string
           id: string
           member_id: string
           name: string
+          password: string | null
           role: string
           can_write_post: boolean
           can_manage_events: boolean
@@ -75,6 +31,7 @@ export type Database = {
           id?: string
           member_id: string
           name: string
+          password?: string | null
           role?: string
           can_write_post?: boolean
           can_manage_events?: boolean
@@ -85,10 +42,164 @@ export type Database = {
           id?: string
           member_id?: string
           name?: string
+          password?: string | null
           role?: string
           can_write_post?: boolean
           can_manage_events?: boolean
           can_take_attendance?: boolean
+        }
+        Relationships: []
+      }
+      applications: {
+        Row: {
+          id: string
+          name: string
+          email: string
+          phone: string
+          college: string
+          status: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          email: string
+          phone: string
+          college: string
+          status?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          email?: string
+          phone?: string
+          college?: string
+          status?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      hackathon_registrations: {
+        Row: {
+          created_at: string
+          id: string
+          registration_id: string | null
+          team_name: string
+          team_size: number
+          l_name: string
+          l_email: string
+          l_phone: string
+          l_college: string
+          m2_name: string | null
+          m2_email: string | null
+          m2_phone: string | null
+          m2_college: string | null
+          m3_name: string | null
+          m3_email: string | null
+          m3_phone: string | null
+          m3_college: string | null
+          m4_name: string | null
+          m4_email: string | null
+          m4_phone: string | null
+          m4_college: string | null
+          m5_name: string | null
+          m5_email: string | null
+          m5_phone: string | null
+          m5_college: string | null
+          status: string
+          score: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          registration_id?: string | null
+          team_name: string
+          team_size: number
+          l_name: string
+          l_email: string
+          l_phone: string
+          l_college: string
+          m2_name?: string | null
+          m2_email?: string | null
+          m2_phone?: string | null
+          m2_college?: string | null
+          m3_name?: string | null
+          m3_email?: string | null
+          m3_phone?: string | null
+          m3_college?: string | null
+          m4_name?: string | null
+          m4_email?: string | null
+          m4_phone?: string | null
+          m4_college?: string | null
+          m5_name?: string | null
+          m5_email?: string | null
+          m5_phone?: string | null
+          m5_college?: string | null
+          status?: string
+          score?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          registration_id?: string | null
+          team_name?: string
+          team_size?: number
+          l_name?: string
+          l_email?: string
+          l_phone?: string
+          l_college?: string
+          m2_name?: string | null
+          m2_email?: string | null
+          m2_phone?: string | null
+          m2_college?: string | null
+          m3_name?: string | null
+          m3_email?: string | null
+          m3_phone?: string | null
+          m3_college?: string | null
+          m4_name?: string | null
+          m4_email?: string | null
+          m4_phone?: string | null
+          m4_college?: string | null
+          m5_name?: string | null
+          m5_email?: string | null
+          m5_phone?: string | null
+          m5_college?: string | null
+          status?: string
+          score?: number
+        }
+        Relationships: []
+      }
+      posts: {
+        Row: {
+          id: string
+          title: string
+          content: string
+          author_name: string
+          cover_emoji: string | null
+          summary: string | null
+          tags: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          content: string
+          author_name: string
+          cover_emoji?: string | null
+          summary?: string | null
+          tags?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          content?: string
+          author_name?: string
+          cover_emoji?: string | null
+          summary?: string | null
+          tags?: string | null
+          created_at?: string
         }
         Relationships: []
       }
@@ -100,6 +211,7 @@ export type Database = {
           location: string
           category: string
           description: string | null
+          register_url: string | null
           created_at: string
         }
         Insert: {
@@ -109,6 +221,7 @@ export type Database = {
           location: string
           category: string
           description?: string | null
+          register_url?: string | null
           created_at?: string
         }
         Update: {
@@ -118,91 +231,8 @@ export type Database = {
           location?: string
           category?: string
           description?: string | null
+          register_url?: string | null
           created_at?: string
-        }
-        Relationships: []
-      }
-      hackathon_registrations: {
-        Row: {
-          created_at: string
-          id: string
-          l_college: string
-          l_email: string
-          l_name: string
-          l_phone: string
-          m2_college: string | null
-          m2_email: string | null
-          m2_name: string | null
-          m2_phone: string | null
-          m3_college: string | null
-          m3_email: string | null
-          m3_name: string | null
-          m3_phone: string | null
-          m4_college: string | null
-          m4_email: string | null
-          m4_name: string | null
-          m4_phone: string | null
-          m5_college: string | null
-          m5_email: string | null
-          m5_name: string | null
-          m5_phone: string | null
-          status: string
-          team_name: string
-          team_size: number
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          l_college: string
-          l_email: string
-          l_name: string
-          l_phone: string
-          m2_college?: string | null
-          m2_email?: string | null
-          m2_name?: string | null
-          m2_phone?: string | null
-          m3_college?: string | null
-          m3_email?: string | null
-          m3_name?: string | null
-          m3_phone?: string | null
-          m4_college?: string | null
-          m4_email?: string | null
-          m4_name?: string | null
-          m4_phone?: string | null
-          m5_college?: string | null
-          m5_email?: string | null
-          m5_name?: string | null
-          m5_phone?: string | null
-          status?: string
-          team_name: string
-          team_size: number
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          l_college?: string
-          l_email?: string
-          l_name?: string
-          l_phone?: string
-          m2_college?: string | null
-          m2_email?: string | null
-          m2_name?: string | null
-          m2_phone?: string | null
-          m3_college?: string | null
-          m3_email?: string | null
-          m3_name?: string | null
-          m3_phone?: string | null
-          m4_college?: string | null
-          m4_email?: string | null
-          m4_name?: string | null
-          m4_phone?: string | null
-          m5_college?: string | null
-          m5_email?: string | null
-          m5_name?: string | null
-          m5_phone?: string | null
-          status?: string
-          team_name?: string
-          team_size?: number
         }
         Relationships: []
       }
@@ -289,42 +319,6 @@ export type Database = {
           },
         ]
       }
-      hackathon_teams: {
-        Row: {
-          id: string
-          registration_id: string
-          team_name: string
-          l_name: string
-          l_email: string
-          status: string
-          score: number
-          rank_number: number | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          registration_id: string
-          team_name: string
-          l_name: string
-          l_email: string
-          status?: string
-          score?: number
-          rank_number?: number | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          registration_id?: string
-          team_name?: string
-          l_name?: string
-          l_email?: string
-          status?: string
-          score?: number
-          rank_number?: number | null
-          created_at?: string
-        }
-        Relationships: []
-      }
       member_tasks: {
         Row: {
           assigned_by: string | null
@@ -369,57 +363,6 @@ export type Database = {
           },
         ]
       }
-      notifications: {
-        Row: {
-          id: string
-          target_id: string | null
-          content: string
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          target_id?: string | null
-          content: string
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          target_id?: string | null
-          content?: string
-          created_at?: string
-        }
-        Relationships: []
-      }
-      posts: {
-        Row: {
-          id: string
-          title: string
-          content: string
-          author_name: string
-          cover_emoji: string
-          tags: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          title: string
-          content: string
-          author_name: string
-          cover_emoji?: string
-          tags?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          title?: string
-          content?: string
-          author_name?: string
-          cover_emoji?: string
-          tags?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
       user_roles: {
         Row: {
           id: string
@@ -456,7 +399,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "member" | "user"
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -584,7 +527,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "member", "user"],
+      app_role: ["admin", "user"],
     },
   },
 } as const

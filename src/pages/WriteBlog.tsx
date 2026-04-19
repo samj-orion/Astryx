@@ -28,12 +28,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const EMOJIS = ['📝','🚀','💡','🤖','🌐','🔥','⚡','🛠','🎯','📊','🧠','🔬','📡','🎮','🧩','🌟','💻','🔐','📱','🏆'];
 
+import { supabase } from '@/integrations/supabase/client';
+
 const WriteBlog = () => {
   const navigate = useNavigate();
   const editorRef = useRef<HTMLDivElement>(null);
   
   const [member, setMember] = useState<any>(null);
-  const [postId, setPostId] = useState<number | null>(null);
+  const [postId, setPostId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
   const [tags, setTags] = useState('');
@@ -58,30 +60,28 @@ const WriteBlog = () => {
 
   const checkPermission = async (id: string) => {
     try {
-      const res = await fetch('/admin_api.php', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ action: 'get_member_status', id })
-      });
-      const d = await res.json();
-      const ok = d.success && (d.can_write_post === 1 || d.can_write_post === '1' || d.can_write_post === true);
-      if (!ok) {
-        // Handled by rendering a lock screen
-      } else {
+      const { data, error } = await supabase
+        .from('club_members')
+        .select('can_write_post')
+        .eq('member_id', id)
+        .single();
+      
+      if (data && data.can_write_post) {
         loadMyPosts(id);
+      } else {
+        navigate('/member-dashboard');
       }
     } catch(e) {}
   };
 
   const loadMyPosts = async (id: string) => {
     try {
-      const res = await fetch('/blog_api.php', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ action: 'my_posts', member_id: id })
-      });
-      const d = await res.json();
-      if (d.success) setMyPosts(d.posts);
+      const { data, error } = await supabase
+        .from('posts')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (data) setMyPosts(data);
     } catch(e) {}
   };
 
@@ -92,39 +92,44 @@ const WriteBlog = () => {
 
   const handleSave = async (forcePublish = false) => {
     const content = editorRef.current?.innerHTML || '';
-    const pub = forcePublish ? true : isPublished;
 
     if (!title) return showAlert('Please enter a title before saving.');
     if (!content || content === '<p>Start writing your blog post here…</p>') return showAlert('Please write some content before saving.');
 
     setIsSaving(true);
     try {
-      const res = await fetch('/blog_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'save_post',
-          member_id: member.member_id,
-          id: postId || 0,
-          title, summary, content, tags,
-          cover_emoji: selectedEmoji,
-          published: pub ? 1 : 0
-        })
-      });
-      const d = await res.json();
-      if (d.success) {
-        setPostId(d.id);
-        if (pub) setIsPublished(true);
-        showAlert(pub ? '🚀 Post published successfully!' : '💾 Draft saved!', 'success');
-        loadMyPosts(member.member_id);
+      const postData = {
+        title,
+        summary,
+        content,
+        tags,
+        cover_emoji: selectedEmoji,
+        author_name: member.name
+      };
+
+      let error;
+      if (postId) {
+        const { error: err } = await supabase
+          .from('posts')
+          .update(postData)
+          .eq('id', postId);
+        error = err;
       } else {
-        showAlert(d.message || 'Failed to save post.');
+        const { data, error: err } = await supabase
+          .from('posts')
+          .insert([postData])
+          .select()
+          .single();
+        if (data) setPostId(data.id);
+        error = err;
       }
-    } catch (e) {
-      showAlert('Network error. Backend required.');
-      // Demo mock
-      setPostId(Date.now());
-      showAlert('Demo: Changes saved locally (simulation)', 'success');
+
+      if (error) throw error;
+
+      showAlert(forcePublish ? '🚀 Post published successfully!' : '💾 Draft saved!', 'success');
+      loadMyPosts(member.member_id);
+    } catch (e: any) {
+      showAlert('Failed to save post: ' + e.message);
     } finally {
       setIsSaving(false);
     }
@@ -134,17 +139,15 @@ const WriteBlog = () => {
     if (!postId) return;
     if (!confirm('Are you sure you want to delete this post? This cannot be undone.')) return;
     try {
-      const res = await fetch('/blog_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'delete_post', member_id: member.member_id, id: postId })
-      });
-      const d = await res.json();
-      if (d.success) { 
-        newPost(); 
-        showAlert('Post deleted.', 'success'); 
-        loadMyPosts(member.member_id); 
-      }
+      const { error } = await supabase
+        .from('posts')
+        .delete()
+        .eq('id', postId);
+      
+      if (error) throw error;
+      newPost();
+      showAlert('Post deleted.', 'success');
+      loadMyPosts(member.member_id);
     } catch(e) {}
   };
 

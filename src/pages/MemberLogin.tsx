@@ -9,6 +9,7 @@ import {
   LogIn
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
 
 const MemberLogin = () => {
   const navigate = useNavigate();
@@ -29,22 +30,24 @@ const MemberLogin = () => {
     setError('');
 
     try {
-      const response = await fetch('/member_login.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ _member_id: memberId.trim(), _password: password })
-      });
+      const { data, error: sbError } = await supabase
+        .from('club_members')
+        .select('*')
+        .eq('member_id', memberId.trim())
+        .eq('password', password)
+        .single();
 
-      const result = await response.json();
-
-      if (result.success) {
-        localStorage.setItem('club_member', JSON.stringify(result.member));
-        navigate('/member-dashboard');
-      } else {
-        setError(result.message || 'Invalid Member ID or Password.');
+      if (sbError || !data) {
+        setError('Invalid Member ID or Password.');
+        return;
       }
+
+      localStorage.setItem('club_member', JSON.stringify(data));
+      navigate('/member-dashboard');
+      
     } catch (err) {
-      setError('Cannot connect to server. Please try again later.');
+      console.error('Login error:', err);
+      setError('Cannot connect to database. Please check your connection.');
     } finally {
       setIsLoading(false);
     }

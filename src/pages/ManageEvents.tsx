@@ -19,11 +19,13 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+import { supabase } from '@/integrations/supabase/client';
+
 const ManageEvents = () => {
   const navigate = useNavigate();
   const [member, setMember] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [alert, setAlert] = useState<{ msg: string, type: 'error' | 'success' } | null>(null);
@@ -31,10 +33,9 @@ const ManageEvents = () => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    event_date: '',
+    date: '',
     location: '',
-    tag: 'Upcoming',
-    status: 'active',
+    category: 'Upcoming',
     register_url: ''
   });
 
@@ -51,29 +52,29 @@ const ManageEvents = () => {
 
   const checkPermission = async (id: string) => {
     try {
-      const res = await fetch('/admin_api.php', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ action: 'get_member_status', id })
-      });
-      const d = await res.json();
-      const ok = d.success && (d.can_manage_events === 1 || d.can_manage_events === '1' || d.can_manage_events === true);
-      if (ok) {
-        loadEvents(id);
+      const { data, error } = await supabase
+        .from('club_members')
+        .select('can_manage_events')
+        .eq('member_id', id)
+        .single();
+      
+      if (data && data.can_manage_events) {
+        loadEvents();
+      } else {
+        navigate('/member-dashboard');
       }
     } catch(e) {}
   };
 
-  const loadEvents = async (id: string) => {
+  const loadEvents = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/events_api.php', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ action: 'list_all_events', member_id: id })
-      });
-      const d = await res.json();
-      if (d.success) setEvents(d.events);
+      const { data, error } = await supabase
+        .from('events')
+        .select('*')
+        .order('date', { ascending: true });
+      
+      if (data) setEvents(data);
     } catch(e) {}
     setIsLoading(false);
   };
@@ -88,10 +89,9 @@ const ManageEvents = () => {
     setFormData({
       title: '',
       description: '',
-      event_date: '',
+      date: '',
       location: '',
-      tag: 'Upcoming',
-      status: 'active',
+      category: 'Upcoming',
       register_url: ''
     });
   };
@@ -101,10 +101,9 @@ const ManageEvents = () => {
     setFormData({
       title: ev.title,
       description: ev.description,
-      event_date: ev.event_date,
+      date: ev.date,
       location: ev.location || '',
-      tag: ev.tag,
-      status: ev.status,
+      category: ev.category,
       register_url: ev.register_url || ''
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -112,49 +111,57 @@ const ManageEvents = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title || !formData.description || !formData.event_date) {
+    if (!formData.title || !formData.description || !formData.date) {
       return showAlert('Please fill in all required fields.');
     }
 
     setIsSaving(true);
     try {
-      const res = await fetch('/events_api.php', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({
-          action: 'save_event',
-          member_id: member.member_id,
-          id: editingId || 0,
-          ...formData
-        })
-      });
-      const d = await res.json();
-      if (d.success) {
-        showAlert(editingId ? 'Event updated!' : 'Event published!', 'success');
-        resetForm();
-        loadEvents(member.member_id);
+      const eventData = {
+        title: formData.title,
+        description: formData.description,
+        date: formData.date,
+        location: formData.location,
+        category: formData.category,
+        register_url: formData.register_url
+      };
+
+      let error;
+      if (editingId) {
+        const { error: err } = await supabase
+          .from('events')
+          .update(eventData)
+          .eq('id', editingId);
+        error = err;
       } else {
-        showAlert(d.message || 'Failed to save event.');
+        const { error: err } = await supabase
+          .from('events')
+          .insert([eventData]);
+        error = err;
       }
-    } catch(e) {
-      showAlert('Network error. Backend required.');
-      // Demo mock
-      setEvents([...events, { ...formData, id: Date.now() }]);
+
+      if (error) throw error;
+
+      showAlert(editingId ? 'Event updated!' : 'Event published!', 'success');
       resetForm();
+      loadEvents();
+    } catch(e: any) {
+      showAlert('Failed to save event: ' + e.message);
     } finally {
       setIsSaving(false);
     }
   };
 
-  const deleteEvent = async (id: number) => {
+  const deleteEvent = async (id: string) => {
     if (!confirm('Delete this event? This cannot be undone.')) return;
     try {
-      await fetch('/events_api.php', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ action: 'delete_event', member_id: member.member_id, id })
-      });
-      loadEvents(member.member_id);
+      const { error } = await supabase
+        .from('events')
+        .delete()
+        .eq('id', id);
+      
+      if (error) throw error;
+      loadEvents();
       if (editingId === id) resetForm();
     } catch(e) {}
   };
@@ -233,8 +240,8 @@ const ManageEvents = () => {
                       type="text" 
                       placeholder="e.g. Apr 19–20, 2026"
                       className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm"
-                      value={formData.event_date}
-                      onChange={e => setFormData({...formData, event_date: e.target.value})}
+                      value={formData.date}
+                      onChange={e => setFormData({...formData, date: e.target.value})}
                     />
                   </div>
                   <div className="space-y-2">
@@ -254,12 +261,12 @@ const ManageEvents = () => {
                     <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1 flex items-center gap-2"><Tag size={12} /> Event Type</label>
                     <select 
                       className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm appearance-none"
-                      value={formData.tag}
+                      value={formData.category}
                       onChange={e => {
                         const val = e.target.value;
                         setFormData(prev => ({
                           ...prev, 
-                          tag: val,
+                          category: val,
                           register_url: val === 'Hackathon' ? 'hackathon-register' : prev.register_url
                         }));
                       }}
@@ -269,23 +276,12 @@ const ManageEvents = () => {
                       ))}
                     </select>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1 flex items-center gap-2"><Archive size={12} /> Visibility Status</label>
-                    <select 
-                      className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm appearance-none"
-                      value={formData.status}
-                      onChange={e => setFormData({...formData, status: e.target.value})}
-                    >
-                      <option value="active">Active (Visible)</option>
-                      <option value="archived">Archived (Hidden)</option>
-                    </select>
-                  </div>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex justify-between items-center mb-1">
                     <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1 flex items-center gap-2"><Globe size={12} /> Registration URL</label>
-                    {formData.tag === 'Hackathon' && (
+                    {formData.category === 'Hackathon' && (
                       <span className="text-[8px] font-mono font-bold text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20 uppercase tracking-widest">Linked to Hackathon Portal</span>
                     )}
                   </div>
@@ -348,12 +344,12 @@ const ManageEvents = () => {
                     >
                       <div className="flex justify-between items-start gap-4 mb-3">
                         <h4 className={`font-bold text-sm ${editingId === ev.id ? 'text-primary' : ''}`}>{ev.title}</h4>
-                        <span className={`px-2 py-0.5 rounded text-[8px] font-mono font-bold uppercase tracking-widest ${ev.status === 'archived' ? 'bg-muted/10 text-muted-foreground border border-border' : 'bg-primary/10 text-primary border border-primary/20'}`}>
-                          {ev.tag}
+                        <span className="px-2 py-0.5 rounded text-[8px] font-mono font-bold uppercase tracking-widest bg-primary/10 text-primary border border-primary/20">
+                          {ev.category}
                         </span>
                       </div>
                       <div className="space-y-1.5 text-[10px] font-mono text-muted-foreground mb-4">
-                        <div className="flex items-center gap-2"><Calendar size={10} /> {ev.event_date}</div>
+                        <div className="flex items-center gap-2"><Calendar size={10} /> {ev.date}</div>
                         <div className="flex items-center gap-2"><MapPin size={10} /> {ev.location || 'TBA'}</div>
                       </div>
                       <div className="flex gap-2 pt-3 border-t border-border/50">
