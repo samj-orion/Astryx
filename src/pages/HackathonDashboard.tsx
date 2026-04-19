@@ -16,6 +16,7 @@ import {
   Users
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
 
 const HackathonDashboard = () => {
   const navigate = useNavigate();
@@ -40,17 +41,18 @@ const HackathonDashboard = () => {
 
   const fetchFreshData = async (id: string) => {
     try {
-      const res = await fetch('/hackathon_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'get_dashboard', registration_id: id })
-      });
-      const data = await res.json();
-      if (data.success) {
-        setTeam(data.team);
-        localStorage.setItem('hackathon_team', JSON.stringify(data.team));
-        setProblemStatement(data.team.problem_statement || '');
-        setProjectLink(data.team.project_link || '');
+      const { data, error } = await supabase
+        .from('hackathon_registrations')
+        .select('*')
+        .eq('registration_id', id)
+        .single();
+
+      if (error) throw error;
+      if (data) {
+        setTeam(data);
+        localStorage.setItem('hackathon_team', JSON.stringify(data));
+        setProblemStatement(data.problem_statement || '');
+        setProjectLink(data.project_link || '');
       }
     } catch (e) {
       console.error('Data fetch error', e);
@@ -63,23 +65,21 @@ const HackathonDashboard = () => {
     e.preventDefault();
     setIsSaving(true);
     try {
-      const res = await fetch('/hackathon_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update_submission',
-          registration_id: team.registration_id,
+      const { error } = await supabase
+        .from('hackathon_registrations')
+        .update({
           problem_statement: problemStatement,
           project_link: projectLink
         })
-      });
-      const data = await res.json();
-      if (data.success) {
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 3000);
-      }
-    } catch (err) {
-      alert('Network error.');
+        .eq('registration_id', team.registration_id);
+
+      if (error) throw error;
+      
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+      fetchFreshData(team.registration_id);
+    } catch (err: any) {
+      alert('Error saving: ' + err.message);
     } finally {
       setIsSaving(false);
     }

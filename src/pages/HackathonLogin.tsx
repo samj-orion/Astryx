@@ -11,6 +11,7 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
 
 const HackathonLogin = () => {
   const navigate = useNavigate();
@@ -31,34 +32,21 @@ const HackathonLogin = () => {
     setError('');
 
     try {
-      const res = await fetch('/hackathon_login.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ registration_id: teamId.trim(), password })
-      });
-      const data = await res.json();
+      const { data, error: sbError } = await supabase
+        .from('hackathon_registrations')
+        .select('*')
+        .eq('registration_id', teamId.trim())
+        .eq('password', password)
+        .single();
 
-      if (data.success) {
-        localStorage.setItem('hackathon_team', JSON.stringify(data.team));
-        navigate('/hackathon-dashboard');
+      if (sbError || !data) {
+        setError('Invalid Team ID or Password.');
       } else {
-        setError(data.message || 'Invalid Team ID or Password.');
+        localStorage.setItem('hackathon_team', JSON.stringify(data));
+        navigate('/hackathon-dashboard');
       }
     } catch (err) {
-      setError('Connection error. Team dashboard requires backend API.');
-      // Demo fallback
-      if (teamId === 'HACK-DEMO') {
-        localStorage.setItem('hackathon_team', JSON.stringify({
-          registration_id: 'HACK-DEMO',
-          team_name: 'Demo Team',
-          status: 'confirmed',
-          score: null,
-          rank_number: null,
-          l_name: 'Demo Leader',
-          team_size: 3
-        }));
-        navigate('/hackathon-dashboard');
-      }
+      setError('Connection error. Please try again.');
     } finally {
       setIsLoading(false);
     }

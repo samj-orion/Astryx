@@ -21,7 +21,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/integrations/supabase/client';
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -78,7 +78,7 @@ const Admin = () => {
         const { data } = await supabase.from('club_members').select('*').order('created_at', { ascending: false });
         setMembers(data || []);
       } else if (tab === 'hackathon') {
-        const { data } = await supabase.from('hackathon_teams').select('*').order('created_at', { ascending: false });
+        const { data } = await supabase.from('hackathon_registrations').select('*').order('created_at', { ascending: false });
         setHackathonTeams(data || []);
       } else if (tab === 'notifications') {
         const { data } = await supabase.from('notifications').select('*').order('created_at', { ascending: false });
@@ -102,8 +102,9 @@ const Admin = () => {
     if (!error) fetchData('members');
   };
 
-  const toggleAccess = async (memberId: string, field: string, currentState: boolean) => {
-    const { error } = await supabase.from('club_members').update({ [field]: !currentState }).eq('member_id', memberId);
+  const toggleAccess = async (memberId: string, field: 'can_write_post' | 'can_manage_events' | 'can_take_attendance', currentState: boolean) => {
+    const updateData: any = { [field]: !currentState };
+    const { error } = await supabase.from('club_members').update(updateData).eq('member_id', memberId);
     if (!error) fetchData('members');
   };
 
@@ -120,7 +121,7 @@ const Admin = () => {
     }
   };
 
-  const deleteNotif = async (id: number) => {
+  const deleteNotif = async (id: string) => {
     if (!confirm('Delete notification?')) return;
     await supabase.from('notifications').delete().eq('id', id);
     fetchData('notifications');

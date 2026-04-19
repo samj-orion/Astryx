@@ -109,6 +109,9 @@ export type Database = {
           m5_college: string | null
           status: string
           score: number
+          password: string | null
+          problem_statement: string | null
+          project_link: string | null
         }
         Insert: {
           created_at?: string
@@ -138,6 +141,9 @@ export type Database = {
           m5_college?: string | null
           status?: string
           score?: number
+          password?: string | null
+          problem_statement?: string | null
+          project_link?: string | null
         }
         Update: {
           created_at?: string
@@ -167,6 +173,30 @@ export type Database = {
           m5_college?: string | null
           status?: string
           score?: number
+          password?: string | null
+          problem_statement?: string | null
+          project_link?: string | null
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          id: string
+          target_id: string | null
+          content: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          target_id?: string | null
+          content: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          target_id?: string | null
+          content?: string
+          created_at?: string
         }
         Relationships: []
       }

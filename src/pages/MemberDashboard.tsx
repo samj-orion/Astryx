@@ -17,6 +17,7 @@ import {
   Rocket
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
 
 const MemberDashboard = () => {
   const navigate = useNavigate();
@@ -39,19 +40,24 @@ const MemberDashboard = () => {
 
   const fetchMemberData = async (id: string) => {
     try {
-      const res = await fetch('/admin_api.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'get_member_status', id })
-      });
-      const d = await res.json();
-      if (d.success) {
-        setPermissions({
-          can_write_post: d.can_write_post,
-          can_take_attendance: d.can_take_attendance,
-          can_manage_events: d.can_manage_events
-        });
-        setNotifs(d.notifications || []);
+      const { data: memberData, error: memberError } = await supabase
+        .from('club_members')
+        .select('can_write_post, can_take_attendance, can_manage_events')
+        .eq('member_id', id)
+        .single();
+
+      if (!memberError && memberData) {
+        setPermissions(memberData);
+      }
+
+      const { data: notifData, error: notifError } = await supabase
+        .from('notifications')
+        .select('*')
+        .or(`target_id.eq.${id},target_id.is.null`)
+        .order('created_at', { ascending: false });
+
+      if (!notifError) {
+        setNotifs(notifData || []);
       }
     } catch (e) {
       console.error('Failed to fetch member data', e);

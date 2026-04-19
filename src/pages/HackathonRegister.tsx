@@ -93,7 +93,8 @@ const HackathonRegister = () => {
           l_phone: formData.l_phone,
           l_college: formData.l_college,
           status: 'pending',
-          score: 0
+          score: 0,
+          password: teamPass
         }])
         .select()
         .single();
