@@ -22,7 +22,7 @@ const HackathonLogin = () => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (localStorage.getItem('hackathon_team')) {
+    if (sessionStorage.getItem('hackathon_team')) {
       navigate('/hackathon-dashboard');
     }
   }, [navigate]);
@@ -51,7 +51,7 @@ const HackathonLogin = () => {
           status: data.status,
           l_name: data.l_name
         };
-        localStorage.setItem('hackathon_team', JSON.stringify(sanitizedTeam));
+        sessionStorage.setItem('hackathon_team', JSON.stringify(sanitizedTeam));
         navigate('/hackathon-dashboard');
       } else {
         setError('Invalid Team ID or Password.');

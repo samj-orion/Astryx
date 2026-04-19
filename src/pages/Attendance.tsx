@@ -47,7 +47,7 @@ const Attendance = () => {
   const [openTeamId, setOpenTeamId] = useState<string | null>(null);
 
   useEffect(() => {
-    const rawMember = localStorage.getItem('club_member');
+    const rawMember = sessionStorage.getItem('club_member');
     if (!rawMember) {
       navigate('/member-login');
       return;
@@ -74,7 +74,6 @@ const Attendance = () => {
       setHasAccess(true);
       fetchData(memberId);
     } catch (e) {
-      console.error('Permission check failed', e);
       setHasAccess(false);
       setIsLoading(false);
     }
@@ -110,7 +109,7 @@ const Attendance = () => {
       });
 
     } catch (e) {
-      console.error('Failed to fetch attendance data', e);
+      // Silent error
     } finally {
       setIsLoading(false);
     }
@@ -146,7 +145,7 @@ const Attendance = () => {
       if (error) throw error;
       fetchData(member.member_id);
     } catch (e) {
-      console.error('Failed to update status', e);
+      // Silent error
     }
   };
 
@@ -164,7 +163,7 @@ const Attendance = () => {
       if (error) throw error;
       fetchData(member.member_id);
     } catch (e) {
-      console.error('Failed to update score', e);
+      // Silent error
     }
   };
 

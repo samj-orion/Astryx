@@ -138,7 +138,6 @@ const Join = () => {
       setIsSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e: any) {
-      console.error('Submission Error:', e);
       showToast('Submission failed: ' + (e.message || 'Please try again.'), 'error');
     } finally {
       setIsSubmitting(false);

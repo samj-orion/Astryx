@@ -123,7 +123,6 @@ const HackathonRegister = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
     } catch (err: any) {
-      console.error('Registration Error:', err);
       setError('Registration failed: ' + (err.message || 'Check your internet connection'));
     } finally {
       setIsSubmitting(false);

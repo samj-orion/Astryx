@@ -91,7 +91,7 @@ const Admin = () => {
         setNotifications(data || []);
       }
     } catch (err: any) {
-      console.error('Error fetching data:', err.message);
+      // Silent error
     } finally {
       setIsLoading(false);
     }
@@ -134,7 +134,6 @@ const Admin = () => {
       fetchData('apps');
       setIsModalOpen(false);
     } catch (err: any) {
-      console.error('Error accepting application:', err.message);
       alert('Error: ' + err.message);
     } finally {
       setIsLoading(false);

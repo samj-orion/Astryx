@@ -20,7 +20,7 @@ const MemberLogin = () => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (localStorage.getItem('club_member')) {
+    if (sessionStorage.getItem('club_member')) {
       navigate('/member-dashboard');
     }
   }, [navigate]);
@@ -68,11 +68,10 @@ const MemberLogin = () => {
         id: member.id
       };
       
-      localStorage.setItem('club_member', JSON.stringify(sanitizedMember));
+      sessionStorage.setItem('club_member', JSON.stringify(sanitizedMember));
       navigate('/member-dashboard');
       return;
     } catch (err) {
-      console.error('Login error:', err);
       setError('Cannot connect to database. Please check your connection.');
     } finally {
       setIsLoading(false);

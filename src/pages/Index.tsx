@@ -117,7 +117,7 @@ const Index = () => {
       if (error) throw error;
       setPosts(data || []);
     } catch (e) {
-      console.error('Failed to fetch posts', e);
+      // Silent
     } finally {
       setIsLoadingPosts(false);
     }
@@ -134,7 +134,7 @@ const Index = () => {
       if (error) throw error;
       setEvents(data || []);
     } catch (e) {
-      console.error('Failed to fetch events', e);
+      // Silent
     } finally {
       setIsLoadingEvents(false);
     }

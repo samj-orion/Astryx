@@ -29,7 +29,7 @@ const HackathonDashboard = () => {
   const [projectLink, setProjectLink] = useState('');
 
   useEffect(() => {
-    const raw = localStorage.getItem('hackathon_team');
+    const raw = sessionStorage.getItem('hackathon_team');
     if (!raw) {
       navigate('/hackathon-login');
       return;
@@ -50,7 +50,6 @@ const HackathonDashboard = () => {
           filter: `registration_id=eq.${parsed.registration_id}`
         },
         (payload) => {
-          console.log('Real-time update received:', payload);
           fetchFreshData(parsed.registration_id);
         }
       )
@@ -72,7 +71,15 @@ const HackathonDashboard = () => {
       if (error) throw error;
       if (data) {
         setTeam(data);
-        localStorage.setItem('hackathon_team', JSON.stringify(data));
+        const sanitizedTeam = {
+          registration_id: data.registration_id,
+          team_name: data.team_name,
+          team_size: data.team_size,
+          id: data.id,
+          status: data.status,
+          l_name: data.l_name
+        };
+        sessionStorage.setItem('hackathon_team', JSON.stringify(sanitizedTeam));
         setProblemStatement(data.problem_statement || '');
         setProjectLink(data.project_link || '');
       }
@@ -108,7 +115,7 @@ const HackathonDashboard = () => {
   };
 
   const logout = () => {
-    localStorage.removeItem('hackathon_team');
+    sessionStorage.removeItem('hackathon_team');
     navigate('/hackathon-login');
   };
 

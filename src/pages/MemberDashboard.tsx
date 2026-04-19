@@ -28,7 +28,7 @@ const MemberDashboard = () => {
   const [permissions, setPermissions] = useState<any>({});
 
   useEffect(() => {
-    const raw = localStorage.getItem('club_member');
+    const raw = sessionStorage.getItem('club_member');
     if (!raw) {
       navigate('/member-login');
       return;
@@ -60,14 +60,14 @@ const MemberDashboard = () => {
         setNotifs(notifData || []);
       }
     } catch (e) {
-      console.error('Failed to fetch member data', e);
+      // Silent error
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('club_member');
+    sessionStorage.removeItem('club_member');
     navigate('/member-login');
   };
 
