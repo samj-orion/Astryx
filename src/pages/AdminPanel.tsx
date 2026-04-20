@@ -57,6 +57,7 @@ interface Application {
   college: string;
   branch: string;
   year: string;
+  experience: string;
   interests: string[];
   why_join: string;
   github_url: string;
