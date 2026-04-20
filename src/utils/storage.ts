@@ -57,3 +57,24 @@ export const secureStorage = {
     sessionStorage.clear();
   }
 };
+
+/**
+ * Message Encryption Utility (E2EE Simulation)
+ */
+const MSG_KEY = 'astryx_msg_shield_v1'; // In production, this should be derived from user/admin keys
+
+export const messageCrypto = {
+  encrypt: (text: string) => {
+    return CryptoJS.AES.encrypt(text, MSG_KEY).toString();
+  },
+  decrypt: (cipherText: string) => {
+    try {
+      if (!cipherText) return '';
+      const bytes = CryptoJS.AES.decrypt(cipherText, MSG_KEY);
+      const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+      return decrypted || cipherText; // Return original if decryption yields empty (legacy messages)
+    } catch (e) {
+      return '[Encrypted Content]';
+    }
+  }
+};

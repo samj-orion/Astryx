@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
-import { secureStorage } from '@/utils/storage';
+import { secureStorage, messageCrypto } from '@/utils/storage';
 
 import { useSecuritySession } from '@/hooks/useSecuritySession';
 
@@ -123,7 +123,7 @@ const MemberDashboard = () => {
       const { error } = await supabase.from('messages' as any).insert({
         sender_id: member.member_id,
         receiver_id: activeChat,
-        content: newMessage.trim(),
+        content: messageCrypto.encrypt(newMessage.trim()),
         is_read: false
       });
 
@@ -369,7 +369,7 @@ const MemberDashboard = () => {
                             ).map((m, i) => (
                               <div key={m.id} className={`flex ${m.sender_id === member.member_id ? 'justify-end' : 'justify-start'}`}>
                                 <div className={`max-w-[80%] p-3 rounded-2xl text-[11px] leading-relaxed ${m.sender_id === member.member_id ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-secondary border border-border text-foreground rounded-tl-none'}`}>
-                                  {m.content}
+                                  {messageCrypto.decrypt(m.content)}
                                   <div className={`text-[8px] mt-1 opacity-50 font-mono ${m.sender_id === member.member_id ? 'text-right' : 'text-left'}`}>
                                     {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                   </div>

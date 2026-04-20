@@ -30,6 +30,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import * as bcrypt from 'bcryptjs';
 import { rateLimit } from '@/utils/rateLimit';
+import { messageCrypto } from '@/utils/storage';
 
 import { useSecuritySession } from '@/hooks/useSecuritySession';
 import { useSecurityLogger } from '@/hooks/useSecurityLogger';
@@ -308,7 +309,7 @@ const Admin = () => {
       const { error } = await supabase.from('messages' as any).insert({
         sender_id: 'admin',
         receiver_id: adminChatActive,
-        content: adminReply.trim(),
+        content: messageCrypto.encrypt(adminReply.trim()),
         is_read: false
       });
 
@@ -924,7 +925,7 @@ const Admin = () => {
                       ).map((m, i) => (
                         <div key={m.id} className={`flex ${m.sender_id === 'admin' ? 'justify-end' : 'justify-start'}`}>
                           <div className={`max-w-[75%] p-4 rounded-2xl text-xs leading-relaxed shadow-sm ${m.sender_id === 'admin' ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-secondary border border-border text-foreground rounded-tl-none'}`}>
-                            {m.content}
+                            {messageCrypto.decrypt(m.content)}
                             <div className={`text-[8px] mt-2 opacity-50 font-mono ${m.sender_id === 'admin' ? 'text-right' : 'text-left'}`}>
                               {new Date(m.created_at).toLocaleString()}
                             </div>
