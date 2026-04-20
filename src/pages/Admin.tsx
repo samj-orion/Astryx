@@ -23,7 +23,8 @@ import {
   Github,
   Linkedin,
   Zap,
-  MessageSquare
+  MessageSquare,
+  Send
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
