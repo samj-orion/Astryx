@@ -79,8 +79,8 @@ const Attendance = () => {
     }
   };
 
-  const fetchData = async (memberId: string) => {
-    setIsLoading(true);
+  const fetchData = async (memberId: string, silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const { data: teamsData, error: teamsError } = await supabase
         .from('hackathon_registrations')
@@ -122,9 +122,29 @@ const Attendance = () => {
     } catch (e) {
       // Silent error
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!hasAccess || !member) return;
+
+    // ⚡ REAL-TIME: Listen for attendance changes across the club
+    const channel = supabase
+      .channel('attendance-sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'hackathon_registrations' },
+        () => {
+          fetchData(member.member_id, true); // Silent refresh
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [hasAccess, member]);
 
   useEffect(() => {
     let result = teams.filter(t => 
@@ -344,16 +364,29 @@ const Attendance = () => {
                         />
                       </div>
 
-                      <button 
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!isFull) markAllPresent(team);
-                        }}
-                        disabled={isFull}
-                        className={`px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border ${isFull ? 'bg-primary/10 border-primary text-primary cursor-default' : 'bg-secondary border-border hover:border-primary text-muted-foreground hover:text-foreground'}`}
-                      >
-                        {isFull ? '✔ Fully Present' : 'Mark All'}
-                      </button>
+                      <div className="flex gap-2">
+                        <button 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isFull) markAllPresent(team);
+                            else updateStatus(team.registration_id, 'pending');
+                          }}
+                          className={`px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border ${isFull ? 'bg-primary/10 border-primary text-primary' : 'bg-secondary border-border hover:border-primary text-muted-foreground hover:text-foreground'}`}
+                        >
+                          {isFull ? '✔ Present' : 'Mark Present'}
+                        </button>
+                        {isFull && (
+                          <button 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              updateStatus(team.registration_id, 'pending');
+                            }}
+                            className="px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border bg-destructive/10 border-destructive/20 text-destructive hover:bg-destructive/20"
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </div>
 
                       <ChevronDown 
                         className={`text-muted-foreground transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
