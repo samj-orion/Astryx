@@ -117,7 +117,7 @@ const Admin = () => {
       const memberId = app.id;
       const tempPassword = Math.random().toString(36).slice(-8).toUpperCase();
 
-      // 2. Update application status
+      // 1. Update application status
       const { error: appError } = await supabase
         .from('applications')
         .update({ status: 'accepted' })
@@ -125,7 +125,7 @@ const Admin = () => {
       
       if (appError) throw appError;
 
-      // 3. Add to club_members
+      // 2. Add to club_members
       const hashedPassword = bcrypt.hashSync(tempPassword, 10);
       const { error: memberError } = await supabase
         .from('club_members')
@@ -138,7 +138,26 @@ const Admin = () => {
       
       if (memberError) throw memberError;
 
-      alert(`✅ Application Accepted!\n\nMember ID: ${memberId}\nTemporary Password: ${tempPassword}\n\nPlease provide these credentials to the new member.\n\nNOTE: Password has been securely hashed.`);
+      alert(`✅ Application Accepted!\n\nMember ID: ${memberId}\nTemporary Password: ${tempPassword}\n\nPlease provide these credentials to the new member.`);
+      fetchData('apps');
+      setIsModalOpen(false);
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRejectApplication = async (appId: string) => {
+    if (!confirm('Are you sure you want to reject this application?')) return;
+    try {
+      setIsLoading(true);
+      const { error } = await supabase
+        .from('applications')
+        .update({ status: 'rejected' })
+        .eq('id', appId);
+      if (error) throw error;
+      alert('Application rejected.');
       fetchData('apps');
       setIsModalOpen(false);
     } catch (err: any) {
@@ -151,14 +170,38 @@ const Admin = () => {
   const handleUpdateRole = async (memberId: string, currentRole: string) => {
     const newRole = prompt(`Update role for ${memberId}:`, currentRole);
     if (newRole === null || newRole === currentRole) return;
-    const { error } = await supabase.from('club_members').update({ role: newRole }).eq('member_id', memberId);
-    if (!error) fetchData('members');
+    try {
+      const { error } = await supabase.from('club_members').update({ role: newRole }).eq('member_id', memberId);
+      if (error) throw error;
+      fetchData('members');
+    } catch (err: any) {
+      alert('Error updating role: ' + err.message);
+    }
   };
 
   const toggleAccess = async (memberId: string, field: 'can_write_post' | 'can_manage_events' | 'can_take_attendance', currentState: boolean) => {
-    const updateData: any = { [field]: !currentState };
-    const { error } = await supabase.from('club_members').update(updateData).eq('member_id', memberId);
-    if (!error) fetchData('members');
+    try {
+      const updateData: any = { [field]: !currentState };
+      const { error } = await supabase.from('club_members').update(updateData).eq('member_id', memberId);
+      if (error) throw error;
+      fetchData('members');
+    } catch (err: any) {
+      alert('Error updating permissions: ' + err.message);
+    }
+  };
+
+  const handleDeleteMember = async (memberId: string) => {
+    if (!confirm(`Permanently delete member ${memberId}?`)) return;
+    try {
+      setIsLoading(true);
+      const { error } = await supabase.from('club_members').delete().eq('member_id', memberId);
+      if (error) throw error;
+      fetchData('members');
+    } catch (err: any) {
+      alert('Error deleting member: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleResetPassword = async (memberId: string) => {
@@ -185,20 +228,45 @@ const Admin = () => {
   const sendNotification = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!notifContent) return;
-    const { error } = await supabase.from('notifications').insert({
-      target_id: notifTarget === 'all' ? null : notifTarget,
-      content: notifContent
-    });
-    if (!error) {
+    try {
+      setIsLoading(true);
+      const { error } = await supabase.from('notifications').insert({
+        target_id: notifTarget === 'all' ? null : notifTarget,
+        content: notifContent
+      });
+      if (error) throw error;
       setNotifContent('');
       fetchData('notifications');
+    } catch (err: any) {
+      alert('Error sending notification: ' + err.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const deleteNotif = async (id: string) => {
     if (!confirm('Delete notification?')) return;
-    await supabase.from('notifications').delete().eq('id', id);
-    fetchData('notifications');
+    try {
+      const { error } = await supabase.from('notifications').delete().eq('id', id);
+      if (error) throw error;
+      fetchData('notifications');
+    } catch (err: any) {
+      alert('Error deleting notification: ' + err.message);
+    }
+  };
+
+  const handleDeleteTeam = async (id: string, teamName: string) => {
+    if (!confirm(`Are you sure you want to delete team "${teamName}"? This action cannot be undone.`)) return;
+    try {
+      setIsLoading(true);
+      const { error } = await supabase.from('hackathon_registrations').delete().eq('id', id);
+      if (error) throw error;
+      fetchData('hackathon');
+    } catch (err: any) {
+      alert('Error deleting team: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -511,7 +579,13 @@ const Admin = () => {
                               onClick={() => handleResetPassword(m.member_id)} 
                               className="px-3 py-1.5 border border-destructive/30 rounded-lg text-[10px] font-mono font-bold uppercase text-destructive hover:bg-destructive hover:text-white transition-all shadow-sm"
                             >
-                              Reset
+                               Reset
+                            </button>
+                            <button 
+                              onClick={() => handleDeleteMember(m.member_id)} 
+                              className="px-3 py-1.5 border border-destructive/30 rounded-lg text-[10px] font-mono font-bold uppercase text-destructive hover:bg-destructive hover:text-white transition-all shadow-sm"
+                            >
+                              <Trash2 size={12} />
                             </button>
                           </div>
                         </td>
@@ -616,9 +690,13 @@ const Admin = () => {
 
                             {/* Score Update */}
                             <button 
-                              onClick={() => {
+                              onClick={async () => {
                                 const newScore = prompt('Update Score:', t.score || 0);
-                                if (newScore !== null) supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', t.id).then(() => fetchData('hackathon'));
+                                if (newScore !== null) {
+                                  const { error } = await supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', t.id);
+                                  if (error) alert('Error: ' + error.message);
+                                  fetchData('hackathon');
+                                }
                               }}
                               className="p-2 border border-border rounded-lg text-muted-foreground hover:text-primary hover:border-primary transition-all bg-secondary/50"
                               title="Set Score"
@@ -628,9 +706,13 @@ const Admin = () => {
 
                             {/* Rank Update */}
                             <button 
-                              onClick={() => {
+                              onClick={async () => {
                                 const newRank = prompt('Update Rank:', t.rank_number || '');
-                                if (newRank !== null) supabase.from('hackathon_registrations').update({ rank_number: parseInt(newRank) }).eq('id', t.id).then(() => fetchData('hackathon'));
+                                if (newRank !== null) {
+                                  const { error } = await supabase.from('hackathon_registrations').update({ rank_number: parseInt(newRank) }).eq('id', t.id);
+                                  if (error) alert('Error: ' + error.message);
+                                  fetchData('hackathon');
+                                }
                               }}
                               className="p-2 border border-border rounded-lg text-muted-foreground hover:text-accent hover:border-accent transition-all bg-secondary/50"
                               title="Set Rank"
@@ -657,6 +739,15 @@ const Admin = () => {
                               title="Full Details"
                             >
                               <Eye size={14} />
+                            </button>
+
+                            {/* Delete Team */}
+                            <button 
+                              onClick={() => handleDeleteTeam(t.id, t.team_name)}
+                              className="p-2 bg-destructive/5 hover:bg-destructive hover:text-white border border-destructive/20 rounded-lg text-destructive transition-all"
+                              title="Delete Team"
+                            >
+                              <Trash2 size={14} />
                             </button>
                           </div>
                         </td>
@@ -829,13 +920,22 @@ const Admin = () => {
                   Close
                 </button>
                 {selectedApp.status === 'pending' && (
-                  <button 
-                    onClick={() => handleAcceptApplication(selectedApp)}
-                    disabled={isLoading}
-                    className={`flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  >
-                    {isLoading ? 'Processing...' : 'Accept Applicant'}
-                  </button>
+                  <div className="flex-1 flex gap-2">
+                    <button 
+                      onClick={() => handleRejectApplication(selectedApp.id)}
+                      disabled={isLoading}
+                      className="flex-1 py-4 bg-destructive/10 text-destructive border border-destructive/20 font-bold rounded-2xl hover:bg-destructive hover:text-white transition-all text-xs uppercase tracking-widest"
+                    >
+                      {isLoading ? '...' : 'Reject'}
+                    </button>
+                    <button 
+                      onClick={() => handleAcceptApplication(selectedApp)}
+                      disabled={isLoading}
+                      className={`flex-2 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-lg hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    >
+                      {isLoading ? 'Processing...' : 'Accept Applicant'}
+                    </button>
+                  </div>
                 )}
               </div>
             </motion.div>
