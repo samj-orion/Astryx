@@ -21,6 +21,7 @@ interface Member {
 }
 
 interface Team {
+  id: string;
   registration_id: string;
   team_name: string;
   members: Member[];
@@ -98,6 +99,7 @@ const Attendance = () => {
         if (t.m5_name) teamMembers.push({ no: 5, name: t.m5_name, present: !!t.m5_present });
 
         return {
+          id: t.id,
           registration_id: t.registration_id || '',
           team_name: t.team_name,
           members: teamMembers,
@@ -167,20 +169,22 @@ const Attendance = () => {
     setFilteredTeams(result);
   }, [searchQuery, activeFilter, teams]);
 
-  const toggleMemberStatus = async (regId: string, memberNo: number, currentStatus: boolean) => {
+  const toggleMemberStatus = async (dbId: string, memberNo: number, currentStatus: boolean) => {
     const colName = memberNo === 1 ? 'l_present' : `m${memberNo}_present`;
     try {
       const { error } = await supabase
         .from('hackathon_registrations')
         .update({ [colName]: !currentStatus } as any)
-        .eq('registration_id', regId);
+        .eq('id', dbId);
 
       if (error) throw error;
       fetchData(member.member_id, true);
-    } catch (e) {}
+    } catch (e) {
+      console.error('Update error:', e);
+    }
   };
 
-  const updateStatus = async (regId: string, status: 'present' | 'absent' | 'pending') => {
+  const updateStatus = async (dbId: string, status: 'present' | 'absent' | 'pending') => {
     try {
       const updates: any = { status };
       if (status === 'present') {
@@ -200,11 +204,13 @@ const Attendance = () => {
       const { error } = await supabase
         .from('hackathon_registrations')
         .update(updates)
-        .eq('registration_id', regId);
+        .eq('id', dbId);
 
       if (error) throw error;
       fetchData(member.member_id, true);
-    } catch (e) {}
+    } catch (e) {
+      console.error('Update error:', e);
+    }
   };
 
   const markAllPresent = async (team: Team) => {
@@ -396,7 +402,7 @@ const Attendance = () => {
                           onClick={(e) => {
                             e.stopPropagation();
                             if (!isFull) markAllPresent(team);
-                            else updateStatus(team.registration_id, 'pending');
+                            else updateStatus(team.id, 'pending');
                           }}
                           className={`px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border ${isFull ? 'bg-primary/10 border-primary text-primary' : 'bg-secondary border-border hover:border-primary text-muted-foreground hover:text-foreground'}`}
                         >
@@ -406,7 +412,7 @@ const Attendance = () => {
                           <button 
                             onClick={(e) => {
                               e.stopPropagation();
-                              updateStatus(team.registration_id, 'pending');
+                              updateStatus(team.id, 'pending');
                             }}
                             className="px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border bg-destructive/10 border-destructive/20 text-destructive hover:bg-destructive/20"
                           >
@@ -446,7 +452,7 @@ const Attendance = () => {
                                   {m.present ? 'Present' : 'Absent'}
                                 </span>
                                   <button 
-                                    onClick={() => toggleMemberStatus(team.registration_id, m.no, m.present)}
+                                    onClick={() => toggleMemberStatus(team.id, m.no, m.present)}
                                   className={`relative w-10 h-5 rounded-full transition-colors ${m.present ? 'bg-primary' : 'bg-secondary border border-border'}`}
                                 >
                                   <motion.div 
