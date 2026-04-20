@@ -98,12 +98,13 @@ const Attendance = () => {
         if (t.m4_name) teamMembers.push({ no: 4, name: t.m4_name, present: !!t.m4_present });
         if (t.m5_name) teamMembers.push({ no: 5, name: t.m5_name, present: !!t.m5_present });
 
+        const allPresent = teamMembers.length > 0 && teamMembers.every(m => m.present);
         return {
           id: t.id,
           registration_id: t.registration_id || '',
           team_name: t.team_name,
           members: teamMembers,
-          all_present: t.status === 'present'
+          all_present: allPresent
         };
       });
 
@@ -172,12 +173,28 @@ const Attendance = () => {
   const toggleMemberStatus = async (dbId: string, memberNo: number, currentStatus: boolean) => {
     const colName = memberNo === 1 ? 'l_present' : `m${memberNo}_present`;
     try {
+      // 1. Update the individual member
       const { error } = await supabase
         .from('hackathon_registrations')
         .update({ [colName]: !currentStatus } as any)
         .eq('id', dbId);
 
       if (error) throw error;
+
+      // 2. Check if entire team is now present to update main status
+      const team = teams.find(t => t.id === dbId);
+      if (team) {
+        const updatedMembers = team.members.map(m => 
+          m.no === memberNo ? { ...m, present: !currentStatus } : m
+        );
+        const allNowPresent = updatedMembers.every(m => m.present);
+        
+        await supabase
+          .from('hackathon_registrations')
+          .update({ status: allNowPresent ? 'present' : 'pending' })
+          .eq('id', dbId);
+      }
+
       fetchData(member.member_id, true);
     } catch (e) {
       console.error('Update error:', e);
