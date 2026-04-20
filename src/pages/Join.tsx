@@ -135,23 +135,7 @@ const Join = () => {
 
       if (error) throw error;
 
-      // ⚡ AUTO-MEMBER: Create member account using Application ID
-      // The generated ID will be used for both Login ID and Initial Password
-      const passwordHash = bcrypt.hashSync(generatedId, 10);
-      
-      const { error: memberError } = await supabase
-        .from('club_members')
-        .insert([{
-          member_id: generatedId,
-          name: `${formData.firstName} ${formData.lastName}`,
-          role: 'Member',
-          password_hash: passwordHash,
-          can_write_post: true,
-          can_manage_events: false,
-          can_take_attendance: true
-        }]);
-
-      if (memberError) throw memberError;
+      if (error) throw error;
 
       setRegId(generatedId);
       setIsSuccess(true);
@@ -258,10 +242,10 @@ const Join = () => {
                 </div>
                 <h2 className="text-[1.8rem] font-bold mb-2.5">Application Sent! 🎉</h2>
                 <p className="text-[#71717a] leading-relaxed max-w-[340px] mx-auto mb-6 text-[0.95rem]">
-                  Thanks for applying to Astryx! You are now a member. You can log in immediately using your Application ID as both your **Username** and **Password**.
+                  Thanks for applying to Astryx! Your application is now under review by our core team. You will be notified via email once your account is activated.
                 </p>
-                <div className="inline-block bg-[#32ffda]/[0.08] border border-[#32ffda]/20 px-4 py-2 rounded-lg font-mono text-[0.8rem] text-[#32ffda] tracking-wider mb-10">
-                  🔖 YOUR LOGIN ID: {regId}
+                <div className="inline-block bg-[#32ffda]/[0.08] border border-[#32ffda]/20 px-4 py-2 rounded-lg font-mono text-[0.8rem] text-[#32ffda] tracking-wider mb-10 text-center">
+                  🔖 APPLICATION REFERENCE ID: <br/> {regId}
                 </div>
                 <div className="flex flex-wrap gap-4 justify-center">
                   <Link to="/member-login" className="px-6 py-2.5 rounded-lg bg-[#32ffda] text-[#0a0a0c] text-[0.9rem] font-bold shadow-lg hover:shadow-[#32ffda]/30 transition-all">Go to Login</Link>
