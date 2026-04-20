@@ -298,23 +298,30 @@ const MemberDashboard = () => {
                   )}
 
                   {activeTab === 'messages' && (
-                    <div className="grid lg:grid-cols-3 gap-6 h-[500px] bg-card border border-border rounded-2xl overflow-hidden shadow-2xl">
-                      {/* Chat Sidebar */}
-                      <div className="border-r border-border bg-secondary/30 overflow-y-auto custom-scrollbar">
-                        <div className="p-4 border-b border-border bg-background/50">
-                          <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary">Conversations</h3>
+                    <div className="grid lg:grid-cols-3 gap-0 h-[600px] bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10">
+                      {/* Chat Sidebar (Instagram Direct Style) */}
+                      <div className="border-r border-border bg-background/20 overflow-y-auto custom-scrollbar">
+                        <div className="p-8 border-b border-border flex items-center justify-between bg-background/10 backdrop-blur-sm sticky top-0 z-20">
+                          <h3 className="text-lg font-bold tracking-tight">Messages</h3>
+                          <Users size={18} className="text-muted-foreground cursor-pointer hover:text-primary transition-colors" />
                         </div>
-                        <div className="flex flex-col">
+                        <div className="flex flex-col py-2">
                           <button 
                             onClick={() => setActiveChat('admin')}
-                            className={`p-4 text-left border-b border-border hover:bg-primary/5 transition-all flex items-center gap-3 ${activeChat === 'admin' ? 'bg-primary/10 border-r-2 border-r-primary' : ''}`}
+                            className={`px-8 py-5 text-left hover:bg-secondary/40 transition-all flex items-center gap-5 group relative ${activeChat === 'admin' ? 'bg-secondary/60' : ''}`}
                           >
-                            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
-                              <Shield size={14} />
+                            {activeChat === 'admin' && <motion.div layoutId="active-chat" className="absolute left-0 top-2 bottom-2 w-1 bg-primary rounded-r-full" />}
+                            <div className="relative">
+                              <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#833ab4] via-[#fd1d1d] to-[#fcb045] p-[2px]">
+                                <div className="w-full h-full rounded-full bg-card border-2 border-background flex items-center justify-center overflow-hidden">
+                                  <Shield size={22} className="text-primary" />
+                                </div>
+                              </div>
+                              <div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 border-[3px] border-card rounded-full shadow-lg" />
                             </div>
-                            <div>
-                              <div className="text-[10px] font-bold">ASTRYX ADMIN</div>
-                              <div className="text-[9px] text-muted-foreground uppercase font-mono">Official Support</div>
+                            <div className="flex-1 min-w-0">
+                              <div className="text-[13px] font-bold truncate group-hover:text-primary transition-colors">Support Team</div>
+                              <div className="text-[10px] text-muted-foreground truncate font-medium uppercase tracking-tight">Astryx Official</div>
                             </div>
                           </button>
                           
@@ -322,14 +329,18 @@ const MemberDashboard = () => {
                             <button 
                               key={m.member_id}
                               onClick={() => setActiveChat(m.member_id)}
-                              className={`p-4 text-left border-b border-border hover:bg-primary/5 transition-all flex items-center gap-3 ${activeChat === m.member_id ? 'bg-primary/10 border-r-2 border-r-primary' : ''}`}
+                              className={`px-8 py-5 text-left hover:bg-secondary/40 transition-all flex items-center gap-5 group relative ${activeChat === m.member_id ? 'bg-secondary/60' : ''}`}
                             >
-                              <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center text-accent uppercase font-bold text-[10px]">
-                                {m.name.charAt(0)}
+                              {activeChat === m.member_id && <motion.div layoutId="active-chat" className="absolute left-0 top-2 bottom-2 w-1 bg-primary rounded-r-full" />}
+                              <div className="relative">
+                                <div className="w-14 h-14 rounded-full bg-secondary/80 flex items-center justify-center text-xl font-bold uppercase overflow-hidden border border-border group-hover:border-primary/40 transition-colors">
+                                  {m.name.charAt(0)}
+                                </div>
+                                <div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 border-[3px] border-card rounded-full shadow-lg" />
                               </div>
-                              <div>
-                                <div className="text-[10px] font-bold">{m.name}</div>
-                                <div className="text-[9px] text-muted-foreground uppercase font-mono">{m.member_id}</div>
+                              <div className="flex-1 min-w-0">
+                                <div className="text-[13px] font-bold truncate group-hover:text-primary transition-colors">{m.name}</div>
+                                <div className="text-[10px] text-muted-foreground truncate uppercase font-mono tracking-tighter opacity-60">{m.member_id}</div>
                               </div>
                             </button>
                           ))}
@@ -337,28 +348,36 @@ const MemberDashboard = () => {
                       </div>
 
                       {/* Chat Window */}
-                      <div className="lg:col-span-2 flex flex-col relative bg-background">
+                      <div className="lg:col-span-2 flex flex-col bg-background/5">
                         {/* Header */}
-                        <div className="p-4 border-b border-border flex items-center justify-between bg-background/50 backdrop-blur-md sticky top-0 z-10">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-widest">
-                              {activeChat === 'admin' ? 'Astryx Administration' : allMembers.find(m => m.member_id === activeChat)?.name || 'Direct Chat'}
-                            </span>
-                          </div>
+                        <div className="px-8 py-5 border-b border-border flex items-center gap-5 bg-background/40 backdrop-blur-xl sticky top-0 z-20">
+                           <div className="w-12 h-12 rounded-full bg-secondary/80 flex items-center justify-center text-xl font-bold border border-border shadow-sm">
+                             {activeChat === 'admin' ? 'A' : allMembers.find(m => m.member_id === activeChat)?.name?.charAt(0) || 'D'}
+                           </div>
+                           <div>
+                             <h4 className="text-[15px] font-bold leading-none mb-1.5 tracking-tight">
+                               {activeChat === 'admin' ? 'Astryx Support' : allMembers.find(m => m.member_id === activeChat)?.name || 'Direct Chat'}
+                             </h4>
+                             <div className="flex items-center gap-2">
+                               <span className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" />
+                               <span className="text-[10px] text-green-500 font-bold uppercase tracking-widest">Active now</span>
+                             </div>
+                           </div>
                         </div>
 
                         {/* Messages Area */}
-                        <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+                        <div className="flex-1 overflow-y-auto p-8 space-y-4 flex flex-col custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
                           {messages.filter(m => 
                             (m.sender_id === member.member_id && m.receiver_id === activeChat) ||
                             (m.sender_id === activeChat && m.receiver_id === member.member_id) ||
                             (activeChat === 'admin' && m.receiver_id === 'admin' && m.sender_id === member.member_id) ||
                             (activeChat === 'admin' && m.sender_id === 'admin' && m.receiver_id === member.member_id)
                           ).length === 0 ? (
-                            <div className="h-full flex flex-col items-center justify-center text-center opacity-30">
-                              <MessageSquare size={32} className="mb-2" />
-                              <p className="text-[10px] font-mono uppercase tracking-widest">Start a conversation</p>
+                            <div className="h-full flex flex-col items-center justify-center text-center space-y-4 opacity-20">
+                               <div className="w-20 h-20 rounded-full border-2 border-dashed border-foreground/30 flex items-center justify-center">
+                                 <MessageSquare size={32} />
+                               </div>
+                               <p className="text-xs font-mono uppercase tracking-[0.2em] font-bold">Encrypted Channel Established</p>
                             </div>
                           ) : (
                             messages.filter(m => 
@@ -366,37 +385,52 @@ const MemberDashboard = () => {
                               (m.sender_id === activeChat && m.receiver_id === member.member_id) ||
                               (activeChat === 'admin' && m.receiver_id === 'admin' && m.sender_id === member.member_id) ||
                               (activeChat === 'admin' && m.sender_id === 'admin' && m.receiver_id === member.member_id)
-                            ).map((m, i) => (
-                              <div key={m.id} className={`flex ${m.sender_id === member.member_id ? 'justify-end' : 'justify-start'}`}>
-                                <div className={`max-w-[80%] p-3 rounded-2xl text-[11px] leading-relaxed ${m.sender_id === member.member_id ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-secondary border border-border text-foreground rounded-tl-none'}`}>
-                                  {messageCrypto.decrypt(m.content)}
-                                  <div className={`text-[8px] mt-1 opacity-50 font-mono ${m.sender_id === member.member_id ? 'text-right' : 'text-left'}`}>
-                                    {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            ).map((m, i) => {
+                              const isOwn = m.sender_id === member.member_id;
+                              return (
+                                <motion.div 
+                                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                                  key={m.id} 
+                                  className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
+                                >
+                                  <div className={`max-w-[80%] px-5 py-3 rounded-[1.5rem] text-[13px] leading-relaxed relative group ${isOwn ? 'bg-gradient-to-br from-primary via-primary to-accent text-primary-foreground rounded-br-none shadow-xl shadow-primary/10' : 'bg-secondary border border-border text-foreground rounded-tl-none'}`}>
+                                    {messageCrypto.decrypt(m.content)}
+                                    <div className={`text-[8px] mt-1.5 opacity-50 font-bold tracking-widest uppercase ${isOwn ? 'text-right' : 'text-left'}`}>
+                                      {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                    </div>
+                                    <div className={`absolute bottom-0 ${isOwn ? '-right-1 border-l-primary' : '-left-1 border-r-secondary'} w-2 h-2`} />
                                   </div>
-                                </div>
-                              </div>
-                            ))
+                                </motion.div>
+                              );
+                            })
                           )}
                         </div>
 
                         {/* Input Area */}
-                        <form onSubmit={sendMessage} className="p-4 border-t border-border bg-background">
-                          <div className="relative">
-                            <input 
-                              type="text"
-                              value={newMessage}
-                              onChange={e => setNewMessage(e.target.value)}
-                              placeholder="Type your message..."
-                              className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-xs outline-none focus:border-primary transition-all pr-12"
-                            />
+                        <div className="p-8 bg-background/40 backdrop-blur-md border-t border-border">
+                          <form onSubmit={sendMessage} className="relative flex items-center gap-4">
+                            <div className="flex-1 relative group">
+                              <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-full blur-md opacity-0 group-focus-within:opacity-100 transition-opacity" />
+                              <input 
+                                type="text"
+                                value={newMessage}
+                                onChange={e => setNewMessage(e.target.value)}
+                                placeholder="Message..."
+                                className="w-full bg-secondary/80 border border-border rounded-full px-8 py-4 text-sm outline-none focus:border-primary/50 focus:bg-background transition-all pr-14 shadow-inner relative z-10"
+                              />
+                              <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-3 text-muted-foreground z-20">
+                                <Rocket size={18} className="cursor-pointer hover:text-primary transition-colors opacity-40 hover:opacity-100" />
+                              </div>
+                            </div>
                             <button 
                               disabled={isSending || !newMessage.trim()}
-                              className="absolute right-2 top-1.5 p-2 text-primary hover:bg-primary/10 rounded-lg transition-all disabled:opacity-30"
+                              className="p-4 bg-primary text-primary-foreground rounded-full shadow-lg shadow-primary/20 hover:scale-110 active:scale-95 transition-all disabled:opacity-30 disabled:scale-100 relative z-10"
                             >
-                              {isSending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+                              {isSending ? <Loader2 size={22} className="animate-spin" /> : <Send size={22} />}
                             </button>
-                          </div>
-                        </form>
+                          </form>
+                        </div>
                       </div>
                     </div>
                   )}

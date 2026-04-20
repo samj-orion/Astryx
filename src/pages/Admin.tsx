@@ -864,13 +864,14 @@ const Admin = () => {
           {/* NOTIFICATIONS TAB */}
           {/* MESSAGES TAB */}
           {activeTab === 'messages' && (
-            <div className="grid lg:grid-cols-3 gap-8 h-[600px] bg-card border border-border rounded-2xl overflow-hidden shadow-2xl">
-              {/* Sidebar: Message Threads */}
-              <div className="border-r border-border bg-secondary/30 overflow-y-auto custom-scrollbar">
-                <div className="p-6 border-b border-border bg-background/50">
-                  <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-primary">Member Inquiries</h3>
+            <div className="grid lg:grid-cols-3 gap-0 h-[650px] bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10">
+              {/* Sidebar: Message Threads (Instagram Direct Style) */}
+              <div className="border-r border-border bg-background/20 overflow-y-auto custom-scrollbar">
+                <div className="p-8 border-b border-border bg-background/10 backdrop-blur-sm sticky top-0 z-20 flex items-center justify-between">
+                  <h3 className="text-lg font-bold tracking-tight">Direct</h3>
+                  <div className="text-[10px] font-mono text-primary font-bold uppercase tracking-widest border border-primary/20 px-2 py-1 rounded-md bg-primary/5">Admin View</div>
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col py-2">
                   {Array.from(new Set(messages.map(m => m.sender_id === 'admin' ? m.receiver_id : m.sender_id))).map(memberId => {
                     if (memberId === 'admin') return null;
                     const memberName = members.find(m => m.member_id === memberId)?.name || memberId;
@@ -878,80 +879,109 @@ const Admin = () => {
                       <button 
                         key={memberId}
                         onClick={() => setAdminChatActive(memberId)}
-                        className={`p-6 text-left border-b border-border hover:bg-primary/5 transition-all flex items-center gap-4 ${adminChatActive === memberId ? 'bg-primary/10 border-r-4 border-r-primary' : ''}`}
+                        className={`px-8 py-5 text-left hover:bg-secondary/40 transition-all flex items-center gap-5 group relative ${adminChatActive === memberId ? 'bg-secondary/60' : ''}`}
                       >
-                        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs uppercase">
-                          {memberName.charAt(0)}
+                        {adminChatActive === memberId && <motion.div layoutId="admin-active-chat" className="absolute left-0 top-2 bottom-2 w-1 bg-primary rounded-r-full" />}
+                        <div className="relative">
+                          <div className="w-14 h-14 rounded-full bg-secondary/80 flex items-center justify-center text-xl font-bold uppercase overflow-hidden border border-border group-hover:border-primary/40 transition-colors">
+                            {memberName.charAt(0)}
+                          </div>
+                          <div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 border-[3px] border-card rounded-full shadow-lg" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-xs font-bold truncate">{memberName}</div>
-                          <div className="text-[10px] text-muted-foreground uppercase font-mono truncate">{memberId}</div>
+                          <div className="text-[13px] font-bold truncate group-hover:text-primary transition-colors">{memberName}</div>
+                          <div className="text-[10px] text-muted-foreground truncate uppercase font-mono tracking-tighter opacity-60">{memberId}</div>
                         </div>
                       </button>
                     );
                   })}
                   {messages.length === 0 && (
-                    <div className="p-12 text-center text-[10px] font-mono text-muted-foreground uppercase opacity-50">
-                      No message history found
+                    <div className="p-20 text-center flex flex-col items-center justify-center space-y-4 opacity-20">
+                      <div className="w-16 h-16 rounded-full border-2 border-dashed border-foreground/30 flex items-center justify-center">
+                        <MessageSquare size={24} />
+                      </div>
+                      <p className="text-[10px] font-mono uppercase tracking-[0.2em] font-bold">Inbox Empty</p>
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Chat View */}
-              <div className="lg:col-span-2 flex flex-col bg-background">
+              <div className="lg:col-span-2 flex flex-col bg-background/5">
                 {!adminChatActive ? (
-                  <div className="flex-1 flex flex-col items-center justify-center text-center opacity-30">
-                    <MessageSquare size={48} className="mb-4" />
-                    <p className="text-xs font-mono uppercase tracking-widest">Select a conversation to reply</p>
+                  <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 opacity-30">
+                    <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-primary/20 to-accent/20 flex items-center justify-center">
+                      <MessageSquare size={48} className="text-primary/50" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold tracking-tight">Your Messages</p>
+                      <p className="text-xs text-muted-foreground">Send private messages to club members.</p>
+                    </div>
                   </div>
                 ) : (
                   <>
                     {/* Chat Header */}
-                    <div className="p-6 border-b border-border flex items-center justify-between bg-background/50 backdrop-blur-md sticky top-0 z-10">
+                    <div className="px-8 py-5 border-b border-border flex items-center gap-5 bg-background/40 backdrop-blur-xl sticky top-0 z-20">
+                      <div className="w-12 h-12 rounded-full bg-secondary/80 flex items-center justify-center text-xl font-bold border border-border shadow-sm">
+                        {(members.find(m => m.member_id === adminChatActive)?.name || adminChatActive).charAt(0)}
+                      </div>
                       <div>
-                        <div className="text-xs font-bold text-primary uppercase tracking-widest">
+                        <h4 className="text-[15px] font-bold leading-none mb-1.5 tracking-tight">
                           {members.find(m => m.member_id === adminChatActive)?.name || adminChatActive}
+                        </h4>
+                        <div className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" />
+                          <span className="text-[10px] text-green-500 font-bold uppercase tracking-widest">Active now</span>
                         </div>
-                        <div className="text-[10px] text-muted-foreground font-mono">Member Discussion Thread</div>
                       </div>
                     </div>
 
                     {/* Messages Area */}
-                    <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
+                    <div className="flex-1 overflow-y-auto p-8 space-y-4 flex flex-col custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
                       {messages.filter(m => 
                         (m.sender_id === adminChatActive && m.receiver_id === 'admin') ||
                         (m.sender_id === 'admin' && m.receiver_id === adminChatActive)
-                      ).map((m, i) => (
-                        <div key={m.id} className={`flex ${m.sender_id === 'admin' ? 'justify-end' : 'justify-start'}`}>
-                          <div className={`max-w-[75%] p-4 rounded-2xl text-xs leading-relaxed shadow-sm ${m.sender_id === 'admin' ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-secondary border border-border text-foreground rounded-tl-none'}`}>
-                            {messageCrypto.decrypt(m.content)}
-                            <div className={`text-[8px] mt-2 opacity-50 font-mono ${m.sender_id === 'admin' ? 'text-right' : 'text-left'}`}>
-                              {new Date(m.created_at).toLocaleString()}
+                      ).map((m, i) => {
+                        const isOwn = m.sender_id === 'admin';
+                        return (
+                          <motion.div 
+                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            key={m.id} 
+                            className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
+                          >
+                            <div className={`max-w-[80%] px-5 py-3 rounded-[1.5rem] text-[13px] leading-relaxed relative group ${isOwn ? 'bg-gradient-to-br from-primary via-primary to-accent text-primary-foreground rounded-br-none shadow-xl shadow-primary/10' : 'bg-secondary border border-border text-foreground rounded-tl-none'}`}>
+                              {messageCrypto.decrypt(m.content)}
+                              <div className={`text-[8px] mt-1.5 opacity-50 font-bold tracking-widest uppercase ${isOwn ? 'text-right' : 'text-left'}`}>
+                                {new Date(m.created_at).toLocaleString()}
+                              </div>
                             </div>
-                          </div>
-                        </div>
-                      ))}
+                          </motion.div>
+                        );
+                      })}
                     </div>
 
                     {/* Input Area */}
-                    <form onSubmit={sendAdminReply} className="p-6 border-t border-border bg-background">
-                      <div className="relative">
-                        <textarea 
-                          rows={2}
-                          value={adminReply}
-                          onChange={e => setAdminReply(e.target.value)}
-                          placeholder="Type your response..."
-                          className="w-full bg-secondary border border-border rounded-xl px-5 py-4 text-xs outline-none focus:border-primary transition-all pr-16 resize-none"
-                        />
+                    <div className="p-8 bg-background/40 backdrop-blur-md border-t border-border">
+                      <form onSubmit={sendAdminReply} className="relative flex items-center gap-4">
+                        <div className="flex-1 relative group">
+                          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-full blur-md opacity-0 group-focus-within:opacity-100 transition-opacity" />
+                          <textarea 
+                            rows={1}
+                            value={adminReply}
+                            onChange={e => setAdminReply(e.target.value)}
+                            placeholder="Message..."
+                            className="w-full bg-secondary/80 border border-border rounded-[1.5rem] px-8 py-4 text-sm outline-none focus:border-primary/50 focus:bg-background transition-all pr-14 shadow-inner relative z-10 resize-none overflow-hidden"
+                          />
+                        </div>
                         <button 
                           disabled={isAdminSending || !adminReply.trim()}
-                          className="absolute right-3 bottom-3 p-3 bg-primary text-primary-foreground rounded-lg shadow-lg hover:scale-105 active:scale-95 transition-all disabled:opacity-30 disabled:scale-100"
+                          className="p-4 bg-primary text-primary-foreground rounded-full shadow-lg shadow-primary/20 hover:scale-110 active:scale-95 transition-all disabled:opacity-30 disabled:scale-100 relative z-10"
                         >
-                          {isAdminSending ? <Loader2 size={20} className="animate-spin" /> : <Send size={20} />}
+                          {isAdminSending ? <Loader2 size={22} className="animate-spin" /> : <Send size={22} />}
                         </button>
-                      </div>
-                    </form>
+                      </form>
+                    </div>
                   </>
                 )}
               </div>
