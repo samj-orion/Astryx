@@ -23,8 +23,11 @@ import { supabase } from '@/integrations/supabase/client';
 import DOMPurify from 'dompurify';
 import { secureStorage } from '@/utils/storage';
 
+import { useSecuritySession } from '@/hooks/useSecuritySession';
+
 const ManageEvents = () => {
   const navigate = useNavigate();
+  useSecuritySession(false, 'club_member', '/member-login', 'club_members');
   const [member, setMember] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);

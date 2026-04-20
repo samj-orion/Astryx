@@ -23,7 +23,7 @@ import { useSecuritySession } from '@/hooks/useSecuritySession';
 
 const HackathonDashboard = () => {
   const navigate = useNavigate();
-  useSecuritySession(false, 'hackathon_team', '/hackathon-login');
+  useSecuritySession(false, 'hackathon_team', '/hackathon-login', 'hackathon_registrations');
   const [team, setTeam] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);

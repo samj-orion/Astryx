@@ -30,8 +30,11 @@ interface Team {
   all_present: boolean;
 }
 
+import { useSecuritySession } from '@/hooks/useSecuritySession';
+
 const Attendance = () => {
   const navigate = useNavigate();
+  useSecuritySession(false, 'club_member', '/member-login', 'club_members');
   const [member, setMember] = useState<any>(null);
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);

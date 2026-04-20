@@ -32,8 +32,11 @@ const EMOJIS = ['📝','🚀','💡','🤖','🌐','🔥','⚡','🛠','🎯','�
 import { supabase } from '@/integrations/supabase/client';
 import { secureStorage } from '@/utils/storage';
 
+import { useSecuritySession } from '@/hooks/useSecuritySession';
+
 const WriteBlog = () => {
   const navigate = useNavigate();
+  useSecuritySession(false, 'club_member', '/member-login', 'club_members');
   const editorRef = useRef<HTMLDivElement>(null);
   
   const [member, setMember] = useState<any>(null);

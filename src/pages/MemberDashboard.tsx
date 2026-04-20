@@ -24,7 +24,7 @@ import { useSecuritySession } from '@/hooks/useSecuritySession';
 
 const MemberDashboard = () => {
   const navigate = useNavigate();
-  useSecuritySession(false, 'club_member', '/member-login');
+  useSecuritySession(false, 'club_member', '/member-login', 'club_members');
   const [member, setMember] = useState<any>(null);
   const [activeTab, setActiveTab] = useState('library');
   const [notifs, setNotifs] = useState<any[]>([]);

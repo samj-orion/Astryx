@@ -1,17 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { secureStorage } from '@/utils/storage';
+import { supabase } from '@/integrations/supabase/client';
 
 /**
- * Hook to enforce session inactivity timeouts.
+ * Hook to enforce session inactivity timeouts and verify session validity.
  * @param isAdmin Whether the session belongs to an admin (shorter timeout).
  * @param sessionKey The sessionStorage key to clear on logout.
  * @param redirectPath The path to redirect to after logout.
+ * @param validationTable Optional: Table to verify the session record against.
  */
 export const useSecuritySession = (
   isAdmin = false, 
   sessionKey: string = 'club_member', 
-  redirectPath: string = '/member-login'
+  redirectPath: string = '/member-login',
+  validationTable?: string
 ) => {
   const navigate = useNavigate();
   const timeoutRef = useRef<NodeJS.Timeout>();
@@ -30,6 +33,28 @@ export const useSecuritySession = (
     timeoutRef.current = setTimeout(logout, TIMEOUT_MS);
   };
 
+  const verifySession = async () => {
+    const sessionData = secureStorage.getItem(sessionKey);
+    if (!sessionData) return;
+
+    // 🛡️ SECURITY: Verify that the session identity actually exists in DB
+    if (validationTable) {
+      const idField = sessionKey === 'hackathon_team' ? 'registration_id' : 'member_id';
+      const idValue = sessionKey === 'hackathon_team' ? sessionData.registration_id : sessionData.member_id;
+
+      const { data, error } = await supabase
+        .from(validationTable as any)
+        .select('id')
+        .eq(idField, idValue)
+        .maybeSingle();
+
+      if (error || !data) {
+        console.error('Session verification failed. Identity not found.');
+        logout();
+      }
+    }
+  };
+
   useEffect(() => {
     const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart'];
     
@@ -38,8 +63,9 @@ export const useSecuritySession = (
       document.addEventListener(event, resetTimer);
     });
 
-    // Initial start
+    // Initial checks
     resetTimer();
+    verifySession();
 
     return () => {
       // Cleanup
@@ -48,7 +74,7 @@ export const useSecuritySession = (
       });
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-  }, [isAdmin, sessionKey, redirectPath]);
+  }, [isAdmin, sessionKey, redirectPath, validationTable]);
 
   return { resetTimer };
 };
