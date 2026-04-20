@@ -864,7 +864,7 @@ const Admin = () => {
           {/* NOTIFICATIONS TAB */}
           {/* MESSAGES TAB */}
           {activeTab === 'messages' && (
-            <div className="grid lg:grid-cols-3 gap-0 h-[650px] bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10">
+            <div className="grid lg:grid-cols-3 gap-0 h-[75vh] min-h-[500px] bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10">
               {/* Sidebar: Message Threads (Instagram Direct Style) */}
               <div className="border-r border-border bg-background/20 overflow-y-auto custom-scrollbar">
                 <div className="p-8 border-b border-border bg-background/10 backdrop-blur-sm sticky top-0 z-20 flex items-center justify-between">
