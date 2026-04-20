@@ -91,20 +91,23 @@
 
   /* Custom Scrollbar for Chat & Lists */
   .custom-scrollbar::-webkit-scrollbar {
-    width: 5px;
+    width: 8px;
   }
 
   .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
+    background: hsl(var(--background) / 0.5);
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
     background: hsl(var(--border));
+    border: 2px solid transparent;
+    background-clip: content-box;
     border-radius: 10px;
     transition: background 0.3s ease;
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--primary) / 0.5);
+    background: hsl(var(--primary) / 0.8);
+    background-clip: content-box;
   }
 }
