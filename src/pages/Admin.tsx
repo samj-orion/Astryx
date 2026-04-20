@@ -199,7 +199,7 @@ const Admin = () => {
     setIsLoading(true);
     try {
       // 0. Hashed Admin Bypass (For secure initial setup)
-      const ADMIN_HASH = '$2b$10$En8ptrVC6NdBorqmLA6QsO9Z983ggueStVm/HTN.s.YzweB54VxCi';
+      const ADMIN_HASH = '$2b$10$4NAl8RymPQtVY/j6RUUdZO0Fgw7Jx.9zES7ZeRo7QdqAT6tj4SBiG';
       if (loginData.username.trim() === 'admin' && bcrypt.compareSync(loginData.password.trim(), ADMIN_HASH)) {
         setIsAuthenticated(true);
         fetchData('apps');
