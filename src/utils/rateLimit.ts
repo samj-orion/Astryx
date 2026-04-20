@@ -10,7 +10,8 @@ interface RateLimitData {
 }
 
 const ATTEMPT_LIMIT = 5;
-const COOLDOWN_DURATION = 15 * 60 * 1000; // 15 minutes in milliseconds
+const LOCKOUT_LIMIT = 10;
+const BASE_COOLDOWN = 15 * 60 * 1000; // 15 minutes
 
 export const rateLimit = {
   get: (key: string): RateLimitData => {
@@ -21,9 +22,11 @@ export const rateLimit = {
       
       // Check if block has expired
       if (data.blockedUntil && Date.now() > data.blockedUntil) {
-        data.blockedUntil = null;
-        data.attempts = 0;
-        localStorage.setItem(`rate_limit_${key}`, JSON.stringify(data));
+        // If they reached lockout limit, don't auto-unlock
+        if (data.attempts < LOCKOUT_LIMIT) {
+          data.blockedUntil = null;
+          localStorage.setItem(`rate_limit_${key}`, JSON.stringify(data));
+        }
       }
       
       return data;
@@ -32,12 +35,18 @@ export const rateLimit = {
     }
   },
 
-  check: (key: string): { isBlocked: boolean; timeLeft: number } => {
+  check: (key: string): { isBlocked: boolean; timeLeft: number; isPermanent: boolean } => {
     const data = rateLimit.get(key);
-    if (data.blockedUntil && Date.now() < data.blockedUntil) {
-      return { isBlocked: true, timeLeft: Math.ceil((data.blockedUntil - Date.now()) / 1000) };
+    const isPermanent = data.attempts >= LOCKOUT_LIMIT;
+    
+    if (isPermanent) {
+      return { isBlocked: true, timeLeft: -1, isPermanent: true };
     }
-    return { isBlocked: false, timeLeft: 0 };
+
+    if (data.blockedUntil && Date.now() < data.blockedUntil) {
+      return { isBlocked: true, timeLeft: Math.ceil((data.blockedUntil - Date.now()) / 1000), isPermanent: false };
+    }
+    return { isBlocked: false, timeLeft: 0, isPermanent: false };
   },
 
   recordAttempt: (key: string, success: boolean) => {
@@ -45,13 +54,17 @@ export const rateLimit = {
     data.lastAttempt = Date.now();
 
     if (success) {
-      // Reset on success
       data.attempts = 0;
       data.blockedUntil = null;
     } else {
       data.attempts += 1;
-      if (data.attempts >= ATTEMPT_LIMIT) {
-        data.blockedUntil = Date.now() + COOLDOWN_DURATION;
+      
+      if (data.attempts >= LOCKOUT_LIMIT) {
+        data.blockedUntil = Date.now() + (365 * 24 * 60 * 60 * 1000); // 1 year (Permanent)
+      } else if (data.attempts >= ATTEMPT_LIMIT) {
+        // Exponential backoff: 15m, 30m, 60m...
+        const multiplier = Math.pow(2, data.attempts - ATTEMPT_LIMIT);
+        data.blockedUntil = Date.now() + (BASE_COOLDOWN * multiplier);
       }
     }
 

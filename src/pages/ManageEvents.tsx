@@ -20,6 +20,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { supabase } from '@/integrations/supabase/client';
+import DOMPurify from 'dompurify';
 
 const ManageEvents = () => {
   const navigate = useNavigate();
@@ -122,7 +123,7 @@ const ManageEvents = () => {
     try {
       const eventData = {
         title: formData.title,
-        description: formData.description,
+        description: DOMPurify.sanitize(formData.description),
         date: formData.date,
         sort_date: formData.sort_date,
         location: formData.location,

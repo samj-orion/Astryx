@@ -31,10 +31,12 @@ import * as bcrypt from 'bcryptjs';
 import { rateLimit } from '@/utils/rateLimit';
 
 import { useSecuritySession } from '@/hooks/useSecuritySession';
+import { useSecurityLogger } from '@/hooks/useSecurityLogger';
 
 const Admin = () => {
   const navigate = useNavigate();
-  useSecuritySession(true, 'sb-hoaczwxlinmwlylncfur-auth-token', '/admin'); // Use Supabase default session key if applicable, or custom
+  useSecuritySession(true, 'sb-hoaczwxlinmwlylncfur-auth-token', '/admin');
+  const { logSecurityEvent } = useSecurityLogger();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState('apps');
   const [isLoading, setIsLoading] = useState(false);
@@ -206,7 +208,10 @@ const Admin = () => {
     try {
       const isBlocked = rateLimit.check('admin');
       if (isBlocked.isBlocked) {
-        setLoginError(`Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`);
+        const message = isBlocked.isPermanent 
+          ? "Account permanently locked due to multiple failed attempts. Contact system administrator."
+          : `Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`;
+        setLoginError(message);
         setIsLoading(false);
         return;
       }
@@ -217,6 +222,7 @@ const Admin = () => {
 
       if (loginData.username.trim() === 'admin' && isMatch) {
         rateLimit.recordAttempt('admin', true);
+        await logSecurityEvent('login_success', 'low', 'admin-bypass');
         setIsAuthenticated(true);
         fetchData('apps');
         setIsLoading(false);
@@ -225,12 +231,13 @@ const Admin = () => {
 
       // 1. Sign in with Supabase Auth
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-        email: loginData.username, // Assuming email is used as username
+        email: loginData.username,
         password: loginData.password
       });
 
       if (authError) {
         rateLimit.recordAttempt('admin', false);
+        await logSecurityEvent('login_failure', 'medium', loginData.username, { error: authError.message });
         setLoginError(authError.message);
         return;
       }
