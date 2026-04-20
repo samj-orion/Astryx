@@ -206,6 +206,17 @@ const AdminPanel = () => {
     }
   };
 
+  const handleConfirmRegistration = async (id: string) => {
+    if (!confirm("Approve this hackathon team?")) return;
+    const { error } = await supabase.from("hackathon_registrations").update({ status: "confirmed" }).eq("id", id);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Confirmed", description: "Team registration approved." });
+      fetchRegistrations();
+    }
+  };
+
   const MemberDetail = ({ label, name, email, phone, college }: { label: string; name: string | null; email: string | null; phone: string | null; college: string | null }) => {
     if (!name) return null;
     return (
@@ -336,6 +347,11 @@ const AdminPanel = () => {
                           <Button variant="ghost" size="icon" onClick={() => setSelected(r)}>
                             <Eye className="w-4 h-4" />
                           </Button>
+                          {r.status === 'pending' && (
+                            <Button variant="ghost" size="icon" onClick={() => handleConfirmRegistration(r.id)} className="text-primary hover:text-primary">
+                              <Check className="w-4 h-4" />
+                            </Button>
+                          )}
                           <Button variant="ghost" size="icon" onClick={() => handleDelete(r.id)} className="text-destructive hover:text-destructive">
                             <Trash2 className="w-4 h-4" />
                           </Button>
