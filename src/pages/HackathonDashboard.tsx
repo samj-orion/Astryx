@@ -139,12 +139,14 @@ const HackathonDashboard = () => {
         
         {/* Status Alert Banner */}
         <AnimatePresence>
-          {(team.notification || team.status === 'confirmed' || team.status === 'verified') && (
+          {(team.notification || team.status === 'confirmed' || team.status === 'verified' || team.status === 'present') && (
             <motion.div 
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               className={`mb-10 p-5 rounded-2xl border flex items-start gap-4 ${
-                team.status === 'confirmed' || team.status === 'verified' 
+                team.status === 'present' 
+                  ? 'bg-green-500/10 border-green-500/20 text-green-500' 
+                  : team.status === 'confirmed' || team.status === 'verified' 
                   ? 'bg-primary/10 border-primary/20 text-primary' 
                   : 'bg-accent/10 border-accent/20 text-accent'
               }`}
@@ -152,10 +154,13 @@ const HackathonDashboard = () => {
               <Bell className="shrink-0 mt-1" size={20} />
               <div>
                 <strong className="text-sm font-bold uppercase tracking-wider block mb-1">
-                  {team.status === 'confirmed' || team.status === 'verified' ? 'Status: Verified Team' : 'Admin Notification'}
+                  {team.status === 'present' ? 'Attendance: Present' : 
+                   team.status === 'confirmed' || team.status === 'verified' ? 'Status: Verified Team' : 
+                   'Admin Notification'}
                 </strong>
                 <p className="text-sm opacity-90">
-                  {team.notification || "Congratulations! Your team slot has been officially verified and confirmed for the tournament."}
+                  {team.status === 'present' ? "Your team's attendance has been marked successfully. You're ready to hack!" :
+                   team.notification || "Congratulations! Your team slot has been officially verified and confirmed for the tournament."}
                 </p>
               </div>
             </motion.div>

@@ -146,9 +146,9 @@ const Join = () => {
           name: `${formData.firstName} ${formData.lastName}`,
           role: 'Member',
           password_hash: passwordHash,
-          can_write_post: false,
+          can_write_post: true,
           can_manage_events: false,
-          can_take_attendance: false
+          can_take_attendance: true
         }]);
 
       if (memberError) throw memberError;
