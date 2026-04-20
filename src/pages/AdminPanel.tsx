@@ -5,34 +5,35 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, Users, Shield, Trash2, Eye, PenTool } from "lucide-react";
+import { LogOut, Users, Shield, Trash2, Eye, PenTool, Calendar, ClipboardCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type Registration = {
   id: string;
+  registration_id: string;
   team_name: string;
   team_size: number;
   l_name: string;
   l_email: string;
   l_phone: string;
   l_college: string;
+  l_present: boolean | null;
   m2_name: string | null;
   m2_email: string | null;
   m2_phone: string | null;
   m2_college: string | null;
+  m2_present: boolean | null;
   m3_name: string | null;
   m3_email: string | null;
   m3_phone: string | null;
   m3_college: string | null;
+  m3_present: boolean | null;
   m4_name: string | null;
   m4_email: string | null;
   m4_phone: string | null;
   m4_college: string | null;
-  m5_name: string | null;
-  m5_email: string | null;
-  m5_phone: string | null;
-  m5_college: string | null;
+  m4_present: boolean | null;
   status: string;
   created_at: string;
 };
@@ -42,6 +43,8 @@ interface ClubMember {
   name: string;
   role: string;
   can_write_post?: boolean;
+  can_take_attendance?: boolean;
+  can_manage_events?: boolean;
 }
 
 const AdminPanel = () => {
@@ -112,12 +115,12 @@ const AdminPanel = () => {
     navigate("/admin/login");
   };
 
-  const toggleBlogPermission = async (memberId: string, currentState: boolean) => {
-    const { error } = await supabase.from("club_members").update({ can_write_post: !currentState } as any).eq("member_id", memberId);
+  const togglePermission = async (memberId: string, column: string, currentState: boolean) => {
+    const { error } = await supabase.from("club_members").update({ [column]: !currentState } as any).eq("member_id", memberId);
     if (error) {
-      toast({ title: "Database Error", description: "Could not update. Did you add the 'can_write_post' boolean column to club_members?", variant: "destructive" });
+      toast({ title: "Database Error", description: `Could not update ${column}.`, variant: "destructive" });
     } else {
-      toast({ title: "Success", description: "Blog permission updated." });
+      toast({ title: "Success", description: "Permission updated." });
       fetchMembers();
     }
   };
@@ -276,32 +279,53 @@ const AdminPanel = () => {
                       <TableHead>Member ID</TableHead>
                       <TableHead>Name</TableHead>
                       <TableHead>Role</TableHead>
-                      <TableHead className="text-right">Blog Access</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {members.map((m) => (
-                      <TableRow key={m.member_id}>
-                        <TableCell className="font-semibold">{m.member_id}</TableCell>
-                        <TableCell>{m.name}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="border-primary/50 text-primary uppercase text-[10px]">
-                            {m.role}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button 
-                            variant={m.can_write_post ? "neon" : "ghost"} 
-                            size="sm" 
-                            onClick={() => toggleBlogPermission(m.member_id, !!m.can_write_post)}
-                            className={!m.can_write_post ? "text-muted-foreground border border-border" : ""}
-                          >
-                            <PenTool className="w-3 h-3 mr-2" />
-                            {m.can_write_post ? "Revoke Access" : "Grant Publishing"}
-                          </Button>
-                        </TableCell>
+                        <TableHead className="text-center">Blog</TableHead>
+                        <TableHead className="text-center">Events</TableHead>
+                        <TableHead className="text-right">Attendance</TableHead>
                       </TableRow>
-                    ))}
+                    </TableHeader>
+                    <TableBody>
+                      {members.map((m) => (
+                        <TableRow key={m.member_id}>
+                          <TableCell className="font-semibold">{m.member_id}</TableCell>
+                          <TableCell>{m.name}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="border-primary/50 text-primary uppercase text-[10px]">
+                              {m.role}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Button 
+                              variant={m.can_write_post ? "neon" : "ghost"} 
+                              size="icon" 
+                              onClick={() => togglePermission(m.member_id, 'can_write_post', !!m.can_write_post)}
+                              title={m.can_write_post ? "Revoke Blog" : "Grant Blog"}
+                            >
+                              <PenTool className="w-4 h-4" />
+                            </Button>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Button 
+                              variant={m.can_manage_events ? "neon" : "ghost"} 
+                              size="icon" 
+                              onClick={() => togglePermission(m.member_id, 'can_manage_events', !!m.can_manage_events)}
+                              title={m.can_manage_events ? "Revoke Events" : "Grant Events"}
+                            >
+                              <Calendar className="w-4 h-4" />
+                            </Button>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button 
+                              variant={m.can_take_attendance ? "neon" : "ghost"} 
+                              size="icon" 
+                              onClick={() => togglePermission(m.member_id, 'can_take_attendance', !!m.can_take_attendance)}
+                              title={m.can_take_attendance ? "Revoke Attendance" : "Grant Attendance"}
+                            >
+                              <ClipboardCheck className="w-4 h-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
                   </TableBody>
                 </Table>
               </div>
@@ -323,7 +347,6 @@ const AdminPanel = () => {
               <MemberDetail label="Member 2" name={selected.m2_name} email={selected.m2_email} phone={selected.m2_phone} college={selected.m2_college} />
               <MemberDetail label="Member 3" name={selected.m3_name} email={selected.m3_email} phone={selected.m3_phone} college={selected.m3_college} />
               <MemberDetail label="Member 4" name={selected.m4_name} email={selected.m4_email} phone={selected.m4_phone} college={selected.m4_college} />
-              <MemberDetail label="Member 5" name={selected.m5_name} email={selected.m5_email} phone={selected.m5_phone} college={selected.m5_college} />
             </div>
           )}
         </DialogContent>

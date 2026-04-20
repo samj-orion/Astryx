@@ -277,8 +277,7 @@ const HackathonDashboard = () => {
                 {[
                   { name: team.m2_name, present: team.m2_present },
                   { name: team.m3_name, present: team.m3_present },
-                  { name: team.m4_name, present: team.m4_present },
-                  { name: team.m5_name, present: team.m5_present }
+                  { name: team.m4_name, present: team.m4_present }
                 ].filter(m => m.name).map((m, i) => (
                   <div key={i} className={`p-4 rounded-xl border flex items-center justify-between transition-all ${m.present ? 'bg-primary/5 border-primary/20' : 'bg-secondary border-border'}`}>
                     <div className="flex flex-col">

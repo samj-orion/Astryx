@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ClipboardCheck, 
-  ArrowLeft, 
-  Search, 
-  Download, 
-  Users, 
-  CheckCircle, 
+import {
+  ClipboardCheck,
+  ArrowLeft,
+  Search,
+  Download,
+  Users,
+  CheckCircle,
   XCircle,
   ChevronDown,
   Loader2,
@@ -71,7 +71,7 @@ const Attendance = () => {
         setIsLoading(false);
         return;
       }
-      
+
       setHasAccess(true);
       fetchData(memberId);
     } catch (e) {
@@ -115,8 +115,8 @@ const Attendance = () => {
         const pCount = team.members.filter(m => m.present).length;
         return acc + pCount;
       }, 0);
-      
-      const fullTeamsPresentCount = formattedTeams.filter(t => 
+
+      const fullTeamsPresentCount = formattedTeams.filter(t =>
         t.members.length > 0 && t.members.every(m => m.present)
       ).length;
 
@@ -155,8 +155,8 @@ const Attendance = () => {
   }, [hasAccess, member]);
 
   useEffect(() => {
-    let result = teams.filter(t => 
-      t.team_name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    let result = teams.filter(t =>
+      t.team_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       t.registration_id.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
@@ -183,11 +183,11 @@ const Attendance = () => {
       // 2. Check if entire team is now present to update main status
       const team = teams.find(t => t.id === dbId);
       if (team) {
-        const updatedMembers = team.members.map(m => 
+        const updatedMembers = team.members.map(m =>
           m.no === memberNo ? { ...m, present: !currentStatus } : m
         );
         const allNowPresent = updatedMembers.every(m => m.present);
-        
+
         await supabase
           .from('hackathon_registrations')
           .update({ status: allNowPresent ? 'present' : 'pending' })
@@ -264,7 +264,7 @@ const Attendance = () => {
   if (hasAccess === false) {
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="max-w-md w-full text-center space-y-6 bg-card border border-border p-10 rounded-3xl"
@@ -278,8 +278,8 @@ const Attendance = () => {
               You don't have attendance management permission. Contact your admin to grant access.
             </p>
           </div>
-          <Link 
-            to="/member-dashboard" 
+          <Link
+            to="/member-dashboard"
             className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded-xl hover:shadow-lg transition-all"
           >
             <ArrowLeft size={18} /> Back to Dashboard
@@ -308,7 +308,7 @@ const Attendance = () => {
             <h1 className="text-4xl font-extrabold tracking-tight">// Hackathon Attendance</h1>
             <p className="text-muted-foreground">Mark attendance for all registered teams · Astryx Hackathon 2026</p>
           </div>
-          <button 
+          <button
             onClick={exportCSV}
             className="flex items-center gap-2 px-5 py-2.5 bg-card border border-border rounded-xl text-sm font-bold hover:border-primary/50 transition-all"
           >
@@ -324,7 +324,7 @@ const Attendance = () => {
             { label: 'Present', value: stats.presentCount, icon: <CheckCircle size={20} className="text-primary" /> },
             { label: 'Full Teams', value: stats.fullTeamsPresent, icon: <ClipboardCheck size={20} className="text-primary" /> },
           ].map((stat, i) => (
-            <motion.div 
+            <motion.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -344,8 +344,8 @@ const Attendance = () => {
         <div className="flex flex-col md:flex-row gap-4 mb-8">
           <div className="relative flex-1">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-            <input 
-              type="text" 
+            <input
+              type="text"
               placeholder="Search by team name or ID..."
               className="w-full bg-card border border-border rounded-xl pl-12 pr-4 py-3 outline-none focus:border-primary transition-all"
               value={searchQuery}
@@ -384,11 +384,11 @@ const Attendance = () => {
               const isOpen = openTeamId === team.registration_id;
 
               return (
-                <div 
+                <div
                   key={team.registration_id}
                   className={`bg-card border transition-all duration-300 rounded-2xl overflow-hidden ${isFull ? 'border-primary/30 shadow-[0_0_20px_rgba(175,85,50,0.05)]' : 'border-border'}`}
                 >
-                  <div 
+                  <div
                     className="p-6 flex flex-wrap items-center gap-6 cursor-pointer hover:bg-white/5 transition-colors"
                     onClick={() => setOpenTeamId(isOpen ? null : team.registration_id)}
                   >
@@ -402,9 +402,9 @@ const Attendance = () => {
                         <div className="text-sm font-bold">{presentCount} / {total}</div>
                         <div className="text-[10px] text-muted-foreground uppercase font-mono">Participants</div>
                       </div>
-                      
+
                       <div className="w-24 h-1.5 bg-secondary rounded-full overflow-hidden">
-                        <motion.div 
+                        <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${(presentCount / total) * 100}%` }}
                           className={`h-full ${isFull ? 'bg-primary' : 'bg-muted-foreground'}`}
@@ -412,7 +412,7 @@ const Attendance = () => {
                       </div>
 
                       <div className="flex gap-2">
-                        <button 
+                        <button
                           onClick={(e) => {
                             e.stopPropagation();
                             if (!isFull) markAllPresent(team);
@@ -423,7 +423,7 @@ const Attendance = () => {
                           {isFull ? '✔ Present' : 'Mark Present'}
                         </button>
                         {isFull && (
-                          <button 
+                          <button
                             onClick={(e) => {
                               e.stopPropagation();
                               updateStatus(team.id, 'pending');
@@ -435,7 +435,7 @@ const Attendance = () => {
                         )}
                       </div>
 
-                      <ChevronDown 
+                      <ChevronDown
                         className={`text-muted-foreground transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
                         size={20}
                       />
@@ -444,7 +444,7 @@ const Attendance = () => {
 
                   <AnimatePresence>
                     {isOpen && (
-                      <motion.div 
+                      <motion.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
@@ -460,16 +460,16 @@ const Attendance = () => {
                                   <div className="text-[10px] text-muted-foreground">{m.no === 1 ? 'Team Leader' : `Member ${m.no}`}</div>
                                 </div>
                               </div>
-                              
+
                               <div className="flex items-center gap-4">
                                 <span className={`text-[10px] font-mono font-bold uppercase ${m.present ? 'text-primary' : 'text-muted-foreground'}`}>
                                   {m.present ? 'Present' : 'Absent'}
                                 </span>
-                                  <button 
-                                    onClick={() => toggleMemberStatus(team.id, m.no, m.present)}
+                                <button
+                                  onClick={() => toggleMemberStatus(team.id, m.no, m.present)}
                                   className={`relative w-10 h-5 rounded-full transition-colors ${m.present ? 'bg-primary' : 'bg-secondary border border-border'}`}
                                 >
-                                  <motion.div 
+                                  <motion.div
                                     animate={{ x: m.present ? 22 : 2 }}
                                     className={`absolute top-1 w-3 h-3 rounded-full ${m.present ? 'bg-black' : 'bg-muted-foreground'}`}
                                   />

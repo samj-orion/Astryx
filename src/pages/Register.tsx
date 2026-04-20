@@ -22,7 +22,6 @@ const Register = () => {
     m2_name: "", m2_email: "", m2_phone: "", m2_college: "",
     m3_name: "", m3_email: "", m3_phone: "", m3_college: "",
     m4_name: "", m4_email: "", m4_phone: "", m4_college: "",
-    m5_name: "", m5_email: "", m5_phone: "", m5_college: "",
   });
 
   const handleChange = (field: string, value: string) => {
@@ -49,9 +48,8 @@ const Register = () => {
         ...(teamSize >= 2 && { m2_name: formData.m2_name, m2_email: formData.m2_email, m2_phone: formData.m2_phone, m2_college: formData.m2_college }),
         ...(teamSize >= 3 && { m3_name: formData.m3_name, m3_email: formData.m3_email, m3_phone: formData.m3_phone, m3_college: formData.m3_college }),
         ...(teamSize >= 4 && { m4_name: formData.m4_name, m4_email: formData.m4_email, m4_phone: formData.m4_phone, m4_college: formData.m4_college }),
-        ...(teamSize >= 5 && { m5_name: formData.m5_name, m5_email: formData.m5_email, m5_phone: formData.m5_phone, m5_college: formData.m5_college }),
         password: hashedPassword
-      });
+      } as any);
       if (error) throw error;
       
       alert(`✅ Registration Successful!\n\nTeam ID: ${regId}\nPassword: ${teamPass}\n\nPlease save these credentials to login.`);
@@ -134,7 +132,7 @@ const Register = () => {
                     <SelectValue placeholder="Select Team Size" />
                   </SelectTrigger>
                   <SelectContent>
-                    {[2, 3, 4, 5].map((n) => (
+                    {[2, 3, 4].map((n) => (
                       <SelectItem key={n} value={String(n)}>
                         <Users className="w-4 h-4 inline mr-2" />
                         {n} Members
@@ -148,7 +146,6 @@ const Register = () => {
               {teamSize >= 2 && <MemberFields prefix="m2" label="Member 2" />}
               {teamSize >= 3 && <MemberFields prefix="m3" label="Member 3" />}
               {teamSize >= 4 && <MemberFields prefix="m4" label="Member 4" />}
-              {teamSize >= 5 && <MemberFields prefix="m5" label="Member 5" />}
 
               <Button type="submit" variant="neon" size="lg" className="w-full mt-6" disabled={loading || !teamSize}>
                 {loading ? "Registering..." : "🚀 Register Team"}

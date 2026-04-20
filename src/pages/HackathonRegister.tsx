@@ -44,7 +44,7 @@ const HackathonRegister = () => {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem('club_member');
+      const raw = sessionStorage.getItem('club_member');
       if (raw) {
         const m = JSON.parse(raw);
         if (m && m.member_id) {

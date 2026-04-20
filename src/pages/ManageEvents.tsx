@@ -41,7 +41,7 @@ const ManageEvents = () => {
   });
 
   useEffect(() => {
-    const raw = localStorage.getItem('club_member');
+    const raw = sessionStorage.getItem('club_member');
     if (!raw) {
       navigate('/member-login');
       return;
