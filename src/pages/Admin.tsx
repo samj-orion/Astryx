@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
-import bcrypt from 'bcryptjs';
+import * as bcrypt from 'bcryptjs';
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -199,8 +199,10 @@ const Admin = () => {
     setIsLoading(true);
     try {
       // 0. Hashed Admin Bypass (For secure initial setup)
-      const ADMIN_HASH = '$2b$10$4NAl8RymPQtVY/j6RUUdZO0Fgw7Jx.9zES7ZeRo7QdqAT6tj4SBiG';
-      if (loginData.username.trim() === 'admin' && bcrypt.compareSync(loginData.password.trim(), ADMIN_HASH)) {
+      const ADMIN_HASH = '$2b$10$95IfT5tOfOL6sNMNviPQd.6KUaDbePXBZH0d5d4zKrGgz3WwGu1sC';
+      const isMatch = await bcrypt.compare(loginData.password.trim(), ADMIN_HASH);
+      
+      if (loginData.username.trim() === 'admin' && isMatch) {
         setIsAuthenticated(true);
         fetchData('apps');
         setIsLoading(false);
