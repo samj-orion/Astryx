@@ -30,6 +30,7 @@ import DOMPurify from 'dompurify';
 const EMOJIS = ['📝','🚀','💡','🤖','🌐','🔥','⚡','🛠','🎯','📊','🧠','🔬','📡','🎮','🧩','🌟','💻','🔐','📱','🏆'];
 
 import { supabase } from '@/integrations/supabase/client';
+import { secureStorage } from '@/utils/storage';
 
 const WriteBlog = () => {
   const navigate = useNavigate();
@@ -49,12 +50,11 @@ const WriteBlog = () => {
   const [alert, setAlert] = useState<{ msg: string, type: 'error' | 'success' } | null>(null);
 
   useEffect(() => {
-    const raw = secureStorage.getItem('club_member');
-    if (!raw) {
+    const m = secureStorage.getItem('club_member');
+    if (!m) {
       navigate('/member-login');
       return;
     }
-    const m = JSON.parse(raw);
     setMember(m);
     checkPermission(m.member_id);
   }, [navigate]);
