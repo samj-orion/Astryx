@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import { secureStorage } from '@/utils/storage';
 
 import { useSecuritySession } from '@/hooks/useSecuritySession';
 
@@ -32,12 +33,11 @@ const HackathonDashboard = () => {
   const [projectLink, setProjectLink] = useState('');
 
   useEffect(() => {
-    const raw = sessionStorage.getItem('hackathon_team');
-    if (!raw) {
+    const parsed = secureStorage.getItem('hackathon_team');
+    if (!parsed) {
       navigate('/hackathon-login');
       return;
     }
-    const parsed = JSON.parse(raw);
     setTeam(parsed);
     fetchFreshData(parsed.registration_id);
 
@@ -82,7 +82,7 @@ const HackathonDashboard = () => {
           status: data.status,
           l_name: data.l_name
         };
-        sessionStorage.setItem('hackathon_team', JSON.stringify(sanitizedTeam));
+        secureStorage.setItem('hackathon_team', sanitizedTeam);
         setProblemStatement(data.problem_statement || '');
         setProjectLink(data.project_link || '');
       }
@@ -118,7 +118,7 @@ const HackathonDashboard = () => {
   };
 
   const logout = () => {
-    sessionStorage.removeItem('hackathon_team');
+    secureStorage.removeItem('hackathon_team');
     navigate('/hackathon-login');
   };
 

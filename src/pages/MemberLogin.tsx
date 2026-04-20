@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from '@/utils/rateLimit';
+import { secureStorage } from '@/utils/storage';
 
 const MemberLogin = () => {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ const MemberLogin = () => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (sessionStorage.getItem('club_member')) {
+    if (secureStorage.getItem('club_member')) {
       navigate('/member-dashboard');
     }
   }, [navigate]);
@@ -34,12 +35,6 @@ const MemberLogin = () => {
     try {
       const trimmedId = memberId.trim();
       const trimmedPass = password.trim();
-      
-      const { data: member, error: sbError } = await supabase
-        .from('club_members')
-        .select('*')
-        .eq('member_id', trimmedId)
-        .maybeSingle();
 
       const isBlocked = rateLimit.check('member');
       if (isBlocked.isBlocked) {
@@ -47,6 +42,12 @@ const MemberLogin = () => {
         setIsLoading(false);
         return;
       }
+      
+      const { data: member, error: sbError } = await supabase
+        .from('club_members')
+        .select('*')
+        .eq('member_id', trimmedId)
+        .maybeSingle();
 
       if (sbError) {
         setError('Database error: ' + sbError.message);
@@ -79,7 +80,7 @@ const MemberLogin = () => {
         id: member.id
       };
       
-      sessionStorage.setItem('club_member', JSON.stringify(sanitizedMember));
+      secureStorage.setItem('club_member', sanitizedMember);
       navigate('/member-dashboard');
       return;
     } catch (err) {

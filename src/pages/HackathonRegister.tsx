@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import { secureStorage } from '@/utils/storage';
 import bcrypt from 'bcryptjs';
 
 const HackathonRegister = () => {

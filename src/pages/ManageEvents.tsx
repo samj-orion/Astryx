@@ -21,6 +21,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 import { supabase } from '@/integrations/supabase/client';
 import DOMPurify from 'dompurify';
+import { secureStorage } from '@/utils/storage';
 
 const ManageEvents = () => {
   const navigate = useNavigate();
@@ -42,12 +43,11 @@ const ManageEvents = () => {
   });
 
   useEffect(() => {
-    const raw = sessionStorage.getItem('club_member');
-    if (!raw) {
+    const m = secureStorage.getItem('club_member');
+    if (!m) {
       navigate('/member-login');
       return;
     }
-    const m = JSON.parse(raw);
     setMember(m);
     checkPermission(m.member_id);
   }, [navigate]);

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import { secureStorage } from '@/utils/storage';
 
 import { useSecuritySession } from '@/hooks/useSecuritySession';
 
@@ -31,14 +32,13 @@ const MemberDashboard = () => {
   const [permissions, setPermissions] = useState<any>({});
 
   useEffect(() => {
-    const raw = sessionStorage.getItem('club_member');
-    if (!raw) {
+    const m = secureStorage.getItem('club_member');
+    if (!m) {
       navigate('/member-login');
       return;
     }
-    const parsed = JSON.parse(raw);
-    setMember(parsed);
-    fetchMemberData(parsed.member_id);
+    setMember(m);
+    fetchMemberData(m.member_id);
   }, [navigate]);
 
   const fetchMemberData = async (id: string) => {
@@ -70,7 +70,7 @@ const MemberDashboard = () => {
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem('club_member');
+    secureStorage.removeItem('club_member');
     navigate('/member-login');
   };
 

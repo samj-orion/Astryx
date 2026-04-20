@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { secureStorage } from '@/utils/storage';
 
 /**
  * Hook to enforce session inactivity timeouts.
@@ -19,7 +20,7 @@ export const useSecuritySession = (
   const TIMEOUT_MS = isAdmin ? 10 * 60 * 1000 : 30 * 60 * 1000;
 
   const logout = () => {
-    sessionStorage.removeItem(sessionKey);
+    secureStorage.removeItem(sessionKey);
     navigate(redirectPath);
     window.location.reload(); // Force full state clear
   };

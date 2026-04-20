@@ -49,7 +49,7 @@ const WriteBlog = () => {
   const [alert, setAlert] = useState<{ msg: string, type: 'error' | 'success' } | null>(null);
 
   useEffect(() => {
-    const raw = sessionStorage.getItem('club_member');
+    const raw = secureStorage.getItem('club_member');
     if (!raw) {
       navigate('/member-login');
       return;

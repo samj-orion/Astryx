@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
+import { secureStorage } from '@/utils/storage';
 
 interface Member {
   no: number;
@@ -27,8 +29,6 @@ interface Team {
   members: Member[];
   all_present: boolean;
 }
-
-import { supabase } from '@/integrations/supabase/client';
 
 const Attendance = () => {
   const navigate = useNavigate();
@@ -48,12 +48,11 @@ const Attendance = () => {
   const [openTeamId, setOpenTeamId] = useState<string | null>(null);
 
   useEffect(() => {
-    const rawMember = sessionStorage.getItem('club_member');
-    if (!rawMember) {
+    const parsedMember = secureStorage.getItem('club_member');
+    if (!parsedMember) {
       navigate('/member-login');
       return;
     }
-    const parsedMember = JSON.parse(rawMember);
     setMember(parsedMember);
     checkPermission(parsedMember.member_id);
   }, [navigate]);

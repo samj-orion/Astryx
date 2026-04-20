@@ -10,10 +10,11 @@ import {
   ChevronRight,
   ShieldAlert
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from '@/utils/rateLimit';
+import { secureStorage } from '@/utils/storage';
 
 const HackathonLogin = () => {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ const HackathonLogin = () => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (sessionStorage.getItem('hackathon_team')) {
+    if (secureStorage.getItem('hackathon_team')) {
       navigate('/hackathon-dashboard');
     }
   }, [navigate]);
@@ -50,7 +51,6 @@ const HackathonLogin = () => {
       if (sbError) throw sbError;
 
       if (data && bcrypt.compareSync(password, data.password || '')) {
-        rateLimit.recordAttempt('hackathon', true);
         // Sanitize data before storing (remove password)
         const sanitizedTeam = {
           registration_id: data.registration_id,
@@ -60,7 +60,9 @@ const HackathonLogin = () => {
           status: data.status,
           l_name: data.l_name
         };
-        sessionStorage.setItem('hackathon_team', JSON.stringify(sanitizedTeam));
+        
+        secureStorage.setItem('hackathon_team', sanitizedTeam);
+        rateLimit.recordAttempt('hackathon_team', true);
         navigate('/hackathon-dashboard');
       } else {
         rateLimit.recordAttempt('hackathon', false);
