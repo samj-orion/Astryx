@@ -432,11 +432,31 @@ const Admin = () => {
           </div>
 
           {loginError && (
-            <div className="bg-destructive/10 border border-destructive/20 text-destructive text-xs p-4 rounded-xl mb-8 flex items-center gap-3">
-              <XCircle size={16} />
-              {loginError}
-            </div>
-          )}
+              <motion.div 
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-[11px] font-mono leading-relaxed mb-8"
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <XCircle size={14} />
+                  <span className="font-bold uppercase tracking-tight">Security Alert</span>
+                </div>
+                {loginError}
+                {loginError.includes("locked") && (
+                  <button 
+                    type="button"
+                    onClick={() => {
+                      rateLimit.clear('admin');
+                      setLoginError('');
+                      window.location.reload();
+                    }}
+                    className="mt-3 w-full py-2 bg-destructive/20 border border-destructive/30 rounded-lg text-[9px] font-bold uppercase tracking-widest hover:bg-destructive hover:text-white transition-all"
+                  >
+                    Reset Security Lockout
+                  </button>
+                )}
+              </motion.div>
+            )}
 
           <form onSubmit={handleLogin} className="space-y-6">
             <div className="space-y-2">
