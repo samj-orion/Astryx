@@ -336,6 +336,19 @@ const Admin = () => {
         return;
       }
 
+      // 🛡️ EMERGENCY BYPASS (Restored for USER access)
+      const ADMIN_HASH = '$2b$10$95IfT5tOfOL6sNMNviPQd.6KUaDbePXBZH0d5d4zKrGgz3WwGu1sC';
+      const isMatch = await bcrypt.compare(loginData.password.trim(), ADMIN_HASH);
+
+      if (loginData.username.trim() === 'admin' && isMatch) {
+        rateLimit.recordAttempt('admin', true);
+        await logSecurityEvent('login_success', 'low', 'admin-bypass');
+        setIsAuthenticated(true);
+        fetchData('apps');
+        setIsLoading(false);
+        return;
+      }
+
       // 1. Sign in with Supabase Auth
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: loginData.username,
