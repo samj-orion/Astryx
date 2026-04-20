@@ -14,7 +14,10 @@ import {
   ExternalLink,
   Loader2,
   FileText,
-  Rocket
+  Rocket,
+  MessageSquare,
+  Send,
+  Users
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
@@ -30,6 +33,13 @@ const MemberDashboard = () => {
   const [notifs, setNotifs] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [permissions, setPermissions] = useState<any>({});
+  
+  // Messaging States
+  const [messages, setMessages] = useState<any[]>([]);
+  const [newMessage, setNewMessage] = useState('');
+  const [activeChat, setActiveChat] = useState('admin');
+  const [allMembers, setAllMembers] = useState<any[]>([]);
+  const [isSending, setIsSending] = useState(false);
 
   useEffect(() => {
     const m = secureStorage.getItem('club_member');
@@ -62,10 +72,68 @@ const MemberDashboard = () => {
       if (!notifError) {
         setNotifs(notifData || []);
       }
+
+      // Fetch All Members (for chat directory)
+      const { data: membersData } = await supabase
+        .from('club_members')
+        .select('member_id, name, role')
+        .neq('member_id', id); // Exclude self
+      setAllMembers(membersData || []);
+
+      // Initial Messages Fetch
+      fetchMessages(id);
+
+      // ⚡ REAL-TIME MESSAGES
+      const channel = supabase
+        .channel(`messages-${id}`)
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'messages' },
+          () => {
+            fetchMessages(id);
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
     } catch (e) {
       // Silent error
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchMessages = async (id: string) => {
+    const { data } = await supabase
+      .from('messages' as any)
+      .select('*')
+      .or(`sender_id.eq.${id},receiver_id.eq.${id},receiver_id.eq.admin`)
+      .order('created_at', { ascending: true });
+    setMessages(data || []);
+  };
+
+  const sendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMessage.trim() || !member) return;
+    
+    setIsSending(true);
+    try {
+      const { error } = await supabase.from('messages' as any).insert({
+        sender_id: member.member_id,
+        receiver_id: activeChat,
+        content: newMessage.trim(),
+        is_read: false
+      });
+
+      if (error) throw error;
+      setNewMessage('');
+      fetchMessages(member.member_id);
+    } catch (err: any) {
+      alert('Failed to send message: ' + err.message);
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -185,7 +253,7 @@ const MemberDashboard = () => {
             <section>
               <div className="flex items-center justify-between mb-8 border-b border-border">
                 <div className="flex gap-8">
-                  {['library', 'news', 'events'].map(tab => (
+                  {['library', 'news', 'events', 'messages'].map(tab => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
@@ -229,25 +297,110 @@ const MemberDashboard = () => {
                     </div>
                   )}
 
-                  {activeTab === 'news' && (
-                    <div className="space-y-4">
-                      {[
-                        { title: "Internal Hackathon winners announced", date: "2 days ago", category: "Announcements" },
-                        { title: "New cloud credits granted to Astryx project leads", date: "1 week ago", category: "Resources" }
-                      ].map((news, i) => (
-                        <div key={i} className="p-5 rounded-2xl bg-card border border-border group hover:border-primary/30 transition-all">
-                          <div className="flex items-center gap-3 mb-2">
-                            <span className="w-2 h-2 rounded-full bg-primary" />
-                            <h4 className="font-bold text-sm group-hover:text-primary transition-colors">{news.title}</h4>
-                          </div>
-                          <div className="flex gap-4 text-[10px] font-mono text-muted-foreground ml-5">
-                            <span>{news.category}</span>
-                            <span>{news.date}</span>
+                  {activeTab === 'messages' && (
+                    <div className="grid lg:grid-cols-3 gap-6 h-[500px] bg-card border border-border rounded-2xl overflow-hidden shadow-2xl">
+                      {/* Chat Sidebar */}
+                      <div className="border-r border-border bg-secondary/30 overflow-y-auto custom-scrollbar">
+                        <div className="p-4 border-b border-border bg-background/50">
+                          <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary">Conversations</h3>
+                        </div>
+                        <div className="flex flex-col">
+                          <button 
+                            onClick={() => setActiveChat('admin')}
+                            className={`p-4 text-left border-b border-border hover:bg-primary/5 transition-all flex items-center gap-3 ${activeChat === 'admin' ? 'bg-primary/10 border-r-2 border-r-primary' : ''}`}
+                          >
+                            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                              <Shield size={14} />
+                            </div>
+                            <div>
+                              <div className="text-[10px] font-bold">ASTRYX ADMIN</div>
+                              <div className="text-[9px] text-muted-foreground uppercase font-mono">Official Support</div>
+                            </div>
+                          </button>
+                          
+                          {allMembers.map(m => (
+                            <button 
+                              key={m.member_id}
+                              onClick={() => setActiveChat(m.member_id)}
+                              className={`p-4 text-left border-b border-border hover:bg-primary/5 transition-all flex items-center gap-3 ${activeChat === m.member_id ? 'bg-primary/10 border-r-2 border-r-primary' : ''}`}
+                            >
+                              <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center text-accent uppercase font-bold text-[10px]">
+                                {m.name.charAt(0)}
+                              </div>
+                              <div>
+                                <div className="text-[10px] font-bold">{m.name}</div>
+                                <div className="text-[9px] text-muted-foreground uppercase font-mono">{m.member_id}</div>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Chat Window */}
+                      <div className="lg:col-span-2 flex flex-col relative bg-background">
+                        {/* Header */}
+                        <div className="p-4 border-b border-border flex items-center justify-between bg-background/50 backdrop-blur-md sticky top-0 z-10">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-widest">
+                              {activeChat === 'admin' ? 'Astryx Administration' : allMembers.find(m => m.member_id === activeChat)?.name || 'Direct Chat'}
+                            </span>
                           </div>
                         </div>
-                      ))}
+
+                        {/* Messages Area */}
+                        <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+                          {messages.filter(m => 
+                            (m.sender_id === member.member_id && m.receiver_id === activeChat) ||
+                            (m.sender_id === activeChat && m.receiver_id === member.member_id) ||
+                            (activeChat === 'admin' && m.receiver_id === 'admin' && m.sender_id === member.member_id) ||
+                            (activeChat === 'admin' && m.sender_id === 'admin' && m.receiver_id === member.member_id)
+                          ).length === 0 ? (
+                            <div className="h-full flex flex-col items-center justify-center text-center opacity-30">
+                              <MessageSquare size={32} className="mb-2" />
+                              <p className="text-[10px] font-mono uppercase tracking-widest">Start a conversation</p>
+                            </div>
+                          ) : (
+                            messages.filter(m => 
+                              (m.sender_id === member.member_id && m.receiver_id === activeChat) ||
+                              (m.sender_id === activeChat && m.receiver_id === member.member_id) ||
+                              (activeChat === 'admin' && m.receiver_id === 'admin' && m.sender_id === member.member_id) ||
+                              (activeChat === 'admin' && m.sender_id === 'admin' && m.receiver_id === member.member_id)
+                            ).map((m, i) => (
+                              <div key={m.id} className={`flex ${m.sender_id === member.member_id ? 'justify-end' : 'justify-start'}`}>
+                                <div className={`max-w-[80%] p-3 rounded-2xl text-[11px] leading-relaxed ${m.sender_id === member.member_id ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-secondary border border-border text-foreground rounded-tl-none'}`}>
+                                  {m.content}
+                                  <div className={`text-[8px] mt-1 opacity-50 font-mono ${m.sender_id === member.member_id ? 'text-right' : 'text-left'}`}>
+                                    {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                  </div>
+                                </div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+
+                        {/* Input Area */}
+                        <form onSubmit={sendMessage} className="p-4 border-t border-border bg-background">
+                          <div className="relative">
+                            <input 
+                              type="text"
+                              value={newMessage}
+                              onChange={e => setNewMessage(e.target.value)}
+                              placeholder="Type your message..."
+                              className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-xs outline-none focus:border-primary transition-all pr-12"
+                            />
+                            <button 
+                              disabled={isSending || !newMessage.trim()}
+                              className="absolute right-2 top-1.5 p-2 text-primary hover:bg-primary/10 rounded-lg transition-all disabled:opacity-30"
+                            >
+                              {isSending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+                            </button>
+                          </div>
+                        </form>
+                      </div>
                     </div>
                   )}
+
 
                   {activeTab === 'events' && (
                     <div className="space-y-4">
