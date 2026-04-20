@@ -88,24 +88,35 @@ const Attendance = () => {
 
       if (teamsError) throw teamsError;
 
-      const formattedTeams: Team[] = (teamsData || []).map(t => ({
-        registration_id: t.registration_id || '',
-        team_name: t.team_name,
-        members: [
+      const formattedTeams: Team[] = (teamsData || []).map(t => {
+        const teamMembers: Member[] = [
           { no: 1, name: t.l_name, present: t.status === 'present' }
-        ],
-        all_present: t.status === 'present'
-      }));
+        ];
+        if (t.m2_name) teamMembers.push({ no: 2, name: t.m2_name, present: t.status === 'present' });
+        if (t.m3_name) teamMembers.push({ no: 3, name: t.m3_name, present: t.status === 'present' });
+        if (t.m4_name) teamMembers.push({ no: 4, name: t.m4_name, present: t.status === 'present' });
+        if (t.m5_name) teamMembers.push({ no: 5, name: t.m5_name, present: t.status === 'present' });
+
+        return {
+          registration_id: t.registration_id || '',
+          team_name: t.team_name,
+          members: teamMembers,
+          all_present: t.status === 'present'
+        };
+      });
 
       setTeams(formattedTeams);
       setFilteredTeams(formattedTeams);
 
-      const presentCount = formattedTeams.filter(t => t.all_present).length;
+      const totalMembersCount = formattedTeams.reduce((acc, team) => acc + team.members.length, 0);
+      const presentMembersCount = formattedTeams.reduce((acc, team) => acc + (team.all_present ? team.members.length : 0), 0);
+      const fullTeamsPresentCount = formattedTeams.filter(t => t.all_present).length;
+
       setStats({
         totalTeams: formattedTeams.length,
-        totalMembers: formattedTeams.length, // Simplified for now
-        presentCount: presentCount,
-        fullTeamsPresent: presentCount
+        totalMembers: totalMembersCount,
+        presentCount: presentMembersCount,
+        fullTeamsPresent: fullTeamsPresentCount
       });
 
     } catch (e) {

