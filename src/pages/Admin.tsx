@@ -30,8 +30,11 @@ import { supabase } from '@/integrations/supabase/client';
 import * as bcrypt from 'bcryptjs';
 import { rateLimit } from '@/utils/rateLimit';
 
+import { useSecuritySession } from '@/hooks/useSecuritySession';
+
 const Admin = () => {
   const navigate = useNavigate();
+  useSecuritySession(true, 'sb-hoaczwxlinmwlylncfur-auth-token', '/admin'); // Use Supabase default session key if applicable, or custom
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState('apps');
   const [isLoading, setIsLoading] = useState(false);

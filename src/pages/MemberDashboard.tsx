@@ -19,8 +19,11 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 
+import { useSecuritySession } from '@/hooks/useSecuritySession';
+
 const MemberDashboard = () => {
   const navigate = useNavigate();
+  useSecuritySession(false, 'club_member', '/member-login');
   const [member, setMember] = useState<any>(null);
   const [activeTab, setActiveTab] = useState('library');
   const [notifs, setNotifs] = useState<any[]>([]);
