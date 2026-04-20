@@ -166,9 +166,6 @@ export type Database = {
           m4_email?: string | null
           m4_phone?: string | null
           m4_college?: string | null
-          m5_name?: string | null
-          m5_email?: string | null
-          m4_college?: string | null
           status?: string
           score?: number
           password?: string | null
