@@ -287,6 +287,26 @@ const Admin = () => {
     }
   };
 
+  const broadcastToHackathon = async () => {
+    const msg = prompt('Enter announcement for ALL hackathon teams:');
+    if (!msg) return;
+    try {
+      setIsLoading(true);
+      const { error } = await supabase
+        .from('hackathon_registrations')
+        .update({ notification: msg })
+        .not('id', 'is', null); // Update all
+      
+      if (error) throw error;
+      alert('Announcement broadcasted to all teams!');
+      fetchData('hackathon');
+    } catch (err: any) {
+      alert('Broadcast failed: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
@@ -618,8 +638,14 @@ const Admin = () => {
           {/* HACKATHON TAB */}
           {activeTab === 'hackathon' && (
             <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xl">
-               <div className="p-6 border-b border-border">
+               <div className="p-6 border-b border-border flex items-center justify-between">
                 <h2 className="text-sm font-mono font-bold text-primary uppercase tracking-widest">// Hackathon Teams</h2>
+                <button 
+                  onClick={broadcastToHackathon}
+                  className="px-4 py-2 bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold rounded-lg hover:bg-primary hover:text-white transition-all flex items-center gap-2 uppercase tracking-widest font-mono"
+                >
+                  <Bell size={14} /> Broadcast to All
+                </button>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
