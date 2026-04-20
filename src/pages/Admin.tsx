@@ -564,21 +564,55 @@ const Admin = () => {
                           <div className="flex items-center justify-end gap-1.5">
                             {/* Quick Status Toggle */}
                             <button 
-                              onClick={() => {
+                              onClick={async () => {
+                                const currentStatus = (t.status || 'pending').toLowerCase();
                                 const statuses = ['pending', 'verified', 'confirmed'];
-                                const currentIndex = statuses.indexOf(t.status);
+                                let currentIndex = statuses.indexOf(currentStatus);
+                                if (currentIndex === -1) currentIndex = 0;
                                 const nextStatus = statuses[(currentIndex + 1) % statuses.length];
-                                supabase.from('hackathon_registrations').update({ status: nextStatus }).eq('id', t.id).then(() => fetchData('hackathon'));
+                                
+                                const { error } = await supabase
+                                  .from('hackathon_registrations')
+                                  .update({ status: nextStatus })
+                                  .eq('id', t.id);
+                                
+                                if (error) {
+                                  alert('Update failed: ' + error.message);
+                                } else {
+                                  fetchData('hackathon');
+                                }
                               }}
                               className={`p-2 rounded-lg border transition-all flex items-center gap-2 font-mono text-[9px] font-bold uppercase ${
                                 t.status === 'confirmed' ? 'bg-primary/10 border-primary/40 text-primary' : 
                                 t.status === 'verified' ? 'bg-blue-500/10 border-blue-500/40 text-blue-500' : 
                                 'bg-secondary border-border text-muted-foreground hover:border-primary/40'
                               }`}
-                              title="Toggle Status"
+                              title="Toggle Status (Pending -> Verified -> Confirmed)"
                             >
                               <CheckCircle size={14} /> {t.status}
                             </button>
+
+                            {/* Direct Confirm Shortcut */}
+                            {t.status !== 'confirmed' && (
+                              <button 
+                                onClick={async () => {
+                                  const { error } = await supabase
+                                    .from('hackathon_registrations')
+                                    .update({ status: 'confirmed' })
+                                    .eq('id', t.id);
+                                  
+                                  if (error) {
+                                    alert('Approval failed: ' + error.message);
+                                  } else {
+                                    fetchData('hackathon');
+                                  }
+                                }}
+                                className="p-2 border border-primary/30 rounded-lg text-primary hover:bg-primary/10 transition-all bg-primary/5"
+                                title="Quick Confirm Team"
+                              >
+                                <CheckCircle size={14} className="fill-primary/20" />
+                              </button>
+                            )}
 
                             {/* Score Update */}
                             <button 
