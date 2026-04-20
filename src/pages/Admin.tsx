@@ -1039,13 +1039,17 @@ const Admin = () => {
                 <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary border-b border-primary/20 pb-2 mb-4">Tournament Control</h4>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <button 
-                    onClick={() => {
+                    onClick={async () => {
                       const newScore = prompt('Enter new score:', selectedTeam.score || 0);
                       if (newScore !== null) {
-                        supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', selectedTeam.id).then(() => {
+                        try {
+                          const { error } = await supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', selectedTeam.id);
+                          if (error) throw error;
                           fetchData('hackathon');
                           setIsTeamModalOpen(false);
-                        });
+                        } catch (err: any) {
+                          alert('Error updating score: ' + err.message);
+                        }
                       }
                     }}
                     className="py-3 bg-secondary border border-border text-foreground font-bold rounded-xl hover:border-primary transition-all text-[10px] uppercase tracking-widest"
@@ -1053,13 +1057,17 @@ const Admin = () => {
                     Set Score
                   </button>
                   <button 
-                    onClick={() => {
+                    onClick={async () => {
                       const newRank = prompt('Enter new rank (e.g. 1, 2, 3):', selectedTeam.rank_number || '');
                       if (newRank !== null) {
-                        supabase.from('hackathon_registrations').update({ rank_number: parseInt(newRank) }).eq('id', selectedTeam.id).then(() => {
+                        try {
+                          const { error } = await supabase.from('hackathon_registrations').update({ rank_number: parseInt(newRank) }).eq('id', selectedTeam.id);
+                          if (error) throw error;
                           fetchData('hackathon');
                           setIsTeamModalOpen(false);
-                        });
+                        } catch (err: any) {
+                          alert('Error updating rank: ' + err.message);
+                        }
                       }
                     }}
                     className="py-3 bg-secondary border border-border text-foreground font-bold rounded-xl hover:border-accent transition-all text-[10px] uppercase tracking-widest"
@@ -1067,13 +1075,18 @@ const Admin = () => {
                     Set Rank
                   </button>
                   <button 
-                    onClick={() => {
+                    onClick={async () => {
                       const msg = prompt('Enter message for team dashboard:');
                       if (msg) {
-                        supabase.from('hackathon_registrations').update({ notification: msg }).eq('id', selectedTeam.id).then(() => {
+                        try {
+                          const { error } = await supabase.from('hackathon_registrations').update({ notification: msg }).eq('id', selectedTeam.id);
+                          if (error) throw error;
                           alert('Message sent to team dashboard!');
+                          fetchData('hackathon');
                           setIsTeamModalOpen(false);
-                        });
+                        } catch (err: any) {
+                          alert('Error sending notification: ' + err.message);
+                        }
                       }
                     }}
                     className="py-3 bg-secondary border border-border text-foreground font-bold rounded-xl hover:border-primary transition-all text-[10px] uppercase tracking-widest flex items-center justify-center gap-2"
