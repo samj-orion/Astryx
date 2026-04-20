@@ -122,8 +122,11 @@ const Admin = () => {
         const { data } = await supabase.from('notifications').select('*').order('created_at', { ascending: false });
         setNotifications(data || []);
       } else if (tab === 'messages') {
-        const { data } = await supabase.from('messages' as any).select('*').order('created_at', { ascending: true });
-        setMessages(data || []);
+        const { data: msgData } = await supabase.from('messages' as any).select('*').order('created_at', { ascending: true });
+        setMessages(msgData || []);
+        // Also fetch members for names
+        const { data: memData } = await supabase.from('club_members').select('*').order('name');
+        setMembers(memData || []);
       }
     } catch (err: any) {
       // Silent error
