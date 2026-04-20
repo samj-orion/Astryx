@@ -96,7 +96,6 @@ const Attendance = () => {
         if (t.m2_name) teamMembers.push({ no: 2, name: t.m2_name, present: !!t.m2_present });
         if (t.m3_name) teamMembers.push({ no: 3, name: t.m3_name, present: !!t.m3_present });
         if (t.m4_name) teamMembers.push({ no: 4, name: t.m4_name, present: !!t.m4_present });
-        if (t.m5_name) teamMembers.push({ no: 5, name: t.m5_name, present: !!t.m5_present });
 
         const allPresent = teamMembers.length > 0 && teamMembers.every(m => m.present);
         return {
@@ -209,13 +208,11 @@ const Attendance = () => {
         updates.m2_present = true;
         updates.m3_present = true;
         updates.m4_present = true;
-        updates.m5_present = true;
       } else if (status === 'pending') {
         updates.l_present = false;
         updates.m2_present = false;
         updates.m3_present = false;
         updates.m4_present = false;
-        updates.m5_present = false;
       }
 
       const { error } = await supabase

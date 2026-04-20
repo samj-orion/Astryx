@@ -828,7 +828,7 @@ const Admin = () => {
                   <div>
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Team Members</h4>
                     <div className="grid gap-3">
-                      {[2, 3, 4, 5].map(num => {
+                      {[2, 3, 4].map(num => {
                         const name = selectedTeam[`m${num}_name`];
                         if (!name) return null;
                         return (
@@ -839,7 +839,7 @@ const Admin = () => {
                           </div>
                         );
                       })}
-                      {![2, 3, 4, 5].some(num => selectedTeam[`m${num}_name`]) && (
+                      {![2, 3, 4].some(num => selectedTeam[`m${num}_name`]) && (
                         <div className="py-8 text-center border-2 border-dashed border-border rounded-xl text-[10px] font-mono text-muted-foreground uppercase">
                           Solo Participant
                         </div>

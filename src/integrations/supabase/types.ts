@@ -130,10 +130,6 @@ export type Database = {
           m4_email: string | null
           m4_phone: string | null
           m4_college: string | null
-          m5_name: string | null
-          m5_email: string | null
-          m5_phone: string | null
-          m5_college: string | null
           status: string
           score: number
           password: string | null
@@ -145,7 +141,6 @@ export type Database = {
           m2_present: boolean | null
           m3_present: boolean | null
           m4_present: boolean | null
-          m5_present: boolean | null
         }
         Insert: {
           created_at?: string
