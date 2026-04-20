@@ -141,6 +141,11 @@ export type Database = {
           project_link: string | null
           rank_number: number | null
           notification: string | null
+          l_present: boolean | null
+          m2_present: boolean | null
+          m3_present: boolean | null
+          m4_present: boolean | null
+          m5_present: boolean | null
         }
         Insert: {
           created_at?: string
@@ -175,6 +180,11 @@ export type Database = {
           project_link?: string | null
           rank_number?: number | null
           notification?: string | null
+          l_present?: boolean | null
+          m2_present?: boolean | null
+          m3_present?: boolean | null
+          m4_present?: boolean | null
+          m5_present?: boolean | null
         }
         Update: {
           created_at?: string
@@ -209,6 +219,11 @@ export type Database = {
           project_link?: string | null
           rank_number?: number | null
           notification?: string | null
+          l_present?: boolean | null
+          m2_present?: boolean | null
+          m3_present?: boolean | null
+          m4_present?: boolean | null
+          m5_present?: boolean | null
         }
         Relationships: []
       }

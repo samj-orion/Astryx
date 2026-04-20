@@ -172,7 +172,7 @@ const Attendance = () => {
     try {
       const { error } = await supabase
         .from('hackathon_registrations')
-        .update({ [colName]: !currentStatus })
+        .update({ [colName]: !currentStatus } as any)
         .eq('registration_id', regId);
 
       if (error) throw error;
