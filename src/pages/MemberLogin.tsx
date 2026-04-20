@@ -128,7 +128,7 @@ const MemberLogin = () => {
                 <input 
                   type="text" 
                   id="memberId"
-                  placeholder="e.g. ASTX-A1B2C3"
+                  placeholder="e.g. ASTX-A1B2-4536"
                   required
                   autoComplete="username"
                   className="w-full bg-[#151515] border border-[#202024] rounded-xl pl-12 pr-4 py-3.5 outline-none focus:border-primary transition-all text-sm"
