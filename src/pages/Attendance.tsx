@@ -90,12 +90,12 @@ const Attendance = () => {
 
       const formattedTeams: Team[] = (teamsData || []).map(t => {
         const teamMembers: Member[] = [
-          { no: 1, name: t.l_name, present: t.status === 'present' }
+          { no: 1, name: t.l_name, present: !!t.l_present }
         ];
-        if (t.m2_name) teamMembers.push({ no: 2, name: t.m2_name, present: t.status === 'present' });
-        if (t.m3_name) teamMembers.push({ no: 3, name: t.m3_name, present: t.status === 'present' });
-        if (t.m4_name) teamMembers.push({ no: 4, name: t.m4_name, present: t.status === 'present' });
-        if (t.m5_name) teamMembers.push({ no: 5, name: t.m5_name, present: t.status === 'present' });
+        if (t.m2_name) teamMembers.push({ no: 2, name: t.m2_name, present: !!t.m2_present });
+        if (t.m3_name) teamMembers.push({ no: 3, name: t.m3_name, present: !!t.m3_present });
+        if (t.m4_name) teamMembers.push({ no: 4, name: t.m4_name, present: !!t.m4_present });
+        if (t.m5_name) teamMembers.push({ no: 5, name: t.m5_name, present: !!t.m5_present });
 
         return {
           registration_id: t.registration_id || '',
@@ -109,8 +109,14 @@ const Attendance = () => {
       setFilteredTeams(formattedTeams);
 
       const totalMembersCount = formattedTeams.reduce((acc, team) => acc + team.members.length, 0);
-      const presentMembersCount = formattedTeams.reduce((acc, team) => acc + (team.all_present ? team.members.length : 0), 0);
-      const fullTeamsPresentCount = formattedTeams.filter(t => t.all_present).length;
+      const presentMembersCount = formattedTeams.reduce((acc, team) => {
+        const pCount = team.members.filter(m => m.present).length;
+        return acc + pCount;
+      }, 0);
+      
+      const fullTeamsPresentCount = formattedTeams.filter(t => 
+        t.members.length > 0 && t.members.every(m => m.present)
+      ).length;
 
       setStats({
         totalTeams: formattedTeams.length,
@@ -161,23 +167,44 @@ const Attendance = () => {
     setFilteredTeams(result);
   }, [searchQuery, activeFilter, teams]);
 
-  const toggleMemberStatus = async (regId: string, currentStatus: boolean) => {
-    const newStatus = !currentStatus;
-    updateStatus(regId, newStatus ? 'present' : 'pending');
+  const toggleMemberStatus = async (regId: string, memberNo: number, currentStatus: boolean) => {
+    const colName = memberNo === 1 ? 'l_present' : `m${memberNo}_present`;
+    try {
+      const { error } = await supabase
+        .from('hackathon_registrations')
+        .update({ [colName]: !currentStatus })
+        .eq('registration_id', regId);
+
+      if (error) throw error;
+      fetchData(member.member_id, true);
+    } catch (e) {}
   };
 
   const updateStatus = async (regId: string, status: 'present' | 'absent' | 'pending') => {
     try {
+      const updates: any = { status };
+      if (status === 'present') {
+        updates.l_present = true;
+        updates.m2_present = true;
+        updates.m3_present = true;
+        updates.m4_present = true;
+        updates.m5_present = true;
+      } else if (status === 'pending') {
+        updates.l_present = false;
+        updates.m2_present = false;
+        updates.m3_present = false;
+        updates.m4_present = false;
+        updates.m5_present = false;
+      }
+
       const { error } = await supabase
         .from('hackathon_registrations')
-        .update({ status })
+        .update(updates)
         .eq('registration_id', regId);
 
       if (error) throw error;
-      fetchData(member.member_id);
-    } catch (e) {
-      // Silent error
-    }
+      fetchData(member.member_id, true);
+    } catch (e) {}
   };
 
   const markAllPresent = async (team: Team) => {
@@ -419,7 +446,7 @@ const Attendance = () => {
                                   {m.present ? 'Present' : 'Absent'}
                                 </span>
                                   <button 
-                                    onClick={() => toggleMemberStatus(team.registration_id, m.present)}
+                                    onClick={() => toggleMemberStatus(team.registration_id, m.no, m.present)}
                                   className={`relative w-10 h-5 rounded-full transition-colors ${m.present ? 'bg-primary' : 'bg-secondary border border-border'}`}
                                 >
                                   <motion.div 

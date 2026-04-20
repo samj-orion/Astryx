@@ -261,21 +261,44 @@ const HackathonDashboard = () => {
           <div className="space-y-8">
             <div className="bg-card border border-border p-8 rounded-[2rem] shadow-lg">
               <h3 className="text-sm font-mono font-bold uppercase tracking-widest text-primary mb-6 flex items-center gap-2">
-                <Users size={16} /> Team Composition
+                <Users size={16} /> Team Attendance
               </h3>
-              <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-secondary border border-border">
-                  <div className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Leader</div>
-                  <div className="font-bold text-sm">{team.l_name}</div>
+              <div className="space-y-3">
+                <div className={`p-4 rounded-xl border flex items-center justify-between transition-all ${team.l_present ? 'bg-primary/5 border-primary/20' : 'bg-secondary border-border'}`}>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] font-mono text-muted-foreground uppercase">Leader</span>
+                    <span className="font-bold text-sm">{team.l_name}</span>
+                  </div>
+                  <span className={`text-[10px] font-mono font-bold uppercase ${team.l_present ? 'text-primary' : 'text-muted-foreground'}`}>
+                    {team.l_present ? '✔ Present' : 'Absent'}
+                  </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                
+                {[
+                  { name: team.m2_name, present: team.m2_present },
+                  { name: team.m3_name, present: team.m3_present },
+                  { name: team.m4_name, present: team.m4_present },
+                  { name: team.m5_name, present: team.m5_present }
+                ].filter(m => m.name).map((m, i) => (
+                  <div key={i} className={`p-4 rounded-xl border flex items-center justify-between transition-all ${m.present ? 'bg-primary/5 border-primary/20' : 'bg-secondary border-border'}`}>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-mono text-muted-foreground uppercase">Member {i + 2}</span>
+                      <span className="font-bold text-sm">{m.name}</span>
+                    </div>
+                    <span className={`text-[10px] font-mono font-bold uppercase ${m.present ? 'text-primary' : 'text-muted-foreground'}`}>
+                      {m.present ? '✔ Present' : 'Absent'}
+                    </span>
+                  </div>
+                ))}
+
+                <div className="pt-4 grid grid-cols-2 gap-3">
                   <div className="p-4 rounded-xl bg-secondary border border-border text-center">
                     <div className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Team Size</div>
                     <div className="font-bold">{team.team_size}</div>
                   </div>
                   <div className="p-4 rounded-xl bg-secondary border border-border text-center">
-                    <div className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Status</div>
-                    <div className={`font-bold text-[10px] uppercase tracking-tighter ${team.status === 'confirmed' ? 'text-primary' : 'text-accent'}`}>{team.status}</div>
+                    <div className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Team Status</div>
+                    <div className={`font-bold text-[10px] uppercase tracking-tighter ${team.status === 'present' ? 'text-green-500' : 'text-primary'}`}>{team.status}</div>
                   </div>
                 </div>
               </div>
