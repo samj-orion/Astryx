@@ -907,7 +907,7 @@ const Admin = () => {
               </div>
 
               {/* Chat View */}
-              <div className="lg:col-span-2 flex flex-col bg-background/5">
+              <div className="lg:col-span-2 flex flex-col h-full bg-background/5">
                 {!adminChatActive ? (
                   <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 opacity-30">
                     <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-primary/20 to-accent/20 flex items-center justify-center">

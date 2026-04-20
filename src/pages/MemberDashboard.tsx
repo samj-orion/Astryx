@@ -348,7 +348,7 @@ const MemberDashboard = () => {
                       </div>
 
                       {/* Chat Window */}
-                      <div className="lg:col-span-2 flex flex-col bg-background/5">
+                      <div className="lg:col-span-2 flex flex-col h-full bg-background/5">
                         {/* Header */}
                         <div className="px-8 py-5 border-b border-border flex items-center gap-5 bg-background/40 backdrop-blur-xl sticky top-0 z-20">
                            <div className="w-12 h-12 rounded-full bg-secondary/80 flex items-center justify-center text-xl font-bold border border-border shadow-sm">
