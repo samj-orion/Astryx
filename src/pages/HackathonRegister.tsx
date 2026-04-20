@@ -85,6 +85,22 @@ const HackathonRegister = () => {
 
       const hashedPassword = bcrypt.hashSync(teamPass, 10);
 
+      let paymentSlipUrl = '';
+      if (paymentSlip) {
+        const fileExt = paymentSlip.name.split('.').pop();
+        const fileName = `${regId}-${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage
+          .from('payment-slips')
+          .upload(fileName, paymentSlip);
+          
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage
+            .from('payment-slips')
+            .getPublicUrl(fileName);
+          paymentSlipUrl = publicUrl;
+        }
+      }
+
       const { data, error: sbError } = await supabase
         .from('hackathon_registrations')
         .insert([{
@@ -107,6 +123,8 @@ const HackathonRegister = () => {
           m4_email: formData.m4_email || null,
           m4_phone: formData.m4_phone || null,
           m4_college: formData.m4_college || null,
+          payment_ref: formData.payment_ref,
+          payment_slip_url: paymentSlipUrl,
           status: 'pending',
           score: 0,
           password: hashedPassword
