@@ -13,6 +13,7 @@ import {
 import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import bcrypt from 'bcryptjs';
+import { rateLimit } from '@/utils/rateLimit';
 
 const HackathonLogin = () => {
   const navigate = useNavigate();
@@ -39,9 +40,17 @@ const HackathonLogin = () => {
         .eq('registration_id', teamId.trim())
         .maybeSingle();
 
+      const isBlocked = rateLimit.check('hackathon');
+      if (isBlocked.isBlocked) {
+        setError(`Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`);
+        setIsLoading(false);
+        return;
+      }
+
       if (sbError) throw sbError;
 
       if (data && bcrypt.compareSync(password, data.password || '')) {
+        rateLimit.recordAttempt('hackathon', true);
         // Sanitize data before storing (remove password)
         const sanitizedTeam = {
           registration_id: data.registration_id,
@@ -54,9 +63,11 @@ const HackathonLogin = () => {
         sessionStorage.setItem('hackathon_team', JSON.stringify(sanitizedTeam));
         navigate('/hackathon-dashboard');
       } else {
+        rateLimit.recordAttempt('hackathon', false);
         setError('Invalid Team ID or Password.');
       }
     } catch (err) {
+      rateLimit.recordAttempt('hackathon', false);
       setError('Connection error. Please try again.');
     } finally {
       setIsLoading(false);

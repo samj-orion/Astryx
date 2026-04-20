@@ -28,6 +28,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import * as bcrypt from 'bcryptjs';
+import { rateLimit } from '@/utils/rateLimit';
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -200,11 +201,15 @@ const Admin = () => {
     setLoginError('');
     setIsLoading(true);
     try {
-      // 0. Hashed Admin Bypass (For secure initial setup)
-      const ADMIN_HASH = '$2b$10$95IfT5tOfOL6sNMNviPQd.6KUaDbePXBZH0d5d4zKrGgz3WwGu1sC';
-      const isMatch = await bcrypt.compare(loginData.password.trim(), ADMIN_HASH);
-      
+      const isBlocked = rateLimit.check('admin');
+      if (isBlocked.isBlocked) {
+        setLoginError(`Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`);
+        setIsLoading(false);
+        return;
+      }
+
       if (loginData.username.trim() === 'admin' && isMatch) {
+        rateLimit.recordAttempt('admin', true);
         setIsAuthenticated(true);
         fetchData('apps');
         setIsLoading(false);
@@ -218,6 +223,7 @@ const Admin = () => {
       });
 
       if (authError) {
+        rateLimit.recordAttempt('admin', false);
         setLoginError(authError.message);
         return;
       }
@@ -232,9 +238,11 @@ const Admin = () => {
           .single();
 
         if (roleError || !roleData) {
+          rateLimit.recordAttempt('admin', false);
           await supabase.auth.signOut();
           setLoginError("Access Denied: You do not have administrator privileges.");
         } else {
+          rateLimit.recordAttempt('admin', true);
           setIsAuthenticated(true);
           fetchData('apps');
         }

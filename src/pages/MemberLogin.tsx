@@ -11,6 +11,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import bcrypt from 'bcryptjs';
+import { rateLimit } from '@/utils/rateLimit';
 
 const MemberLogin = () => {
   const navigate = useNavigate();
@@ -40,12 +41,20 @@ const MemberLogin = () => {
         .eq('member_id', trimmedId)
         .maybeSingle();
 
+      const isBlocked = rateLimit.check('member');
+      if (isBlocked.isBlocked) {
+        setError(`Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`);
+        setIsLoading(false);
+        return;
+      }
+
       if (sbError) {
         setError('Database error: ' + sbError.message);
         return;
       }
 
       if (!member) {
+        rateLimit.recordAttempt('member', false);
         setError('Invalid Member ID or Password.');
         return;
       }
@@ -55,11 +64,13 @@ const MemberLogin = () => {
       const matchesPass = member.password === trimmedPass; // Still checking plain text for legacy/transition
 
       if (!matchesHash && !matchesPass) {
+        rateLimit.recordAttempt('member', false);
         setError('Invalid Member ID or Password.');
         return;
       }
 
       // Success!
+      rateLimit.recordAttempt('member', true);
       // Sanitize member object before storing (hide session-sensitive data like password/hash)
       const sanitizedMember = {
         member_id: member.member_id,
