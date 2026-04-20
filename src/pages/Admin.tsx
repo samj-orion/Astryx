@@ -21,7 +21,9 @@ import {
   Trash2,
   ExternalLink,
   Github,
-  Linkedin
+  Linkedin,
+  Zap,
+  MessageSquare
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
@@ -537,49 +539,68 @@ const Admin = () => {
                           </span>
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {/* Quick Status Toggle */}
                             <button 
                               onClick={() => {
-                                const newStatus = prompt('Enter new status (e.g. pending, verified, confirmed):', t.status);
-                                if (newStatus) supabase.from('hackathon_registrations').update({ status: newStatus }).eq('id', t.id).then(() => fetchData('hackathon'));
+                                const statuses = ['pending', 'verified', 'confirmed'];
+                                const currentIndex = statuses.indexOf(t.status);
+                                const nextStatus = statuses[(currentIndex + 1) % statuses.length];
+                                supabase.from('hackathon_registrations').update({ status: nextStatus }).eq('id', t.id).then(() => fetchData('hackathon'));
                               }}
-                              className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-primary hover:text-primary transition-all bg-secondary"
+                              className={`p-2 rounded-lg border transition-all flex items-center gap-2 font-mono text-[9px] font-bold uppercase ${
+                                t.status === 'confirmed' ? 'bg-primary/10 border-primary/40 text-primary' : 
+                                t.status === 'verified' ? 'bg-blue-500/10 border-blue-500/40 text-blue-500' : 
+                                'bg-secondary border-border text-muted-foreground hover:border-primary/40'
+                              }`}
+                              title="Toggle Status"
                             >
-                              sts
+                              <CheckCircle size={14} /> {t.status}
                             </button>
+
+                            {/* Score Update */}
                             <button 
                               onClick={() => {
-                                const newScore = prompt('New Score:', t.score || 0);
+                                const newScore = prompt('Update Score:', t.score || 0);
                                 if (newScore !== null) supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', t.id).then(() => fetchData('hackathon'));
                               }}
-                              className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-primary hover:text-primary transition-all bg-secondary"
+                              className="p-2 border border-border rounded-lg text-muted-foreground hover:text-primary hover:border-primary transition-all bg-secondary/50"
+                              title="Set Score"
                             >
-                              stc
+                              <Zap size={14} />
                             </button>
+
+                            {/* Rank Update */}
                             <button 
                               onClick={() => {
-                                const newRank = prompt('New Rank:', t.rank_number || '');
+                                const newRank = prompt('Update Rank:', t.rank_number || '');
                                 if (newRank !== null) supabase.from('hackathon_registrations').update({ rank_number: parseInt(newRank) }).eq('id', t.id).then(() => fetchData('hackathon'));
                               }}
-                              className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-accent hover:text-accent transition-all bg-secondary"
+                              className="p-2 border border-border rounded-lg text-muted-foreground hover:text-accent hover:border-accent transition-all bg-secondary/50"
+                              title="Set Rank"
                             >
-                              rnk
+                              <Trophy size={14} />
                             </button>
+
+                            {/* Direct Message */}
                             <button 
                               onClick={() => {
-                                const msg = prompt('Message for team:');
-                                if (msg) supabase.from('hackathon_registrations').update({ notification: msg }).eq('id', t.id).then(() => alert('Sent!'));
+                                const msg = prompt(`Send dashboard alert to ${t.team_name}:`);
+                                if (msg) supabase.from('hackathon_registrations').update({ notification: msg }).eq('id', t.id).then(() => alert('Alert Sent!'));
                               }}
-                              className="px-2.5 py-1.5 border border-border rounded-lg text-[10px] font-mono font-bold uppercase hover:border-primary hover:text-primary transition-all bg-secondary"
+                              className="p-2 border border-border rounded-lg text-muted-foreground hover:text-primary hover:border-primary transition-all bg-secondary/50"
+                              title="Send Message"
                             >
-                              msg
+                              <MessageSquare size={14} />
                             </button>
+
+                            {/* Detailed View */}
                             <button 
                               onClick={() => { setSelectedTeam(t); setIsTeamModalOpen(true); }}
-                              className="p-1.5 hover:bg-background rounded-lg transition-all text-muted-foreground ml-2"
-                              title="View Details"
+                              className="p-2 bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-lg text-primary transition-all ml-1"
+                              title="Full Details"
                             >
-                              <Eye size={16} />
+                              <Eye size={14} />
                             </button>
                           </div>
                         </td>
