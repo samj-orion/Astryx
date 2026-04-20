@@ -1060,7 +1060,8 @@ const Admin = () => {
                           <div key={num} className="p-4 rounded-xl bg-secondary border border-border">
                             <div className="text-[9px] font-mono text-primary uppercase mb-1">Member {num}</div>
                             <div className="font-bold text-xs">{name}</div>
-                            <div className="text-[10px] text-muted-foreground">{selectedTeam[`m${num}_email`]}</div>
+                            <div className="text-[10px] text-muted-foreground mt-0.5">{selectedTeam[`m${num}_email`]}</div>
+                            <div className="text-[10px] text-muted-foreground font-mono">{selectedTeam[`m${num}_phone`] || 'No Phone Provided'}</div>
                           </div>
                         );
                       })}
