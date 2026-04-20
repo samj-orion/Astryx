@@ -137,6 +137,8 @@ export type Database = {
           project_link: string | null
           rank_number: number | null
           notification: string | null
+          payment_ref: string | null
+          payment_slip_url: string | null
           l_present: boolean | null
           m2_present: boolean | null
           m3_present: boolean | null
@@ -166,8 +168,7 @@ export type Database = {
           m4_college?: string | null
           m5_name?: string | null
           m5_email?: string | null
-          m5_phone?: string | null
-          m5_college?: string | null
+          m4_college?: string | null
           status?: string
           score?: number
           password?: string | null
@@ -175,11 +176,12 @@ export type Database = {
           project_link?: string | null
           rank_number?: number | null
           notification?: string | null
+          payment_ref?: string | null
+          payment_slip_url?: string | null
           l_present?: boolean | null
           m2_present?: boolean | null
           m3_present?: boolean | null
           m4_present?: boolean | null
-          m5_present?: boolean | null
         }
         Update: {
           created_at?: string
@@ -203,10 +205,6 @@ export type Database = {
           m4_email?: string | null
           m4_phone?: string | null
           m4_college?: string | null
-          m5_name?: string | null
-          m5_email?: string | null
-          m5_phone?: string | null
-          m5_college?: string | null
           status?: string
           score?: number
           password?: string | null
@@ -214,11 +212,12 @@ export type Database = {
           project_link?: string | null
           rank_number?: number | null
           notification?: string | null
+          payment_ref?: string | null
+          payment_slip_url?: string | null
           l_present?: boolean | null
           m2_present?: boolean | null
           m3_present?: boolean | null
           m4_present?: boolean | null
-          m5_present?: boolean | null
         }
         Relationships: []
       }
