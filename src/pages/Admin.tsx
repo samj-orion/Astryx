@@ -798,8 +798,14 @@ const Admin = () => {
                   </div>
 
                   <div>
-                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Submission Details</h4>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Verification Details</h4>
                     <div className="space-y-3">
+                      <div className="p-4 rounded-xl bg-secondary border border-border">
+                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Transaction Ref ID</div>
+                        <div className="text-xs font-mono font-bold text-primary bg-primary/5 p-2 rounded border border-primary/20 break-all select-all">
+                          {selectedTeam.payment_ref || 'NO REF ID PROVIDED'}
+                        </div>
+                      </div>
                       <div className="p-4 rounded-xl bg-secondary border border-border">
                         <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Problem Statement</div>
                         <p className="text-xs leading-relaxed italic">{selectedTeam.problem_statement || 'No submission yet'}</p>
