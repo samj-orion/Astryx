@@ -80,6 +80,24 @@ const Admin = () => {
       }
     };
     checkSession();
+
+    // ⚡ REAL-TIME: Global listener for hackathon attendance and status updates
+    const channel = supabase
+      .channel('admin-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'hackathon_registrations' },
+        () => {
+          // Optimization: Only refresh if the user is currently on the hackathon tab
+          // (Actually, better to just refresh state whenever any change happens if authenticated)
+          fetchData('hackathon');
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const fetchData = async (tab: string) => {
@@ -609,6 +627,7 @@ const Admin = () => {
                     <tr className="bg-background/50">
                       <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Team</th>
                       <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Leader</th>
+                      <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Attendance</th>
                       <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Stats</th>
                       <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Status</th>
                       <th className="px-6 py-4 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground text-right">Actions</th>
@@ -624,6 +643,26 @@ const Admin = () => {
                         <td className="px-6 py-4">
                           <div className="text-xs font-bold">{t.l_name}</div>
                           <div className="text-[10px] text-muted-foreground font-mono">{t.l_email}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          {(() => {
+                            const present = [t.l_present, t.m2_present, t.m3_present, t.m4_present].filter(Boolean).length;
+                            const total = t.team_size;
+                            const isAllPresent = present === total;
+                            return (
+                              <div className="flex flex-col gap-1">
+                                <div className={`text-xs font-bold ${isAllPresent ? 'text-green-500' : present > 0 ? 'text-yellow-500' : 'text-muted-foreground'}`}>
+                                  {present} / {total} Present
+                                </div>
+                                <div className="flex gap-1">
+                                  <div className={`w-1.5 h-1.5 rounded-full ${t.l_present ? 'bg-green-500' : 'bg-border'}`} title="Leader" />
+                                  {t.team_size >= 2 && <div className={`w-1.5 h-1.5 rounded-full ${t.m2_present ? 'bg-green-500' : 'bg-border'}`} title="Member 2" />}
+                                  {t.team_size >= 3 && <div className={`w-1.5 h-1.5 rounded-full ${t.m3_present ? 'bg-green-500' : 'bg-border'}`} title="Member 3" />}
+                                  {t.team_size >= 4 && <div className={`w-1.5 h-1.5 rounded-full ${t.m4_present ? 'bg-green-500' : 'bg-border'}`} title="Member 4" />}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="px-6 py-4">
                           <div className="text-xs">Score: <span className="font-bold text-primary">{t.score || '-'}</span></div>
