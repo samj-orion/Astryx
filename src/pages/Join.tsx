@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import bcrypt from 'bcryptjs';
 
 const Join = () => {
   const [step, setStep] = useState(1);
@@ -134,6 +135,24 @@ const Join = () => {
 
       if (error) throw error;
 
+      // ⚡ AUTO-MEMBER: Create member account using Application ID
+      // The generated ID will be used for both Login ID and Initial Password
+      const passwordHash = bcrypt.hashSync(generatedId, 10);
+      
+      const { error: memberError } = await supabase
+        .from('club_members')
+        .insert([{
+          member_id: generatedId,
+          name: `${formData.firstName} ${formData.lastName}`,
+          role: 'Member',
+          password_hash: passwordHash,
+          can_write_post: false,
+          can_manage_events: false,
+          can_take_attendance: false
+        }]);
+
+      if (memberError) throw memberError;
+
       setRegId(generatedId);
       setIsSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -238,15 +257,15 @@ const Join = () => {
                   </motion.div>
                 </div>
                 <h2 className="text-[1.8rem] font-bold mb-2.5">Application Sent! 🎉</h2>
-                <p className="text-[#71717a] leading-relaxed max-w-[340px] mx-auto mb-8 text-[0.95rem]">
-                  Thanks for applying to Astryx! We'll review your application and reach out on the email you provided within 3–5 business days.
+                <p className="text-[#71717a] leading-relaxed max-w-[340px] mx-auto mb-6 text-[0.95rem]">
+                  Thanks for applying to Astryx! You are now a member. You can log in immediately using your Application ID as both your **Username** and **Password**.
                 </p>
                 <div className="inline-block bg-[#32ffda]/[0.08] border border-[#32ffda]/20 px-4 py-2 rounded-lg font-mono text-[0.8rem] text-[#32ffda] tracking-wider mb-10">
-                  🔖 Application ID: {regId}
+                  🔖 YOUR LOGIN ID: {regId}
                 </div>
                 <div className="flex flex-wrap gap-4 justify-center">
+                  <Link to="/member-login" className="px-6 py-2.5 rounded-lg bg-[#32ffda] text-[#0a0a0c] text-[0.9rem] font-bold shadow-lg hover:shadow-[#32ffda]/30 transition-all">Go to Login</Link>
                   <Link to="/" className="px-6 py-2.5 rounded-lg border border-[#202024] text-[0.9rem] font-bold text-[#71717a] hover:text-[#e5e7eb] hover:border-[#3f3f46] transition-all">Back to Home</Link>
-                  <button onClick={() => { setStep(1); setIsSuccess(false); setFormData({...formData, interests:[]}); }} className="px-6 py-2.5 rounded-lg bg-[#32ffda] text-[#0a0a0c] text-[0.9rem] font-bold shadow-lg hover:shadow-[#32ffda]/30 transition-all">New Application</button>
                 </div>
               </motion.div>
             ) : (
