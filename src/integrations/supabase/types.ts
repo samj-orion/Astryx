@@ -540,6 +540,8 @@ export type Database = {
           form_config: Json
           is_active: boolean
           created_at: string
+          event_date: string | null
+          event_location: string | null
         }
         Insert: {
           id?: string
@@ -552,6 +554,8 @@ export type Database = {
           form_config: Json
           is_active?: boolean
           created_at?: string
+          event_date?: string | null
+          event_location?: string | null
         }
         Update: {
           id?: string
@@ -564,6 +568,8 @@ export type Database = {
           form_config?: Json
           is_active?: boolean
           created_at?: string
+          event_date?: string | null
+          event_location?: string | null
         }
         Relationships: []
       }
