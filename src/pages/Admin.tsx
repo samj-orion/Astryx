@@ -1938,6 +1938,8 @@ const Admin = () => {
         </div>
       )}
     </AnimatePresence>
+      </main>
+    </div>
   );
 };
 
