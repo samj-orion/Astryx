@@ -93,9 +93,7 @@ const MemberDashboard = () => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+
 
   useEffect(() => {
     scrollToBottom();
