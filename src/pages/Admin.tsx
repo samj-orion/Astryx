@@ -539,11 +539,6 @@ const Admin = () => {
     navigate('/admin');
   };
 
-  const switchTab = (tab: string) => {
-    setActiveTab(tab);
-    fetchData(tab);
-  };
-
   const handleUpdateSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);

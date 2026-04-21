@@ -143,6 +143,8 @@ export type Database = {
           m2_present: boolean | null
           m3_present: boolean | null
           m4_present: boolean | null
+          event_id: string | null
+          dynamic_data: Json | null
         }
         Insert: {
           created_at?: string
@@ -179,6 +181,8 @@ export type Database = {
           m2_present?: boolean | null
           m3_present?: boolean | null
           m4_present?: boolean | null
+          event_id?: string | null
+          dynamic_data?: Json | null
         }
         Update: {
           created_at?: string
@@ -215,6 +219,8 @@ export type Database = {
           m2_present?: boolean | null
           m3_present?: boolean | null
           m4_present?: boolean | null
+          event_id?: string | null
+          dynamic_data?: Json | null
         }
         Relationships: []
       }
@@ -519,6 +525,45 @@ export type Database = {
           banner_url?: string | null
           registration_open?: boolean
           updated_at?: string
+        }
+        Relationships: []
+      }
+      hackathon_events: {
+        Row: {
+          id: string
+          slug: string
+          title: string
+          description: string | null
+          banner_url: string | null
+          qr_code_url: string | null
+          registration_fee: string | null
+          form_config: Json
+          is_active: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          slug: string
+          title: string
+          description?: string | null
+          banner_url?: string | null
+          qr_code_url?: string | null
+          registration_fee?: string | null
+          form_config: Json
+          is_active?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          slug?: string
+          title?: string
+          description?: string | null
+          banner_url?: string | null
+          qr_code_url?: string | null
+          registration_fee?: string | null
+          form_config?: Json
+          is_active?: boolean
+          created_at?: string
         }
         Relationships: []
       }
