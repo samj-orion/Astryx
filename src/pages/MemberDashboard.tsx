@@ -87,7 +87,7 @@ const MemberDashboard = () => {
 
   // Responsive Check
   useEffect(() => {
-    const checkMobile = () => setIsMobileView(window.innerWidth < 1024);
+    const checkMobile = () => setIsMobileView(window.innerWidth < 768);
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
@@ -374,10 +374,10 @@ const MemberDashboard = () => {
                   )}
 
                   {activeTab === 'messages' && (
-                    <div className="flex bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10 h-[80vh] min-h-[600px]">
+                    <div className="flex bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10 h-[75vh]">
                       
                       {/* PANEL 1: Directory (Sidebar) */}
-                      <div className={`${isMobileView && activeChat !== 'admin' ? 'hidden' : 'w-full lg:w-80'} border-r border-border bg-background/20 h-full flex flex-col shrink-0`}>
+                      <div className={`${isMobileView && activeChat ? 'hidden' : 'flex'} w-full md:w-80 border-r border-border bg-background/20 h-full flex flex-col shrink-0`}>
                         <div className="p-6 border-b border-border space-y-4">
                           <div className="flex items-center justify-between">
                             <h3 className="text-xl font-bold tracking-tight">Chats</h3>
@@ -459,12 +459,12 @@ const MemberDashboard = () => {
                       </div>
 
                       {/* PANEL 2: Chat Theater */}
-                      <div className={`${isMobileView && activeChat === 'admin' && searchQuery === '' ? 'hidden lg:flex' : 'flex'} flex-1 flex flex-col bg-background/5 h-full relative`}>
+                      <div className={`${isMobileView && !activeChat ? 'hidden' : 'flex'} flex-1 flex flex-col bg-background/5 h-full relative`}>
                         {/* Header */}
                         <div className="px-8 py-5 border-b border-border flex items-center justify-between bg-background/40 backdrop-blur-xl sticky top-0 z-30">
                           <div className="flex items-center gap-4">
                             {isMobileView && (
-                              <button onClick={() => setActiveChat('admin')} className="p-2 -ml-2 hover:bg-secondary rounded-full transition-colors"><ChevronLeft size={20} /></button>
+                              <button onClick={() => setActiveChat(null)} className="p-2 -ml-2 hover:bg-secondary rounded-xl transition-all active:scale-90"><ChevronLeft size={24} className="text-primary" /></button>
                             )}
                             <div className="relative">
                               <div className="w-11 h-11 rounded-2xl bg-secondary/80 flex items-center justify-center text-lg font-bold border border-border shadow-sm uppercase">
@@ -480,7 +480,7 @@ const MemberDashboard = () => {
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                             <button className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground"><Search size={18} /></button>
+                             {!isMobileView && <button className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground"><Search size={18} /></button>}
                              <button onClick={() => setShowProfile(!showProfile)} className={`p-2.5 hover:bg-secondary rounded-xl transition-colors ${showProfile ? 'text-primary bg-primary/5' : 'text-muted-foreground'}`}><Info size={18} /></button>
                              <button className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground"><MoreVertical size={18} /></button>
                           </div>
