@@ -1515,8 +1515,6 @@ const Admin = () => {
               </div>
             </div>
           )}
-        </section>
-      </main>
 
       {/* Detail Modal (Simplified for restoration) */}
       <AnimatePresence>
@@ -1938,6 +1936,7 @@ const Admin = () => {
         </div>
       )}
     </AnimatePresence>
+        </section>
       </main>
     </div>
   );
