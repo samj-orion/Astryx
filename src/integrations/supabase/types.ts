@@ -480,6 +480,48 @@ export type Database = {
         }
         Relationships: []
       }
+      hackathon_settings: {
+        Row: {
+          id: string
+          event_name: string
+          event_date: string
+          event_location: string
+          min_team_size: number
+          max_team_size: number
+          registration_fee: string
+          qr_code_data: string
+          banner_url: string | null
+          registration_open: boolean
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          event_name?: string
+          event_date?: string
+          event_location?: string
+          min_team_size?: number
+          max_team_size?: number
+          registration_fee?: string
+          qr_code_data?: string
+          banner_url?: string | null
+          registration_open?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          event_name?: string
+          event_date?: string
+          event_location?: string
+          min_team_size?: number
+          max_team_size?: number
+          registration_fee?: string
+          qr_code_data?: string
+          banner_url?: string | null
+          registration_open?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

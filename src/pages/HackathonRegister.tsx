@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Users, 
-  ChevronLeft, 
-  Zap, 
-  Calendar, 
-  MapPin, 
+import {
+  Users,
+  ChevronLeft,
+  Zap,
+  Calendar,
+  MapPin,
   ChevronRight,
   User,
   Building,
@@ -14,7 +14,8 @@ import {
   CreditCard,
   CircleDot,
   Upload,
-  FileText
+  FileText,
+  QrCode
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
@@ -22,8 +23,20 @@ import { secureStorage } from '@/utils/storage';
 import bcrypt from 'bcryptjs';
 
 const HackathonRegister = () => {
+  const [settings, setSettings] = useState<any>({
+    event_name: 'Astryx Hackathon 2026',
+    event_date: 'April 19–20, 2026',
+    event_location: 'Main Auditorium',
+    min_team_size: 2,
+    max_team_size: 4,
+    registration_fee: '₹200',
+    qr_code_data: 'AstryxHackathon2026',
+    banner_url: '',
+    registration_open: true
+  });
   const [teamSize, setTeamSize] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingSettings, setIsLoadingSettings] = useState(true);
   const [successData, setSuccessData] = useState<any>(null);
   const [error, setError] = useState('');
   const [isMember, setIsMember] = useState(false);
@@ -44,6 +57,16 @@ const HackathonRegister = () => {
   });
 
   useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const { data, error } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
+        if (data) setSettings(data);
+      } catch (e) { } finally {
+        setIsLoadingSettings(false);
+      }
+    };
+    fetchSettings();
+
     try {
       const raw = sessionStorage.getItem('club_member');
       if (raw) {
@@ -58,7 +81,7 @@ const HackathonRegister = () => {
           }));
         }
       }
-    } catch (e) {}
+    } catch (e) { }
   }, []);
 
   const handleInputChange = (field: string, value: string) => {
@@ -93,7 +116,7 @@ const HackathonRegister = () => {
         const { error: uploadError } = await supabase.storage
           .from('payment-slips')
           .upload(fileName, paymentSlip);
-          
+
         if (!uploadError) {
           const { data: { publicUrl } } = supabase.storage
             .from('payment-slips')
@@ -152,19 +175,19 @@ const HackathonRegister = () => {
     return (
       <div className="min-h-screen bg-[#0a0a0c] text-[#e5e7eb] flex items-center justify-center p-6 relative font-display">
         <div className="absolute inset-0 grid-bg opacity-10 pointer-events-none"></div>
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="max-w-[580px] w-full bg-[#0f0f11] border border-[#202024] p-10 md:p-14 rounded-[1.25rem] text-center shadow-2xl relative"
         >
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#32ffda] to-transparent"></div>
-          
+
           <div className="w-20 h-20 bg-[#32ffda]/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-[#32ffda]/30 text-[#32ffda] shadow-[0_0_30px_rgba(50,255,218,0.2)]">
             <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 12 }}>
               <Zap size={40} className="fill-[#32ffda]" />
             </motion.div>
           </div>
-          
+
           <h2 className="text-[1.8rem] font-bold mb-4">🎉 Registration Successful!</h2>
           <p className="text-[#71717a] text-[0.95rem] leading-relaxed mb-10 max-w-[420px] mx-auto">
             Your team has been registered. Please save these details securely to access your team dashboard:
@@ -221,19 +244,32 @@ const HackathonRegister = () => {
             <CircleDot size={10} className="fill-[#32ffda] animate-pulse" /> Registration Open
           </div>
           <h1 className="text-3xl md:text-[2.8rem] font-bold tracking-tight mb-4">
-            Astryx <span className="gradient-text">Hackathon 2026</span>
+            {settings.event_name.split(' ').slice(0, -1).join(' ')} <span className="gradient-text">{settings.event_name.split(' ').pop()}</span>
           </h1>
           <p className="text-[#71717a] text-[0.95rem] mb-10">48 hours. No rules. Just build. Compete with your team and win amazing prizes.</p>
-          
+
           <div className="flex flex-wrap justify-center gap-6 text-[0.875rem] text-[#71717a] font-mono uppercase tracking-wider">
-            <span className="flex items-center gap-2"><Calendar size={15} className="text-[#32ffda]" /> April 19–20, 2026</span>
-            <span className="flex items-center gap-2"><MapPin size={15} className="text-[#32ffda]" /> Main Auditorium</span>
-            <span className="flex items-center gap-2"><Users size={15} className="text-[#32ffda]" /> Teams of 2–4</span>
+            <span className="flex items-center gap-2"><Calendar size={15} className="text-[#32ffda]" /> {settings.event_date}</span>
+            <span className="flex items-center gap-2"><MapPin size={15} className="text-[#32ffda]" /> {settings.event_location}</span>
+            <span className="flex items-center gap-2"><Users size={15} className="text-[#32ffda]" /> Teams of {settings.min_team_size}–{settings.max_team_size}</span>
           </div>
         </div>
       </div>
 
       <main className="max-w-[750px] mx-auto px-6 py-12 md:py-16">
+        {!settings.registration_open && (
+          <div className="mb-12 p-8 rounded-3xl border border-red-500/30 bg-red-500/5 text-center">
+            <h2 className="text-xl font-bold text-red-500 mb-2">Registration Currently Closed</h2>
+            <p className="text-sm text-[#71717a]">Registration for this event is currently disabled by the administration.</p>
+          </div>
+        )}
+
+        {isLoadingSettings ? (
+          <div className="flex items-center justify-center py-20 text-[#32ffda]">
+            <Loader2 className="animate-spin" size={32} />
+          </div>
+        ) : settings.registration_open ? (
+          <>
         {isMember && (
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 p-4 rounded-xl border border-[#32ffda]/30 bg-[#32ffda]/[0.05] flex items-center gap-4">
             <div className="text-xl">🎖️</div>
@@ -260,10 +296,10 @@ const HackathonRegister = () => {
             <div className="grid gap-6">
               <div className="space-y-2">
                 <label className="text-[0.8rem] font-mono text-[#71717a]">Team Name <span className="text-[#ef4444]">*</span></label>
-                <input 
-                  type="text" 
-                  placeholder="e.g. Binary Wolves" 
-                  required 
+                <input
+                  type="text"
+                  placeholder="e.g. Binary Wolves"
+                  required
                   className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all"
                   value={formData.team_name}
                   onChange={e => handleInputChange('team_name', e.target.value)}
@@ -272,16 +308,16 @@ const HackathonRegister = () => {
               <div className="space-y-2">
                 <label className="text-[0.8rem] font-mono text-[#71717a]">Team Size <span className="text-[#ef4444]">*</span></label>
                 <div className="relative">
-                  <select 
-                    required 
+                  <select
+                    required
                     className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] appearance-none cursor-pointer"
                     value={teamSize || ''}
                     onChange={e => setTeamSize(parseInt(e.target.value))}
                   >
                     <option value="">Select size...</option>
-                    <option value="2">2 Members</option>
-                    <option value="3">3 Members</option>
-                    <option value="4">4 Members</option>
+                    {Array.from({ length: settings.max_team_size - settings.min_team_size + 1 }, (_, i) => settings.min_team_size + i).map(size => (
+                      <option key={size} value={size}>{size} Members</option>
+                    ))}
                   </select>
                   <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#71717a]">
                     <ChevronRight size={14} className="rotate-90" />
@@ -326,10 +362,10 @@ const HackathonRegister = () => {
           <AnimatePresence>
             {[2, 3, 4].map(num => (
               teamSize >= num && (
-                <motion.div 
-                  key={num} 
-                  initial={{ opacity: 0, height: 0 }} 
-                  animate={{ opacity: 1, height: 'auto' }} 
+                <motion.div
+                  key={num}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   className="bg-[#121214] border border-[#202024] p-8 rounded-[1rem] shadow-lg"
                 >
@@ -366,9 +402,14 @@ const HackathonRegister = () => {
                 <h3 className="flex items-center justify-center gap-2 font-mono text-[0.9rem] font-bold text-[#32ffda] mb-8">
                   <CreditCard size={16} /> // Registration Fee Payment
                 </h3>
-                
+
+                {settings.banner_url && (
+                  <div className="mb-10 -mx-8 -mt-8 overflow-hidden rounded-t-[1.25rem]">
+                    <img src={settings.banner_url} alt="Banner" className="w-full h-48 object-cover" />
+                  </div>
+                )}
                 <div className="inline-block px-8 py-5 bg-[#32ffda]/[0.05] border border-dashed border-[#32ffda]/40 rounded-xl mb-6">
-                  <div className="text-3xl font-mono font-bold text-[#32ffda]">Total: ₹200</div>
+                  <div className="text-3xl font-mono font-bold text-[#32ffda]">Total: {settings.registration_fee}</div>
                   <p className="text-[#71717a] text-[0.75rem] mt-1 font-mono uppercase tracking-widest">Fixed fee per team</p>
                 </div>
 
@@ -377,15 +418,15 @@ const HackathonRegister = () => {
                 </p>
 
                 <div className="mb-8">
-                  <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=AstryxHackathon2026" alt="QR" className="w-48 h-48 mx-auto rounded-xl border-2 border-[#202024] p-2 bg-white" />
+                  <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(settings.qr_code_data)}`} alt="QR" className="w-48 h-48 mx-auto rounded-xl border-2 border-[#202024] p-2 bg-white" />
                 </div>
 
                 <div className="text-left space-y-2 max-w-[450px] mx-auto">
                   <label className="text-[0.8rem] font-mono text-[#71717a]">Transaction Reference ID <span className="text-[#ef4444]">*</span></label>
-                  <input 
-                    type="text" 
-                    placeholder="e.g. UPI Ref ID or Transaction No." 
-                    required 
+                  <input
+                    type="text"
+                    placeholder="e.g. UPI Ref ID or Transaction No."
+                    required
                     className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] mb-6"
                     value={formData.payment_ref}
                     onChange={e => handleInputChange('payment_ref', e.target.value)}
@@ -394,15 +435,15 @@ const HackathonRegister = () => {
                   <div className="space-y-2">
                     <label className="text-[0.8rem] font-mono text-[#71717a]">Upload Payment Slip / Screenshot <span className="text-[#ef4444]">*</span></label>
                     <div className="relative">
-                      <input 
-                        type="file" 
+                      <input
+                        type="file"
                         accept="image/*,.pdf"
                         required
-                        className="hidden" 
+                        className="hidden"
                         id="slip-upload"
                         onChange={e => setPaymentSlip(e.target.files?.[0] || null)}
                       />
-                      <label 
+                      <label
                         htmlFor="slip-upload"
                         className={`w-full flex items-center justify-center gap-3 px-4 py-8 border-2 border-dashed rounded-xl cursor-pointer transition-all ${paymentSlip ? 'border-[#32ffda] bg-[#32ffda]/5 text-[#32ffda]' : 'border-[#202024] hover:border-[#32ffda]/40 text-[#71717a]'}`}
                       >
@@ -431,14 +472,16 @@ const HackathonRegister = () => {
             )}
           </AnimatePresence>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={isSubmitting}
             className="w-full py-4 bg-[#32ffda] text-[#0a0a0c] font-bold rounded-lg shadow-[0_0_20px_rgba(50,255,218,0.3)] hover:shadow-[#32ffda]/40 transition-all flex items-center justify-center gap-2 text-lg disabled:opacity-50"
           >
             {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : 'Register Team →'}
           </button>
         </form>
+          </>
+        ) : null}
       </main>
     </div>
   );

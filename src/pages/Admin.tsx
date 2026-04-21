@@ -33,7 +33,9 @@ import {
   ChevronLeft,
   Filter,
   ShieldAlert,
-  ArrowLeft
+  ArrowLeft,
+  QrCode,
+  Image as ImageIcon
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
@@ -63,6 +65,18 @@ const Admin = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
   const [configError, setConfigError] = useState(false);
+  
+  const [hackathonSettings, setHackathonSettings] = useState<any>({
+    event_name: 'Astryx Hackathon 2026',
+    event_date: 'April 19–20, 2026',
+    event_location: 'Main Auditorium',
+    min_team_size: 2,
+    max_team_size: 4,
+    registration_fee: '₹200',
+    qr_code_data: 'AstryxHackathon2026',
+    banner_url: '',
+    registration_open: true
+  });
   
   // Messaging States
   const [messages, setMessages] = useState<any[]>([]);
@@ -196,6 +210,9 @@ const Admin = () => {
         // Also fetch members for names
         const { data: memData } = await supabase.from('club_members').select('*').order('name');
         setMembers(memData || []);
+      } else if (tab === 'settings') {
+        const { data, error } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
+        if (data) setHackathonSettings(data);
       }
     } catch (err: any) {
       // Silent error
@@ -473,6 +490,27 @@ const Admin = () => {
     fetchData(tab);
   };
 
+  const handleUpdateSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const { error } = await supabase
+        .from('hackathon_settings')
+        .upsert({ 
+          id: 'current_event',
+          ...hackathonSettings,
+          updated_at: new Date().toISOString()
+        });
+      
+      if (error) throw error;
+      alert('✅ Settings updated successfully!');
+    } catch (err: any) {
+      alert('Error updating settings: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   if (configError) {
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
@@ -594,6 +632,7 @@ const Admin = () => {
             { id: 'hackathon', name: 'Hackathon', icon: <Trophy size={16} /> },
             { id: 'notifications', name: 'Broadcast', icon: <Bell size={16} /> },
             { id: 'messages', name: 'Messages', icon: <MessageSquare size={16} /> },
+            { id: 'settings', name: 'Settings', icon: <Settings size={16} /> },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -1239,6 +1278,164 @@ const Admin = () => {
                     <div className="py-20 text-center text-muted-foreground font-mono text-xs uppercase opacity-40">No records found</div>
                   )}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* SETTINGS TAB */}
+          {activeTab === 'settings' && (
+            <div className="max-w-4xl mx-auto">
+              <div className="bg-card border border-border rounded-[2.5rem] p-10 shadow-2xl relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-primary"></div>
+                
+                <div className="flex items-center gap-4 mb-10">
+                  <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary border border-primary/20">
+                    <Settings size={24} />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold tracking-tight uppercase font-mono tracking-tighter">// Global Hackathon Configuration</h2>
+                    <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">Manage registration parameters and event details</p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleUpdateSettings} className="space-y-8">
+                  <div className="grid md:grid-cols-2 gap-8">
+                    {/* Event Details */}
+                    <div className="space-y-6">
+                      <h3 className="text-[10px] font-mono font-bold text-primary uppercase tracking-[0.2em] border-b border-border pb-2">01. Identity & Schedule</h3>
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1">Event Name</label>
+                          <input 
+                            type="text"
+                            className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all font-bold"
+                            value={hackathonSettings.event_name}
+                            onChange={e => setHackathonSettings({...hackathonSettings, event_name: e.target.value})}
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1">Event Date (Display)</label>
+                          <input 
+                            type="text"
+                            className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all"
+                            value={hackathonSettings.event_date}
+                            onChange={e => setHackathonSettings({...hackathonSettings, event_date: e.target.value})}
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1">Venue / Location</label>
+                          <input 
+                            type="text"
+                            className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all"
+                            value={hackathonSettings.event_location}
+                            onChange={e => setHackathonSettings({...hackathonSettings, event_location: e.target.value})}
+                            required
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Registration Rules */}
+                    <div className="space-y-6">
+                      <h3 className="text-[10px] font-mono font-bold text-primary uppercase tracking-[0.2em] border-b border-border pb-2">02. Registration Rules</h3>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1">Min Team Size</label>
+                          <input 
+                            type="number"
+                            className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all font-mono"
+                            value={hackathonSettings.min_team_size}
+                            onChange={e => setHackathonSettings({...hackathonSettings, min_team_size: parseInt(e.target.value)})}
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1">Max Team Size</label>
+                          <input 
+                            type="number"
+                            className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all font-mono"
+                            value={hackathonSettings.max_team_size}
+                            onChange={e => setHackathonSettings({...hackathonSettings, max_team_size: parseInt(e.target.value)})}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1">Registration Fee (e.g. ₹200)</label>
+                        <input 
+                          type="text"
+                          className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all font-bold text-primary"
+                          value={hackathonSettings.registration_fee}
+                          onChange={e => setHackathonSettings({...hackathonSettings, registration_fee: e.target.value})}
+                          required
+                        />
+                      </div>
+                      <div className="flex items-center justify-between p-4 bg-secondary/50 rounded-2xl border border-border mt-4">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-3 h-3 rounded-full ${hackathonSettings.registration_open ? 'bg-primary shadow-[0_0_10px_rgba(var(--primary-rgb),0.5)]' : 'bg-muted-foreground'}`} />
+                          <span className="text-xs font-bold uppercase font-mono tracking-widest">Registration Status</span>
+                        </div>
+                        <button 
+                          type="button"
+                          onClick={() => setHackathonSettings({...hackathonSettings, registration_open: !hackathonSettings.registration_open})}
+                          className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase transition-all ${hackathonSettings.registration_open ? 'bg-primary text-primary-foreground' : 'bg-destructive text-white'}`}
+                        >
+                          {hackathonSettings.registration_open ? 'ACTIVE' : 'CLOSED'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Visuals & Payment */}
+                    <div className="md:col-span-2 space-y-6">
+                      <h3 className="text-[10px] font-mono font-bold text-primary uppercase tracking-[0.2em] border-b border-border pb-2">03. Payment & Visuals</h3>
+                      <div className="grid md:grid-cols-2 gap-8">
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1 flex items-center gap-2">
+                              <QrCode size={12} /> QR Code Payload / Data
+                            </label>
+                            <input 
+                              type="text"
+                              placeholder="e.g. UPI Link or Identifier"
+                              className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all font-mono"
+                              value={hackathonSettings.qr_code_data}
+                              onChange={e => setHackathonSettings({...hackathonSettings, qr_code_data: e.target.value})}
+                              required
+                            />
+                            <p className="text-[9px] text-muted-foreground italic px-1">This data will be encoded into the payment QR code on the registration page.</p>
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1 flex items-center gap-2">
+                              <ImageIcon size={12} /> Banner Image URL (Optional)
+                            </label>
+                            <input 
+                              type="text"
+                              placeholder="https://..."
+                              className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all font-mono"
+                              value={hackathonSettings.banner_url || ''}
+                              onChange={e => setHackathonSettings({...hackathonSettings, banner_url: e.target.value})}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-6 border-t border-border flex justify-end">
+                    <button 
+                      type="submit" 
+                      disabled={isLoading}
+                      className="px-10 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3 uppercase text-xs tracking-[0.2em]"
+                    >
+                      {isLoading ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle size={18} />}
+                      Deploy Configuration
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
           )}
