@@ -65,6 +65,8 @@ const Admin = () => {
   const [selectedTeam, setSelectedTeam] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
+  const [isEditingTeam, setIsEditingTeam] = useState(false);
+  const [editedTeam, setEditedTeam] = useState<any>(null);
   const [configError, setConfigError] = useState(false);
   
   const [hackathonSettings, setHackathonSettings] = useState<any>({
@@ -1651,11 +1653,40 @@ const Admin = () => {
             >
               <div className="flex justify-between items-start mb-8">
                 <div>
-                  <h3 className="text-2xl font-bold text-primary">{selectedTeam.team_name}</h3>
-                  <div className="text-xs font-mono text-muted-foreground mt-1 uppercase tracking-widest">{selectedTeam.registration_id}</div>
+                  {isEditingTeam ? (
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-mono text-muted-foreground uppercase">Team Name</label>
+                      <input 
+                        type="text" 
+                        className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-lg font-bold outline-none focus:border-primary"
+                        value={editedTeam.team_name}
+                        onChange={e => setEditedTeam({...editedTeam, team_name: e.target.value})}
+                      />
+                    </div>
+                  ) : (
+                    <>
+                      <h3 className="text-2xl font-bold text-primary">{selectedTeam.team_name}</h3>
+                      <div className="text-xs font-mono text-muted-foreground mt-1 uppercase tracking-widest">{selectedTeam.registration_id}</div>
+                    </>
+                  )}
                 </div>
-                <div className={`px-4 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest ${selectedTeam.status === 'confirmed' ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-accent/10 border-accent/20 text-accent'}`}>
-                  {selectedTeam.status}
+                <div className="flex flex-col items-end gap-2">
+                  <div className={`px-4 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest ${selectedTeam.status === 'confirmed' ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-accent/10 border-accent/20 text-accent'}`}>
+                    {selectedTeam.status}
+                  </div>
+                  {isEditingTeam && (
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-mono text-muted-foreground uppercase text-right block">Status</label>
+                      <select 
+                        className="bg-secondary border border-border rounded-lg px-2 py-1 text-[10px] outline-none focus:border-primary"
+                        value={editedTeam.status}
+                        onChange={e => setEditedTeam({...editedTeam, status: e.target.value})}
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1663,11 +1694,22 @@ const Admin = () => {
                 <div className="space-y-6">
                   <div>
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Leader / Contact</h4>
-                    <div className="p-4 rounded-2xl bg-secondary border border-border">
-                      <div className="font-bold text-sm">{selectedTeam.l_name}</div>
-                      <div className="text-xs text-muted-foreground mt-1">{selectedTeam.l_email}</div>
-                      <div className="text-xs text-muted-foreground">{selectedTeam.l_phone}</div>
-                      <div className="text-[10px] font-mono text-primary mt-2 uppercase">{selectedTeam.l_college}</div>
+                    <div className="p-4 rounded-2xl bg-secondary border border-border space-y-3">
+                      {isEditingTeam ? (
+                        <>
+                          <input type="text" placeholder="Name" className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs" value={editedTeam.l_name} onChange={e => setEditedTeam({...editedTeam, l_name: e.target.value})} />
+                          <input type="email" placeholder="Email" className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs" value={editedTeam.l_email} onChange={e => setEditedTeam({...editedTeam, l_email: e.target.value})} />
+                          <input type="tel" placeholder="Phone" className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs" value={editedTeam.l_phone} onChange={e => setEditedTeam({...editedTeam, l_phone: e.target.value})} />
+                          <input type="text" placeholder="College" className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[10px] font-mono" value={editedTeam.l_college} onChange={e => setEditedTeam({...editedTeam, l_college: e.target.value})} />
+                        </>
+                      ) : (
+                        <>
+                          <div className="font-bold text-sm">{selectedTeam.l_name}</div>
+                          <div className="text-xs text-muted-foreground mt-1">{selectedTeam.l_email}</div>
+                          <div className="text-xs text-muted-foreground">{selectedTeam.l_phone}</div>
+                          <div className="text-[10px] font-mono text-primary mt-2 uppercase">{selectedTeam.l_college}</div>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -1675,12 +1717,25 @@ const Admin = () => {
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Verification Details</h4>
                     <div className="space-y-3">
                       <div className="p-4 rounded-xl bg-secondary border border-border">
+                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Transaction Ref ID</div>
+                        {isEditingTeam ? (
+                          <input 
+                            type="text" 
+                            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono"
+                            value={editedTeam.payment_ref}
+                            onChange={e => setEditedTeam({...editedTeam, payment_ref: e.target.value})}
+                          />
+                        ) : (
+                          <div className="text-xs font-mono font-bold text-primary bg-primary/5 p-2 rounded border border-primary/20 break-all select-all">
+                            {selectedTeam.payment_ref || 'NO REF ID PROVIDED'}
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="p-4 rounded-xl bg-secondary border border-border">
                         <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Payment Verification</div>
                         {selectedTeam.payment_slip_url ? (
                           <div className="space-y-3">
-                            <div className="text-xs font-mono font-bold text-primary bg-primary/5 p-2 rounded border border-primary/20 break-all select-all">
-                              Ref: {selectedTeam.payment_ref || 'NO REF ID'}
-                            </div>
                             <a 
                               href={selectedTeam.payment_slip_url} 
                               target="_blank" 
@@ -1706,41 +1761,53 @@ const Admin = () => {
                           </div>
                         )}
                       </div>
-                      <div className="p-4 rounded-xl bg-secondary border border-border">
-                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Problem Statement</div>
-                        <p className="text-xs leading-relaxed italic">{selectedTeam.problem_statement || 'No submission yet'}</p>
-                      </div>
-                      <div className="p-4 rounded-xl bg-secondary border border-border">
-                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Project Link</div>
-                        {selectedTeam.project_link ? (
-                          <a href={selectedTeam.project_link} target="_blank" rel="noreferrer" className="text-xs text-primary underline break-all flex items-center gap-1">
-                            Visit Project <ExternalLink size={12} />
-                          </a>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">Not provided</span>
-                        )}
-                      </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-6">
                   <div>
-                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Team Members</h4>
+                    <div className="flex justify-between items-center mb-3">
+                      <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">Team Members</h4>
+                      {isEditingTeam && (
+                        <div className="flex items-center gap-2">
+                          <label className="text-[8px] font-mono uppercase text-muted-foreground">Size</label>
+                          <input 
+                            type="number" 
+                            min="1" max="4"
+                            className="w-10 bg-secondary border border-border rounded px-1 py-0.5 text-[10px]"
+                            value={editedTeam.team_size}
+                            onChange={e => setEditedTeam({...editedTeam, team_size: parseInt(e.target.value)})}
+                          />
+                        </div>
+                      )}
+                    </div>
                     <div className="grid gap-3">
                       {[2, 3, 4].map(num => {
-                        const name = selectedTeam[`m${num}_name`];
-                        if (!name) return null;
-                        return (
-                          <div key={num} className="p-4 rounded-xl bg-secondary border border-border">
-                            <div className="text-[9px] font-mono text-primary uppercase mb-1">Member {num}</div>
-                            <div className="font-bold text-xs">{name}</div>
-                            <div className="text-[10px] text-muted-foreground mt-0.5">{selectedTeam[`m${num}_email`]}</div>
-                            <div className="text-[10px] text-muted-foreground font-mono">{selectedTeam[`m${num}_phone`] || 'No Phone Provided'}</div>
-                          </div>
-                        );
+                        if (isEditingTeam) {
+                          if (num > editedTeam.team_size) return null;
+                          return (
+                            <div key={num} className="p-4 rounded-xl bg-secondary border border-border space-y-2">
+                              <div className="text-[9px] font-mono text-primary uppercase">Member {num}</div>
+                              <input type="text" placeholder="Name" className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-[10px]" value={editedTeam[`m${num}_name`] || ''} onChange={e => setEditedTeam({...editedTeam, [`m${num}_name`]: e.target.value})} />
+                              <input type="email" placeholder="Email" className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-[10px]" value={editedTeam[`m${num}_email`] || ''} onChange={e => setEditedTeam({...editedTeam, [`m${num}_email`]: e.target.value})} />
+                              <input type="tel" placeholder="Phone" className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-[10px]" value={editedTeam[`m${num}_phone`] || ''} onChange={e => setEditedTeam({...editedTeam, [`m${num}_phone`]: e.target.value})} />
+                            </div>
+                          );
+                        } else {
+                          const name = selectedTeam[`m${num}_name`];
+                          if (!name || num > selectedTeam.team_size) return null;
+                          return (
+                            <div key={num} className="p-4 rounded-xl bg-secondary border border-border">
+                              <div className="text-[9px] font-mono text-primary uppercase mb-1">Member {num}</div>
+                              <div className="font-bold text-xs">{name}</div>
+                              <div className="text-[10px] text-muted-foreground mt-0.5">{selectedTeam[`m${num}_email`]}</div>
+                              <div className="text-[10px] text-muted-foreground font-mono">{selectedTeam[`m${num}_phone`] || 'No Phone Provided'}</div>
+                            </div>
+                          );
+                        }
                       })}
-                      {![2, 3, 4].some(num => selectedTeam[`m${num}_name`]) && (
+                      {![2, 3, 4].some(num => (isEditingTeam ? editedTeam[`m${num}_name`] : selectedTeam[`m${num}_name`])) && (
                         <div className="py-8 text-center border-2 border-dashed border-border rounded-xl text-[10px] font-mono text-muted-foreground uppercase">
                           Solo Participant
                         </div>
@@ -1750,9 +1817,49 @@ const Admin = () => {
                 </div>
               </div>
 
-              <div className="space-y-4">
-                <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary border-b border-primary/20 pb-2 mb-4">Tournament Control</h4>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="space-y-4 pt-6 border-t border-border">
+                {isEditingTeam ? (
+                  <div className="flex gap-4">
+                    <button 
+                      onClick={async () => {
+                        setIsLoading(true);
+                        try {
+                          const { error } = await supabase.from('hackathon_registrations').update(editedTeam).eq('id', selectedTeam.id);
+                          if (error) throw error;
+                          alert('✅ Team updated successfully!');
+                          setIsEditingTeam(false);
+                          setIsTeamModalOpen(false);
+                          fetchData('hackathon');
+                        } catch (err: any) {
+                          alert('Error updating team: ' + err.message);
+                        } finally {
+                          setIsLoading(false);
+                        }
+                      }}
+                      className="flex-1 py-3 bg-primary text-primary-foreground font-bold rounded-xl shadow-lg hover:shadow-primary/40 transition-all text-[10px] uppercase tracking-widest"
+                    >
+                      {isLoading ? 'Saving...' : 'Save Changes'}
+                    </button>
+                    <button 
+                      onClick={() => setIsEditingTeam(false)}
+                      className="px-8 py-3 bg-secondary border border-border text-foreground font-bold rounded-xl hover:bg-secondary/80 transition-all text-[10px] uppercase tracking-widest"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary border-b border-primary/20 pb-2 mb-4">Tournament Control</h4>
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                      <button 
+                        onClick={() => {
+                          setEditedTeam({...selectedTeam});
+                          setIsEditingTeam(true);
+                        }}
+                        className="py-3 bg-primary/10 border border-primary/30 text-primary font-bold rounded-xl hover:bg-primary/20 transition-all text-[10px] uppercase tracking-widest"
+                      >
+                        Edit Details
+                      </button>
                   <button 
                     onClick={async () => {
                       const newScore = prompt('Enter new score:', selectedTeam.score || 0);
