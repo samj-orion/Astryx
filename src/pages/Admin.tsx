@@ -61,15 +61,36 @@ const Admin = () => {
   const [adminReply, setAdminReply] = useState('');
   const [isAdminSending, setIsAdminSending] = useState(false);
   const [adminSearchQuery, setAdminSearchQuery] = useState('');
+  const [scrollPositions, setScrollPositions] = useState<{[key: string]: number}>({});
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  const handleScroll = () => {
+    if (chatContainerRef.current && adminChatActive) {
+      setScrollPositions(prev => ({ ...prev, [adminChatActive]: chatContainerRef.current?.scrollTop || 0 }));
+    }
+  };
+
+  const scrollToBottom = (force = false) => {
+    if (!chatContainerRef.current) return;
+    const { scrollHeight, scrollTop, clientHeight } = chatContainerRef.current;
+    const isAtBottom = scrollHeight - scrollTop - clientHeight < 150;
+    if (force || isAtBottom) {
+      messagesEndRef.current?.scrollIntoView({ behavior: force ? "auto" : "smooth" });
+    }
   };
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, adminChatActive]);
+  }, [messages]);
+
+  useEffect(() => {
+    if (chatContainerRef.current && adminChatActive && scrollPositions[adminChatActive] !== undefined) {
+      chatContainerRef.current.scrollTop = scrollPositions[adminChatActive];
+    } else if (adminChatActive) {
+      scrollToBottom(true);
+    }
+  }, [adminChatActive]);
 
   useEffect(() => {
     // Verify Supabase Config
@@ -970,7 +991,11 @@ const Admin = () => {
                     </div>
 
                     {/* Messages Area (Isolated Scroll) */}
-                    <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y min-h-0 p-8 flex flex-col gap-4 custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
+                    <div 
+                      ref={chatContainerRef}
+                      onScroll={handleScroll}
+                      className="flex-1 overflow-y-auto overscroll-contain touch-pan-y min-h-0 p-8 flex flex-col gap-4 custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]"
+                    >
                       {messages.filter(m => 
                         (m.sender_id === adminChatActive && m.receiver_id === 'admin') ||
                         (m.sender_id === 'admin' && m.receiver_id === adminChatActive)
