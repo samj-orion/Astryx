@@ -164,11 +164,11 @@ const MemberDashboard = () => {
   };
 
   const fetchMessages = async (id: string) => {
-    // 🛡️ SECURITY: Strictly filter messages for the current user only
+    // 🛡️ SECURITY: Strictly filter messages where the current user is either the sender or receiver
     const { data } = await supabase
       .from('messages' as any)
       .select('*')
-      .or(`and(sender_id.eq.${id},receiver_id.eq.admin),and(sender_id.eq.admin,receiver_id.eq.${id})`)
+      .or(`sender_id.eq.${id},receiver_id.eq.${id}`)
       .order('created_at', { ascending: true });
     setMessages(data || []);
   };
@@ -507,9 +507,7 @@ const MemberDashboard = () => {
                             <div className="space-y-8">
                               {Object.entries(groupMessages(messages.filter(m => 
                                 (m.sender_id === member.member_id && m.receiver_id === activeChat) ||
-                                (m.sender_id === activeChat && m.receiver_id === member.member_id) ||
-                                (activeChat === 'admin' && m.receiver_id === 'admin' && m.sender_id === member.member_id) ||
-                                (activeChat === 'admin' && m.sender_id === 'admin' && m.receiver_id === member.member_id)
+                                (m.sender_id === activeChat && m.receiver_id === member.member_id)
                               ))).map(([dateLabel, msgs]) => (
                                 <div key={dateLabel} className="space-y-4">
                                   <div className="flex items-center justify-center">
