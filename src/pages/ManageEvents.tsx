@@ -45,6 +45,9 @@ const ManageEvents = () => {
     register_url: ''
   });
 
+  const [adminForms, setAdminForms] = useState<any[]>([]);
+  const [isCustomUrl, setIsCustomUrl] = useState(false);
+
   useEffect(() => {
     const m = secureStorage.getItem('club_member');
     if (!m) {
@@ -53,7 +56,18 @@ const ManageEvents = () => {
     }
     setMember(m);
     checkPermission(m.member_id);
+    fetchAdminForms();
   }, [navigate]);
+
+  const fetchAdminForms = async () => {
+    try {
+      const { data } = await supabase
+        .from('hackathon_events')
+        .select('slug, title')
+        .order('created_at', { ascending: false });
+      if (data) setAdminForms(data);
+    } catch(e) {}
+  };
 
   const checkPermission = async (id: string) => {
     try {
@@ -100,6 +114,7 @@ const ManageEvents = () => {
       category: 'Upcoming',
       register_url: ''
     });
+    setIsCustomUrl(false);
   };
 
   const handleEdit = (ev: any) => {
@@ -113,6 +128,11 @@ const ManageEvents = () => {
       category: ev.category,
       register_url: ev.register_url || ''
     });
+
+    // Check if it's a custom URL
+    const isKnownForm = adminForms.some(f => `/hackathon-register?event=${f.slug}` === (ev.register_url || ''));
+    setIsCustomUrl(ev.register_url && !isKnownForm);
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -284,8 +304,7 @@ const ManageEvents = () => {
                         const val = e.target.value;
                         setFormData(prev => ({
                           ...prev, 
-                          category: val,
-                          register_url: val === 'Hackathon' ? 'hackathon-register' : prev.register_url
+                          category: val
                         }));
                       }}
                     >
@@ -298,18 +317,56 @@ const ManageEvents = () => {
 
                 <div className="space-y-2">
                   <div className="flex justify-between items-center mb-1">
-                    <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1 flex items-center gap-2"><Globe size={12} /> Registration URL</label>
-                    {formData.category === 'Hackathon' && (
-                      <span className="text-[8px] font-mono font-bold text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20 uppercase tracking-widest">Linked to Hackathon Portal</span>
+                    <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-1 flex items-center gap-2"><Globe size={12} /> Registration Link</label>
+                    {formData.category === 'Hackathon' && !isCustomUrl && (
+                      <span className="text-[8px] font-mono font-bold text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20 uppercase tracking-widest">Linked to Form</span>
                     )}
                   </div>
-                  <input 
-                    type="text" 
-                    placeholder="e.g. hackathon-register or https://…"
-                    className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm font-mono"
-                    value={formData.register_url}
-                    onChange={e => setFormData({...formData, register_url: e.target.value})}
-                  />
+                  
+                  <div className="space-y-3">
+                    <select 
+                      className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm appearance-none cursor-pointer"
+                      value={isCustomUrl ? 'custom' : (formData.register_url || '')}
+                      onChange={e => {
+                        const val = e.target.value;
+                        if (val === 'custom') {
+                          setIsCustomUrl(true);
+                          // Don't clear if it was already custom
+                        } else {
+                          setIsCustomUrl(false);
+                          setFormData({...formData, register_url: val});
+                        }
+                      }}
+                    >
+                      <option value="">-- No Registration Link --</option>
+                      {adminForms.length > 0 && (
+                        <optgroup label="Admin-Created Forms">
+                          {adminForms.map(f => (
+                            <option key={f.slug} value={`/hackathon-register?event=${f.slug}`}>
+                              {f.title} ({f.slug})
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      <option value="custom">Custom / External URL...</option>
+                    </select>
+
+                    {isCustomUrl && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                      >
+                        <input 
+                          type="text" 
+                          placeholder="https://example.com/form or custom-slug"
+                          className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm font-mono"
+                          value={formData.register_url}
+                          onChange={e => setFormData({...formData, register_url: e.target.value})}
+                        />
+                        <p className="text-[8px] font-mono text-muted-foreground mt-2 ml-1">Enter a full URL or a custom route slug.</p>
+                      </motion.div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex gap-4 pt-6">
