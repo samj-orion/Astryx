@@ -864,7 +864,7 @@ const Admin = () => {
         <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
           
           {/* Stats Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 mb-10">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-6 mb-10">
             {/* Live Presence Indicator */}
             <div className="bg-primary/5 border border-primary/20 p-6 rounded-[2rem] flex flex-col items-center justify-center text-center shadow-[0_0_30px_rgba(var(--primary-rgb),0.05)] relative overflow-hidden group">
               <div className="absolute top-2 right-4 flex items-center gap-1.5">
@@ -889,10 +889,6 @@ const Admin = () => {
             <div className="bg-card border border-border p-6 rounded-[2rem] flex flex-col items-center justify-center text-center group hover:border-primary/40 transition-all">
               <div className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest mb-2">Teams</div>
               <div className="text-3xl font-black tracking-tight">{hackathonTeams.length}</div>
-            </div>
-            <div className="bg-card border border-border p-6 rounded-[2rem] flex flex-col items-center justify-center text-center group hover:border-primary/40 transition-all">
-              <div className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest mb-2">Revenue</div>
-              <div className="text-3xl font-black tracking-tight text-primary">₹{hackathonTeams.length * 200}</div>
             </div>
           </div>
 
