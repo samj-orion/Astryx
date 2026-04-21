@@ -393,8 +393,8 @@ const MemberDashboard = () => {
                            </div>
                         </div>
 
-                        {/* Messages Area (Isolated Scroll & Isolated from Page) */}
-                        <div className="flex-1 overflow-y-auto overscroll-contain min-h-0 p-8 space-y-4 custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
+                        {/* Messages Area (Isolated Scroll) */}
+                        <div className="flex-1 overflow-y-auto min-h-0 p-8 flex flex-col gap-4 custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
                           {messages.filter(m => 
                             (m.sender_id === member.member_id && m.receiver_id === activeChat) ||
                             (m.sender_id === activeChat && m.receiver_id === member.member_id) ||
