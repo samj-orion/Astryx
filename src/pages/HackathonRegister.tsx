@@ -70,7 +70,7 @@ const HackathonRegister = () => {
           .single();
         
         if (data) {
-          setSettings({
+          const config = {
             event_name: data.title,
             event_date: data.event_date || 'April 19–20, 2026',
             event_location: data.event_location || 'Main Auditorium',
@@ -82,13 +82,21 @@ const HackathonRegister = () => {
             banner_url: data.banner_url,
             registration_open: data.is_active,
             id: data.id
-          });
+          };
+          console.log("Fetched event config:", config);
+          setSettings(config);
         } else {
           // Fallback to legacy settings if it's the 'default' slug
-          const { data: oldData } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
-          if (oldData) setSettings(oldData);
+          const { data: oldData, error: oldError } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
+          if (oldError) console.error("Error fetching settings:", oldError);
+          if (oldData) {
+            console.log("Fetched global settings:", oldData);
+            setSettings(oldData);
+          }
         }
-      } catch (e) { } finally {
+      } catch (e) {
+        console.error("Config fetch exception:", e);
+      } finally {
         setIsLoadingSettings(false);
       }
     };
