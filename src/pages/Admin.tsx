@@ -642,8 +642,8 @@ const Admin = () => {
       const { error } = await supabase
         .from('hackathon_settings')
         .upsert({ 
-          id: 'current_event',
           ...hackathonSettings,
+          id: 'current_event',
           banner_url: finalBannerUrl,
           qr_code_url: finalQrUrl,
           updated_at: new Date().toISOString()
