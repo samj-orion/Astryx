@@ -499,6 +499,7 @@ export type Database = {
           banner_url: string | null
           registration_open: boolean
           updated_at: string
+          event_description: string | null
         }
         Insert: {
           id?: string
@@ -512,6 +513,7 @@ export type Database = {
           banner_url?: string | null
           registration_open?: boolean
           updated_at?: string
+          event_description?: string | null
         }
         Update: {
           id?: string
@@ -525,6 +527,7 @@ export type Database = {
           banner_url?: string | null
           registration_open?: boolean
           updated_at?: string
+          event_description?: string | null
         }
         Relationships: []
       }
