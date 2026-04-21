@@ -231,13 +231,16 @@ const Admin = () => {
         setMembers(memData || []);
       } else if (tab === 'settings') {
         const { data, error } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
+        if (error && error.code !== 'PGRST116') throw error;
         if (data) setHackathonSettings(data);
       } else if (tab === 'events') {
-        const { data } = await supabase.from('hackathon_events').select('*').order('created_at', { ascending: false });
+        const { data, error } = await supabase.from('hackathon_events').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
         setEvents(data || []);
       }
     } catch (err: any) {
-      // Silent error
+      console.error('Database fetch error:', err);
+      // Optional: alert('Database error: ' + err.message);
     } finally {
       setIsLoading(false);
     }
