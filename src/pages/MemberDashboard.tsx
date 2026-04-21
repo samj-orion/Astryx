@@ -366,7 +366,7 @@ const MemberDashboard = () => {
                         </div>
 
                         {/* Messages Area */}
-                        <div className="flex-1 overflow-y-auto p-8 space-y-4 flex flex-col custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
+                        <div className="flex-1 overflow-y-auto min-h-0 p-8 space-y-4 flex flex-col custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
                           {messages.filter(m => 
                             (m.sender_id === member.member_id && m.receiver_id === activeChat) ||
                             (m.sender_id === activeChat && m.receiver_id === member.member_id) ||

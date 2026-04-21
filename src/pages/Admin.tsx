@@ -940,7 +940,7 @@ const Admin = () => {
                     </div>
 
                     {/* Messages Area */}
-                    <div className="flex-1 overflow-y-auto p-8 space-y-4 flex flex-col custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
+                    <div className="flex-1 overflow-y-auto min-h-0 p-8 space-y-4 flex flex-col custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
                       {messages.filter(m => 
                         (m.sender_id === adminChatActive && m.receiver_id === 'admin') ||
                         (m.sender_id === 'admin' && m.receiver_id === adminChatActive)
