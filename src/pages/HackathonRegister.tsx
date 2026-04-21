@@ -117,12 +117,15 @@ const HackathonRegister = () => {
           .from('Payment_Slip')
           .upload(fileName, paymentSlip);
 
-        if (!uploadError) {
-          const { data: { publicUrl } } = supabase.storage
-            .from('Payment_Slip')
-            .getPublicUrl(fileName);
-          paymentSlipUrl = publicUrl;
+        if (uploadError) {
+          console.error('Upload error:', uploadError);
+          throw new Error('Failed to upload payment slip: ' + uploadError.message);
         }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('Payment_Slip')
+          .getPublicUrl(fileName);
+        paymentSlipUrl = publicUrl;
       }
 
       const { data, error: sbError } = await supabase
