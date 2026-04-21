@@ -1675,20 +1675,37 @@ const Admin = () => {
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Verification Details</h4>
                     <div className="space-y-3">
                       <div className="p-4 rounded-xl bg-secondary border border-border">
-                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Transaction Ref ID</div>
-                        <div className="text-xs font-mono font-bold text-primary bg-primary/5 p-2 rounded border border-primary/20 break-all select-all">
-                          {selectedTeam.payment_ref || 'NO REF ID PROVIDED'}
-                        </div>
+                        <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Payment Verification</div>
+                        {selectedTeam.payment_slip_url ? (
+                          <div className="space-y-3">
+                            <div className="text-xs font-mono font-bold text-primary bg-primary/5 p-2 rounded border border-primary/20 break-all select-all">
+                              Ref: {selectedTeam.payment_ref || 'NO REF ID'}
+                            </div>
+                            <a 
+                              href={selectedTeam.payment_slip_url} 
+                              target="_blank" 
+                              rel="noreferrer" 
+                              className="block relative group overflow-hidden rounded-lg border border-border bg-black/40 min-h-[150px]"
+                            >
+                              <img 
+                                src={selectedTeam.payment_slip_url} 
+                                alt="Payment Slip" 
+                                className="w-full h-auto object-contain transition-transform duration-500 group-hover:scale-110" 
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src = 'https://placehold.co/400x400?text=Image+Load+Error';
+                                }}
+                              />
+                              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] font-mono font-bold uppercase tracking-widest text-white">
+                                View Full Image
+                              </div>
+                            </a>
+                          </div>
+                        ) : (
+                          <div className="py-8 text-center border-2 border-dashed border-border rounded-xl text-[10px] font-mono text-muted-foreground uppercase">
+                            No payment slip uploaded
+                          </div>
+                        )}
                       </div>
-                      {selectedTeam.payment_slip_url && (
-                        <div className="p-4 rounded-xl bg-secondary border border-border">
-                          <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Payment Slip</div>
-                          <a href={selectedTeam.payment_slip_url} target="_blank" rel="noreferrer" className="block relative group overflow-hidden rounded-lg border border-border bg-black/40">
-                            <img src={selectedTeam.payment_slip_url} alt="Payment Slip" className="w-full h-auto max-h-[200px] object-contain transition-transform duration-500 group-hover:scale-110" />
-                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] font-mono font-bold uppercase tracking-widest">View Full Image</div>
-                          </a>
-                        </div>
-                      )}
                       <div className="p-4 rounded-xl bg-secondary border border-border">
                         <div className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Problem Statement</div>
                         <p className="text-xs leading-relaxed italic">{selectedTeam.problem_statement || 'No submission yet'}</p>
