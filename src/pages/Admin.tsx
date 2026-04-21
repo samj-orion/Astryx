@@ -35,7 +35,8 @@ import {
   ShieldAlert,
   ArrowLeft,
   QrCode,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Upload
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
@@ -73,10 +74,13 @@ const Admin = () => {
     min_team_size: 2,
     max_team_size: 4,
     registration_fee: '₹200',
-    qr_code_data: 'AstryxHackathon2026',
+    qr_code_url: '',
     banner_url: '',
     registration_open: true
   });
+  
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [qrFile, setQrFile] = useState<File | null>(null);
   
   // Messaging States
   const [messages, setMessages] = useState<any[]>([]);
@@ -494,16 +498,56 @@ const Admin = () => {
     e.preventDefault();
     setIsLoading(true);
     try {
+      let finalBannerUrl = hackathonSettings.banner_url;
+      let finalQrUrl = hackathonSettings.qr_code_url;
+
+      // Upload Banner if selected
+      if (bannerFile) {
+        const fileExt = bannerFile.name.split('.').pop();
+        const fileName = `banner-${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage
+          .from('event-assets')
+          .upload(fileName, bannerFile);
+        
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage
+            .from('event-assets')
+            .getPublicUrl(fileName);
+          finalBannerUrl = publicUrl;
+        }
+      }
+
+      // Upload QR if selected
+      if (qrFile) {
+        const fileExt = qrFile.name.split('.').pop();
+        const fileName = `qr-${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage
+          .from('event-assets')
+          .upload(fileName, qrFile);
+        
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage
+            .from('event-assets')
+            .getPublicUrl(fileName);
+          finalQrUrl = publicUrl;
+        }
+      }
+
       const { error } = await supabase
         .from('hackathon_settings')
         .upsert({ 
           id: 'current_event',
           ...hackathonSettings,
+          banner_url: finalBannerUrl,
+          qr_code_url: finalQrUrl,
           updated_at: new Date().toISOString()
         });
       
       if (error) throw error;
       alert('✅ Settings updated successfully!');
+      setBannerFile(null);
+      setQrFile(null);
+      fetchData('settings');
     } catch (err: any) {
       alert('Error updating settings: ' + err.message);
     } finally {
@@ -1387,38 +1431,68 @@ const Admin = () => {
                       </div>
                     </div>
 
-                    {/* Visuals & Payment */}
                     <div className="md:col-span-2 space-y-6">
-                      <h3 className="text-[10px] font-mono font-bold text-primary uppercase tracking-[0.2em] border-b border-border pb-2">03. Payment & Visuals</h3>
+                      <h3 className="text-[10px] font-mono font-bold text-primary uppercase tracking-[0.2em] border-b border-border pb-2">03. Assets & Visuals</h3>
                       <div className="grid md:grid-cols-2 gap-8">
+                        {/* QR Code Upload */}
                         <div className="space-y-4">
-                          <div className="space-y-2">
-                            <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1 flex items-center gap-2">
-                              <QrCode size={12} /> QR Code Payload / Data
-                            </label>
+                          <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1 flex items-center gap-2">
+                            <QrCode size={12} /> Payment QR Code
+                          </label>
+                          <div className="relative group">
                             <input 
-                              type="text"
-                              placeholder="e.g. UPI Link or Identifier"
-                              className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all font-mono"
-                              value={hackathonSettings.qr_code_data}
-                              onChange={e => setHackathonSettings({...hackathonSettings, qr_code_data: e.target.value})}
-                              required
+                              type="file" 
+                              accept="image/*"
+                              onChange={e => setQrFile(e.target.files?.[0] || null)}
+                              className="hidden" 
+                              id="qr-upload"
                             />
-                            <p className="text-[9px] text-muted-foreground italic px-1">This data will be encoded into the payment QR code on the registration page.</p>
+                            <label 
+                              htmlFor="qr-upload"
+                              className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-border rounded-[2rem] bg-secondary/30 hover:bg-secondary/50 hover:border-primary/50 transition-all cursor-pointer overflow-hidden"
+                            >
+                              {qrFile ? (
+                                <img src={URL.createObjectURL(qrFile)} alt="QR Preview" className="w-full h-full object-contain p-4" />
+                              ) : hackathonSettings.qr_code_url ? (
+                                <img src={hackathonSettings.qr_code_url} alt="Current QR" className="w-full h-full object-contain p-4" />
+                              ) : (
+                                <>
+                                  <Upload size={24} className="text-muted-foreground mb-2" />
+                                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Upload QR Code</span>
+                                </>
+                              )}
+                            </label>
                           </div>
                         </div>
+
+                        {/* Banner Upload */}
                         <div className="space-y-4">
-                          <div className="space-y-2">
-                            <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1 flex items-center gap-2">
-                              <ImageIcon size={12} /> Banner Image URL (Optional)
-                            </label>
+                          <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1 flex items-center gap-2">
+                            <ImageIcon size={12} /> Event Banner
+                          </label>
+                          <div className="relative group">
                             <input 
-                              type="text"
-                              placeholder="https://..."
-                              className="w-full bg-secondary border border-border rounded-xl px-5 py-3.5 text-sm outline-none focus:border-primary transition-all font-mono"
-                              value={hackathonSettings.banner_url || ''}
-                              onChange={e => setHackathonSettings({...hackathonSettings, banner_url: e.target.value})}
+                              type="file" 
+                              accept="image/*"
+                              onChange={e => setBannerFile(e.target.files?.[0] || null)}
+                              className="hidden" 
+                              id="banner-upload"
                             />
+                            <label 
+                              htmlFor="banner-upload"
+                              className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-border rounded-[2rem] bg-secondary/30 hover:bg-secondary/50 hover:border-primary/50 transition-all cursor-pointer overflow-hidden"
+                            >
+                              {bannerFile ? (
+                                <img src={URL.createObjectURL(bannerFile)} alt="Banner Preview" className="w-full h-full object-cover" />
+                              ) : hackathonSettings.banner_url ? (
+                                <img src={hackathonSettings.banner_url} alt="Current Banner" className="w-full h-full object-cover" />
+                              ) : (
+                                <>
+                                  <Upload size={24} className="text-muted-foreground mb-2" />
+                                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Upload Banner</span>
+                                </>
+                              )}
+                            </label>
                           </div>
                         </div>
                       </div>

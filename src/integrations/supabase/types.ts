@@ -489,7 +489,7 @@ export type Database = {
           min_team_size: number
           max_team_size: number
           registration_fee: string
-          qr_code_data: string
+          qr_code_url: string | null
           banner_url: string | null
           registration_open: boolean
           updated_at: string
@@ -502,7 +502,7 @@ export type Database = {
           min_team_size?: number
           max_team_size?: number
           registration_fee?: string
-          qr_code_data?: string
+          qr_code_url?: string | null
           banner_url?: string | null
           registration_open?: boolean
           updated_at?: string
@@ -515,7 +515,7 @@ export type Database = {
           min_team_size?: number
           max_team_size?: number
           registration_fee?: string
-          qr_code_data?: string
+          qr_code_url?: string | null
           banner_url?: string | null
           registration_open?: boolean
           updated_at?: string

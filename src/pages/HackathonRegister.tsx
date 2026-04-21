@@ -418,7 +418,13 @@ const HackathonRegister = () => {
                 </p>
 
                 <div className="mb-8">
-                  <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(settings.qr_code_data)}`} alt="QR" className="w-48 h-48 mx-auto rounded-xl border-2 border-[#202024] p-2 bg-white" />
+                  {settings.qr_code_url ? (
+                    <img src={settings.qr_code_url} alt="Payment QR" className="w-48 h-48 mx-auto rounded-xl border-2 border-[#202024] p-2 bg-white object-contain" />
+                  ) : (
+                    <div className="w-48 h-48 mx-auto rounded-xl border-2 border-dashed border-[#202024] flex items-center justify-center text-[#71717a] text-[0.8rem] font-mono p-4 text-center">
+                      Payment QR not configured
+                    </div>
+                  )}
                 </div>
 
                 <div className="text-left space-y-2 max-w-[450px] mx-auto">
