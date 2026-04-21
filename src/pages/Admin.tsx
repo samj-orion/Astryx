@@ -98,6 +98,8 @@ const Admin = () => {
   const [adminSearchQuery, setAdminSearchQuery] = useState('');
   const [msgFilter, setMsgFilter] = useState('all');
   const [showProfile, setShowProfile] = useState(true);
+  const [eventBannerFile, setEventBannerFile] = useState<File | null>(null);
+  const [eventQrFile, setEventQrFile] = useState<File | null>(null);
   const [scrollPositions, setScrollPositions] = useState<{[key: string]: number}>({});
   const [isMobileView, setIsMobileView] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -450,14 +452,57 @@ const Admin = () => {
     e.preventDefault();
     setIsLoading(true);
     try {
+      let finalBannerUrl = editedEvent.banner_url;
+      let finalQrUrl = editedEvent.qr_code_url;
+
+      // Upload Banner if selected
+      if (eventBannerFile) {
+        const fileExt = eventBannerFile.name.split('.').pop();
+        const fileName = `event-banner-${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage
+          .from('DATA_Astryx')
+          .upload(fileName, eventBannerFile);
+        
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage
+            .from('DATA_Astryx')
+            .getPublicUrl(fileName);
+          finalBannerUrl = publicUrl;
+        }
+      }
+
+      // Upload QR if selected
+      if (eventQrFile) {
+        const fileExt = eventQrFile.name.split('.').pop();
+        const fileName = `event-qr-${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage
+          .from('DATA_Astryx')
+          .upload(fileName, eventQrFile);
+        
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage
+            .from('DATA_Astryx')
+            .getPublicUrl(fileName);
+          finalQrUrl = publicUrl;
+        }
+      }
+
+      const updatedEvent = {
+        ...editedEvent,
+        banner_url: finalBannerUrl,
+        qr_code_url: finalQrUrl
+      };
+
       if (isEditingEvent) {
-        const { error } = await supabase.from('hackathon_events').update(editedEvent).eq('id', editedEvent.id);
+        const { error } = await supabase.from('hackathon_events').update(updatedEvent).eq('id', editedEvent.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from('hackathon_events').insert([editedEvent]);
+        const { error } = await supabase.from('hackathon_events').insert([updatedEvent]);
         if (error) throw error;
       }
       setIsEventModalOpen(false);
+      setEventBannerFile(null);
+      setEventQrFile(null);
       fetchData('events');
       alert('✅ Event saved!');
     } catch (err: any) {
@@ -552,12 +597,12 @@ const Admin = () => {
         const fileExt = bannerFile.name.split('.').pop();
         const fileName = `banner-${Date.now()}.${fileExt}`;
         const { error: uploadError } = await supabase.storage
-          .from('event-assets')
+          .from('DATA_Astryx')
           .upload(fileName, bannerFile);
         
         if (!uploadError) {
           const { data: { publicUrl } } = supabase.storage
-            .from('event-assets')
+            .from('DATA_Astryx')
             .getPublicUrl(fileName);
           finalBannerUrl = publicUrl;
         }
@@ -568,12 +613,12 @@ const Admin = () => {
         const fileExt = qrFile.name.split('.').pop();
         const fileName = `qr-${Date.now()}.${fileExt}`;
         const { error: uploadError } = await supabase.storage
-          .from('event-assets')
+          .from('DATA_Astryx')
           .upload(fileName, qrFile);
         
         if (!uploadError) {
           const { data: { publicUrl } } = supabase.storage
-            .from('event-assets')
+            .from('DATA_Astryx')
             .getPublicUrl(fileName);
           finalQrUrl = publicUrl;
         }
@@ -2235,24 +2280,58 @@ const Admin = () => {
 
                 <div className="grid md:grid-cols-2 gap-8">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Banner Image URL</label>
-                    <input 
-                      type="text"
-                      className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary"
-                      value={editedEvent.banner_url}
-                      onChange={e => setEditedEvent({...editedEvent, banner_url: e.target.value})}
-                      placeholder="https://..."
-                    />
+                    <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Banner Image</label>
+                    <div className="relative group">
+                      <input 
+                        type="file" 
+                        accept="image/*"
+                        onChange={e => setEventBannerFile(e.target.files?.[0] || null)}
+                        className="hidden" 
+                        id="event-banner-upload"
+                      />
+                      <label 
+                        htmlFor="event-banner-upload"
+                        className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl bg-secondary/30 hover:bg-secondary/50 hover:border-primary/50 transition-all cursor-pointer overflow-hidden"
+                      >
+                        {eventBannerFile ? (
+                          <img src={URL.createObjectURL(eventBannerFile)} alt="Banner Preview" className="w-full h-full object-cover" />
+                        ) : editedEvent.banner_url ? (
+                          <img src={editedEvent.banner_url} alt="Current Banner" className="w-full h-full object-cover" />
+                        ) : (
+                          <>
+                            <Upload size={20} className="text-muted-foreground mb-1" />
+                            <span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground">Upload Banner</span>
+                          </>
+                        )}
+                      </label>
+                    </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">QR Code URL</label>
-                    <input 
-                      type="text"
-                      className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary"
-                      value={editedEvent.qr_code_url}
-                      onChange={e => setEditedEvent({...editedEvent, qr_code_url: e.target.value})}
-                      placeholder="https://..."
-                    />
+                    <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Payment QR Code</label>
+                    <div className="relative group">
+                      <input 
+                        type="file" 
+                        accept="image/*"
+                        onChange={e => setEventQrFile(e.target.files?.[0] || null)}
+                        className="hidden" 
+                        id="event-qr-upload"
+                      />
+                      <label 
+                        htmlFor="event-qr-upload"
+                        className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl bg-secondary/30 hover:bg-secondary/50 hover:border-primary/50 transition-all cursor-pointer overflow-hidden"
+                      >
+                        {eventQrFile ? (
+                          <img src={URL.createObjectURL(eventQrFile)} alt="QR Preview" className="w-full h-full object-contain p-2" />
+                        ) : editedEvent.qr_code_url ? (
+                          <img src={editedEvent.qr_code_url} alt="Current QR" className="w-full h-full object-contain p-2" />
+                        ) : (
+                          <>
+                            <Upload size={20} className="text-muted-foreground mb-1" />
+                            <span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground">Upload QR</span>
+                          </>
+                        )}
+                      </label>
+                    </div>
                   </div>
                 </div>
 
