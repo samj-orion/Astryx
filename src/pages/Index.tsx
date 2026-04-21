@@ -438,17 +438,17 @@ const Index = () => {
                   </div>
                   {ev.register_url ? (
                     <a 
-                      href={ev.register_url.startsWith('http') ? ev.register_url : ev.register_url} 
+                      href={ev.register_url} 
                       target={ev.register_url.startsWith('http') ? "_blank" : "_self"}
                       rel="noreferrer"
                       className="px-6 py-2.5 bg-primary text-primary-foreground font-bold rounded-md hover:shadow-xl hover:shadow-primary/20 transition-all flex items-center justify-center gap-2 group"
                     >
-                      RSVP Now <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                      Register <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                     </a>
                   ) : (
-                    <Link to="/join" className="px-6 py-2.5 border border-primary text-primary font-bold rounded-md hover:bg-primary/10 transition-all flex items-center justify-center gap-2 group">
-                      Join Club <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                    </Link>
+                    <button className="px-6 py-2.5 border border-primary text-primary font-bold rounded-md hover:bg-primary/10 transition-all">
+                      RSVP Now
+                    </button>
                   )}
                 </div>
               ))
