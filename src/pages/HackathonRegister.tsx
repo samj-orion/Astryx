@@ -114,12 +114,12 @@ const HackathonRegister = () => {
         const fileExt = paymentSlip.name.split('.').pop();
         const fileName = `${regId}-${Date.now()}.${fileExt}`;
         const { error: uploadError } = await supabase.storage
-          .from('payment-slips')
+          .from('Payment_Slip')
           .upload(fileName, paymentSlip);
 
         if (!uploadError) {
           const { data: { publicUrl } } = supabase.storage
-            .from('payment-slips')
+            .from('Payment_Slip')
             .getPublicUrl(fileName);
           paymentSlipUrl = publicUrl;
         }
