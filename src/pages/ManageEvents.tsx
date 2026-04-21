@@ -138,9 +138,11 @@ const ManageEvents = () => {
       register_url: ev.register_url || ''
     });
 
-    // Check if it's a custom URL
-    const isKnownForm = adminForms.some(f => `/hackathon-register?event=${f.slug}` === (ev.register_url || ''));
-    setIsCustomUrl(ev.register_url && !isKnownForm);
+    // Check if it's a known admin form or the default form
+    const isDefaultForm = ev.register_url === '/hackathon-register';
+    const isKnownAdminForm = adminForms.some(f => `/hackathon-register?event=${f.slug}` === (ev.register_url || ''));
+    
+    setIsCustomUrl(ev.register_url && !isDefaultForm && !isKnownAdminForm);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -348,7 +350,9 @@ const ManageEvents = () => {
                       }}
                     >
                       <option value="">-- No Registration Link --</option>
-                      <option value="/hackathon-register">{defaultEventName} (Initial Default Form)</option>
+                      <optgroup label="System Default">
+                        <option value="/hackathon-register">{defaultEventName} (Initial Form)</option>
+                      </optgroup>
                       {adminForms.length > 0 && (
                         <optgroup label="Admin-Created Forms">
                           {adminForms.map(f => (
