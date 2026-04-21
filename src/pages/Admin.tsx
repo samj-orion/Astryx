@@ -24,7 +24,16 @@ import {
   Linkedin,
   Zap,
   MessageSquare,
-  Send
+  Send,
+  Check,
+  CheckCheck,
+  Smile,
+  Paperclip,
+  Info,
+  ChevronLeft,
+  Filter,
+  ShieldAlert,
+  ArrowLeft
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
@@ -61,6 +70,8 @@ const Admin = () => {
   const [adminReply, setAdminReply] = useState('');
   const [isAdminSending, setIsAdminSending] = useState(false);
   const [adminSearchQuery, setAdminSearchQuery] = useState('');
+  const [msgFilter, setMsgFilter] = useState('all');
+  const [showProfile, setShowProfile] = useState(true);
   const [scrollPositions, setScrollPositions] = useState<{[key: string]: number}>({});
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -91,6 +102,24 @@ const Admin = () => {
       scrollToBottom(true);
     }
   }, [adminChatActive]);
+
+  // Helper: Group messages by date
+  const groupMessages = (msgs: any[]) => {
+    const groups: { [key: string]: any[] } = {};
+    msgs.forEach(msg => {
+      const date = new Date(msg.created_at).toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const today = new Date().toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const yesterday = new Date(Date.now() - 86400000).toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      
+      let label = date;
+      if (date === today) label = 'Today';
+      else if (date === yesterday) label = 'Yesterday';
+
+      if (!groups[label]) groups[label] = [];
+      groups[label].push(msg);
+    });
+    return groups;
+  };
 
   useEffect(() => {
     // Verify Supabase Config
@@ -898,16 +927,16 @@ const Admin = () => {
           {/* NOTIFICATIONS TAB */}
           {/* MESSAGES TAB */}
           {activeTab === 'messages' && (
-            <div className="grid lg:grid-cols-3 gap-0 h-[75vh] min-h-[500px] bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10">
-              {/* Sidebar: Message Threads (Isolated Scroll) */}
-              <div className="border-r border-border bg-background/20 h-full overflow-y-auto overscroll-contain touch-pan-y custom-scrollbar relative z-10 flex flex-col">
-                <div className="p-8 border-b border-border bg-background/10 backdrop-blur-sm sticky top-0 z-20 space-y-4">
+            <div className="flex bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10 h-[80vh] min-h-[650px]">
+              
+              {/* PANEL 1: Conversation List (Sidebar) */}
+              <div className={`${adminChatActive ? 'hidden lg:flex' : 'flex'} w-full lg:w-80 border-r border-border bg-background/20 h-full flex flex-col shrink-0`}>
+                <div className="p-6 border-b border-border space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-bold tracking-tight">Direct</h3>
-                    <div className="text-[10px] font-mono text-primary font-bold uppercase tracking-widest border border-primary/20 px-2 py-1 rounded-md bg-primary/5">Admin View</div>
+                    <h3 className="text-xl font-bold tracking-tight">Direct</h3>
+                    <div className="text-[10px] font-mono text-primary font-bold uppercase tracking-widest border border-primary/20 px-2 py-1 rounded-md bg-primary/5">Admin</div>
                   </div>
                   
-                  {/* Admin Search Bar */}
                   <div className="relative group">
                     <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <input 
@@ -915,135 +944,230 @@ const Admin = () => {
                       value={adminSearchQuery}
                       onChange={(e) => setAdminSearchQuery(e.target.value)}
                       placeholder="Filter members..."
-                      className="w-full bg-secondary/50 border border-border rounded-xl pl-9 pr-4 py-2 text-[11px] outline-none focus:border-primary/50 transition-all"
+                      className="w-full bg-secondary/50 border border-border rounded-xl pl-9 pr-4 py-2.5 text-xs outline-none focus:border-primary/50 transition-all"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-col py-2">
-                  {Array.from(new Set(messages.map(m => m.sender_id === 'admin' ? m.receiver_id : m.sender_id)))
-                    .filter(id => id !== 'admin')
-                    .filter(id => {
-                      const name = members.find(m => m.member_id === id)?.name || id;
-                      return name.toLowerCase().includes(adminSearchQuery.toLowerCase());
-                    })
-                    .map(memberId => {
-                      const memberName = members.find(m => m.member_id === memberId)?.name || memberId;
-                      return (
-                        <button 
-                          key={memberId}
-                          onClick={() => setAdminChatActive(memberId)}
-                          className={`px-8 py-5 text-left hover:bg-secondary/40 transition-all flex items-center gap-5 group relative ${adminChatActive === memberId ? 'bg-secondary/60' : ''}`}
-                        >
-                        {adminChatActive === memberId && <motion.div layoutId="admin-active-chat" className="absolute left-0 top-2 bottom-2 w-1 bg-primary rounded-r-full" />}
-                        <div className="relative">
-                          <div className="w-14 h-14 rounded-full bg-secondary/80 flex items-center justify-center text-xl font-bold uppercase overflow-hidden border border-border group-hover:border-primary/40 transition-colors">
-                            {memberName.charAt(0)}
-                          </div>
-                          <div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 border-[3px] border-card rounded-full shadow-lg" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-[13px] font-bold truncate group-hover:text-primary transition-colors">{memberName}</div>
-                          <div className="text-[10px] text-muted-foreground truncate uppercase font-mono tracking-tighter opacity-60">{memberId}</div>
-                        </div>
+                <div className="flex-1 overflow-y-auto custom-scrollbar overscroll-contain">
+                   <div className="px-6 py-4 flex gap-2">
+                    {['all', 'unread'].map(f => (
+                      <button 
+                        key={f}
+                        onClick={() => setMsgFilter(f)}
+                        className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${msgFilter === f ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' : 'bg-secondary/50 text-muted-foreground hover:bg-secondary'}`}
+                      >
+                        {f}
                       </button>
-                    );
-                  })}
-                  {messages.length === 0 && (
-                    <div className="p-20 text-center flex flex-col items-center justify-center space-y-4 opacity-20">
-                      <div className="w-16 h-16 rounded-full border-2 border-dashed border-foreground/30 flex items-center justify-center">
-                        <MessageSquare size={24} />
-                      </div>
-                      <p className="text-[10px] font-mono uppercase tracking-[0.2em] font-bold">Inbox Empty</p>
-                    </div>
-                  )}
+                    ))}
+                  </div>
+
+                  <div className="flex flex-col">
+                    {Array.from(new Set(messages.map(m => m.sender_id === 'admin' ? m.receiver_id : m.sender_id)))
+                      .filter(id => id !== 'admin')
+                      .filter(id => {
+                        const name = members.find(m => m.member_id === id)?.name || id;
+                        return name.toLowerCase().includes(adminSearchQuery.toLowerCase());
+                      })
+                      .map(memberId => {
+                        const memberName = members.find(m => m.member_id === memberId)?.name || memberId;
+                        const memberRole = members.find(m => m.member_id === memberId)?.role || 'Member';
+                        return (
+                          <button 
+                            key={memberId}
+                            onClick={() => setAdminChatActive(memberId)}
+                            className={`px-6 py-4 text-left transition-all flex items-center gap-4 relative ${adminChatActive === memberId ? 'bg-primary/5' : 'hover:bg-secondary/30'}`}
+                          >
+                            {adminChatActive === memberId && <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary shadow-[0_0_15px_rgba(var(--primary-rgb),0.5)]" />}
+                            <div className="relative shrink-0">
+                              <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center text-lg font-bold border border-border group-hover:border-primary/40 transition-colors uppercase">
+                                {memberName.charAt(0)}
+                              </div>
+                              <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-secondary border-4 border-card rounded-full" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex justify-between items-baseline mb-1">
+                                <span className="text-sm font-bold truncate">{memberName}</span>
+                                <span className="text-[9px] text-muted-foreground uppercase">{memberRole}</span>
+                              </div>
+                              <div className="text-[11px] text-muted-foreground truncate opacity-60">ID: {memberId}</div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                  </div>
                 </div>
               </div>
 
-              {/* Chat View */}
-              <div className="lg:col-span-2 flex flex-col h-full bg-background/5">
+              {/* PANEL 2: Chat Theater */}
+              <div className="flex-1 flex flex-col bg-background/5 h-full relative">
                 {!adminChatActive ? (
-                  <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 opacity-30">
-                    <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-primary/20 to-accent/20 flex items-center justify-center">
-                      <MessageSquare size={48} className="text-primary/50" />
+                  <div className="h-full flex flex-col items-center justify-center text-center space-y-6 opacity-30">
+                    <div className="w-24 h-24 rounded-3xl border-2 border-dashed border-foreground/20 flex items-center justify-center">
+                      <MessageSquare size={40} />
                     </div>
                     <div>
-                      <p className="text-sm font-bold tracking-tight">Your Messages</p>
-                      <p className="text-xs text-muted-foreground">Send private messages to club members.</p>
+                      <h3 className="text-xl font-bold tracking-tight">Select a Chat</h3>
+                      <p className="text-xs text-muted-foreground mt-2">Manage member conversations and support requests.</p>
                     </div>
                   </div>
                 ) : (
                   <>
-                    {/* Chat Header */}
-                    <div className="px-8 py-5 border-b border-border flex items-center gap-5 bg-background/40 backdrop-blur-xl sticky top-0 z-20">
-                      <div className="w-12 h-12 rounded-full bg-secondary/80 flex items-center justify-center text-xl font-bold border border-border shadow-sm">
-                        {(members.find(m => m.member_id === adminChatActive)?.name || adminChatActive).charAt(0)}
-                      </div>
-                      <div>
-                        <h4 className="text-[15px] font-bold leading-none mb-1.5 tracking-tight">
-                          {members.find(m => m.member_id === adminChatActive)?.name || adminChatActive}
-                        </h4>
-                        <div className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" />
-                          <span className="text-[10px] text-green-500 font-bold uppercase tracking-widest">Active now</span>
+                    {/* Header */}
+                    <div className="px-8 py-5 border-b border-border flex items-center justify-between bg-background/40 backdrop-blur-xl sticky top-0 z-30">
+                      <div className="flex items-center gap-4">
+                        <button onClick={() => setAdminChatActive(null)} className="lg:hidden p-2 -ml-2 hover:bg-secondary rounded-full transition-colors"><ChevronLeft size={20} /></button>
+                        <div className="relative">
+                          <div className="w-11 h-11 rounded-2xl bg-secondary/80 flex items-center justify-center text-lg font-bold border border-border shadow-sm uppercase">
+                            {(members.find(m => m.member_id === adminChatActive)?.name || adminChatActive).charAt(0)}
+                          </div>
+                          <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-2 border-background rounded-full shadow-[0_0_10px_rgba(34,197,94,0.4)]" />
                         </div>
+                        <div>
+                          <h4 className="text-[15px] font-bold tracking-tight">
+                            {members.find(m => m.member_id === adminChatActive)?.name || adminChatActive}
+                          </h4>
+                          <div className="text-[10px] text-green-500 font-bold uppercase tracking-wider">Active for assistance</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground"><Search size={18} /></button>
+                        <button onClick={() => setShowProfile(!showProfile)} className={`p-2.5 hover:bg-secondary rounded-xl transition-colors ${showProfile ? 'text-primary bg-primary/5' : 'text-muted-foreground'}`}><Info size={18} /></button>
+                        <button className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground"><MoreVertical size={18} /></button>
                       </div>
                     </div>
 
-                    {/* Messages Area (Isolated Scroll) */}
+                    {/* Messages Area */}
                     <div 
                       ref={chatContainerRef}
                       onScroll={handleScroll}
-                      className="flex-1 overflow-y-auto overscroll-contain touch-pan-y min-h-0 p-8 flex flex-col gap-4 custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]"
+                      className="flex-1 overflow-y-auto overscroll-contain touch-pan-y min-h-0 p-8 custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.02),transparent)]"
                     >
-                      {messages.filter(m => 
-                        (m.sender_id === adminChatActive && m.receiver_id === 'admin') ||
-                        (m.sender_id === 'admin' && m.receiver_id === adminChatActive)
-                      ).map((m, i) => {
-                        const isOwn = m.sender_id === 'admin';
-                        return (
-                          <motion.div 
-                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            key={m.id} 
-                            className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
-                          >
-                            <div className={`max-w-[80%] px-5 py-3 rounded-[1.5rem] text-[13px] leading-relaxed relative group ${isOwn ? 'bg-gradient-to-br from-primary via-primary to-accent text-primary-foreground rounded-br-none shadow-xl shadow-primary/10' : 'bg-secondary border border-border text-foreground rounded-tl-none'}`}>
-                              {messageCrypto.decrypt(m.content)}
-                              <div className={`text-[8px] mt-1.5 opacity-50 font-bold tracking-widest uppercase ${isOwn ? 'text-right' : 'text-left'}`}>
-                                {new Date(m.created_at).toLocaleString()}
-                              </div>
+                      <div className="space-y-8">
+                        {Object.entries(groupMessages(messages.filter(m => 
+                          (m.sender_id === adminChatActive && m.receiver_id === 'admin') ||
+                          (m.sender_id === 'admin' && m.receiver_id === adminChatActive)
+                        ))).map(([dateLabel, msgs]) => (
+                          <div key={dateLabel} className="space-y-4">
+                            <div className="flex items-center justify-center">
+                              <span className="px-4 py-1 rounded-full bg-secondary/50 text-[10px] font-bold text-muted-foreground uppercase tracking-widest border border-border/50">
+                                {dateLabel}
+                              </span>
                             </div>
-                          </motion.div>
-                        );
-                      })}
+                            {msgs.map((m, i) => {
+                              const isOwn = m.sender_id === 'admin';
+                              return (
+                                <motion.div 
+                                  initial={{ opacity: 0, y: 10 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  key={m.id} 
+                                  className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
+                                >
+                                  <div className={`group relative max-w-[75%] px-5 py-3 rounded-2xl text-[13px] leading-relaxed transition-all hover:shadow-lg ${isOwn ? 'bg-primary text-primary-foreground rounded-tr-none shadow-primary/10' : 'bg-secondary border border-border text-foreground rounded-tl-none'}`}>
+                                    {messageCrypto.decrypt(m.content)}
+                                    <div className={`flex items-center gap-2 mt-1.5 opacity-60 text-[8px] font-bold uppercase tracking-tighter ${isOwn ? 'justify-end' : 'justify-start'}`}>
+                                      {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                      {isOwn && (
+                                        m.is_read ? <CheckCheck size={10} className="text-primary-foreground" /> : <Check size={10} />
+                                      )}
+                                    </div>
+                                  </div>
+                                </motion.div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
                       <div ref={messagesEndRef} />
                     </div>
 
                     {/* Input Area */}
-                    <div className="p-8 bg-background/40 backdrop-blur-md border-t border-border">
-                      <form onSubmit={sendAdminReply} className="relative flex items-center gap-4">
+                    <div className="p-6 bg-background/40 backdrop-blur-md border-t border-border">
+                      <form onSubmit={sendAdminReply} className="flex items-end gap-3 max-w-6xl mx-auto">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <button type="button" className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground hover:text-primary"><Smile size={20} /></button>
+                          <button type="button" className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground hover:text-primary"><Paperclip size={20} /></button>
+                        </div>
                         <div className="flex-1 relative group">
-                          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-full blur-md opacity-0 group-focus-within:opacity-100 transition-opacity" />
                           <textarea 
-                            rows={1}
                             value={adminReply}
                             onChange={e => setAdminReply(e.target.value)}
-                            placeholder="Message..."
-                            className="w-full bg-secondary/80 border border-border rounded-[1.5rem] px-8 py-4 text-sm outline-none focus:border-primary/50 focus:bg-background transition-all pr-14 shadow-inner relative z-10 resize-none overflow-hidden"
+                            onKeyDown={e => {
+                              if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                sendAdminReply(e as any);
+                              }
+                            }}
+                            placeholder="Type a response..."
+                            rows={1}
+                            className="w-full bg-secondary/60 border border-border rounded-2xl px-6 py-3.5 text-sm outline-none focus:border-primary/50 focus:bg-background transition-all resize-none custom-scrollbar max-h-32"
                           />
                         </div>
                         <button 
                           disabled={isAdminSending || !adminReply.trim()}
-                          className="p-4 bg-primary text-primary-foreground rounded-full shadow-lg shadow-primary/20 hover:scale-110 active:scale-95 transition-all disabled:opacity-30 disabled:scale-100 relative z-10"
+                          className="p-4 bg-primary text-primary-foreground rounded-2xl shadow-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-30 mb-0.5"
                         >
-                          {isAdminSending ? <Loader2 size={22} className="animate-spin" /> : <Send size={22} />}
+                          {isAdminSending ? <Loader2 size={20} className="animate-spin" /> : <Send size={20} />}
                         </button>
                       </form>
                     </div>
                   </>
                 )}
               </div>
+
+              {/* PANEL 3: Intelligence (Member Info) */}
+              <AnimatePresence>
+                {showProfile && adminChatActive && (
+                  <motion.div 
+                    initial={{ width: 0, opacity: 0 }}
+                    animate={{ width: 320, opacity: 1 }}
+                    exit={{ width: 0, opacity: 0 }}
+                    className="hidden xl:flex border-l border-border bg-background/30 h-full flex flex-col shrink-0 overflow-hidden"
+                  >
+                    <div className="p-8 flex flex-col items-center text-center space-y-6">
+                      <div className="w-32 h-32 rounded-[2.5rem] bg-secondary flex items-center justify-center text-4xl font-bold border-4 border-background shadow-2xl relative uppercase">
+                        {(members.find(m => m.member_id === adminChatActive)?.name || adminChatActive).charAt(0)}
+                        <div className="absolute bottom-2 right-2 w-6 h-6 bg-green-500 border-4 border-background rounded-full" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold tracking-tight">
+                          {members.find(m => m.member_id === adminChatActive)?.name || 'Loading...'}
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-1 uppercase font-bold tracking-widest">
+                          {members.find(m => m.member_id === adminChatActive)?.role || 'Member'}
+                        </p>
+                      </div>
+
+                      <div className="w-full space-y-3 pt-6">
+                        <div className="p-4 rounded-2xl bg-secondary/50 border border-border/50 text-left">
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Member Identity</p>
+                          <p className="text-xs font-mono opacity-60 truncate">{adminChatActive}</p>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-secondary/50 border border-border/50 text-left">
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Security Note</p>
+                          <div className="flex items-center gap-2 text-primary">
+                            <ShieldAlert size={14} />
+                            <span className="text-xs font-bold">Admin Privileged Access</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex-1 px-8 overflow-y-auto custom-scrollbar">
+                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Member Data Logs</p>
+                       <div className="space-y-2 pb-8">
+                         {[1,2,3].map(i => (
+                           <div key={i} className="p-3 rounded-xl bg-secondary/40 border border-border/50 flex items-center justify-between opacity-40">
+                              <span className="text-[10px] font-mono">System.Log_{i}</span>
+                              <MoreVertical size={12} />
+                           </div>
+                         ))}
+                       </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
             </div>
           )}
           {activeTab === 'notifications' && (
