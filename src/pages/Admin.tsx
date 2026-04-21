@@ -2114,6 +2114,15 @@ const Admin = () => {
                         />
                       </div>
                       <div className="space-y-2">
+                        <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Banner Description</label>
+                        <textarea 
+                          className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary min-h-[60px]"
+                          value={editedEvent.description}
+                          onChange={e => setEditedEvent({...editedEvent, description: e.target.value})}
+                          placeholder="e.g. 48 hours. No rules. Just build..."
+                        />
+                      </div>
+                      <div className="space-y-2">
                         <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">URL Slug (Unique)</label>
                         <input 
                           type="text" required
@@ -2201,16 +2210,6 @@ const Admin = () => {
                       </div>
                     </div>
                   </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Banner Description</label>
-                  <textarea 
-                    className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-sm outline-none focus:border-primary min-h-[80px]"
-                    value={editedEvent.description}
-                    onChange={e => setEditedEvent({...editedEvent, description: e.target.value})}
-                    placeholder="e.g. 48 hours. No rules. Just build..."
-                  />
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-8">
