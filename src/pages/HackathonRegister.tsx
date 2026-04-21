@@ -74,8 +74,8 @@ const HackathonRegister = () => {
             event_name: data.title,
             event_date: '', // Could be added to table
             event_location: '',
-            min_team_size: data.form_config.min_size,
-            max_team_size: data.form_config.max_size,
+            min_team_size: (data.form_config as any).min_size,
+            max_team_size: (data.form_config as any).max_size,
             registration_fee: data.registration_fee,
             qr_code_url: data.qr_code_url,
             banner_url: data.banner_url,
