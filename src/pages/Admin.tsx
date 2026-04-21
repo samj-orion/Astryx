@@ -73,8 +73,17 @@ const Admin = () => {
   const [msgFilter, setMsgFilter] = useState('all');
   const [showProfile, setShowProfile] = useState(true);
   const [scrollPositions, setScrollPositions] = useState<{[key: string]: number}>({});
+  const [isMobileView, setIsMobileView] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Responsive Check
+  useEffect(() => {
+    const checkMobile = () => setIsMobileView(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const handleScroll = () => {
     if (chatContainerRef.current && adminChatActive) {
@@ -927,10 +936,10 @@ const Admin = () => {
           {/* NOTIFICATIONS TAB */}
           {/* MESSAGES TAB */}
           {activeTab === 'messages' && (
-            <div className="flex bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10 h-[80vh] min-h-[650px]">
+            <div className="flex bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10 h-[75vh]">
               
               {/* PANEL 1: Conversation List (Sidebar) */}
-              <div className={`${adminChatActive ? 'hidden lg:flex' : 'flex'} w-full lg:w-80 border-r border-border bg-background/20 h-full flex flex-col shrink-0`}>
+              <div className={`${isMobileView && adminChatActive ? 'hidden' : 'flex'} w-full md:w-80 border-r border-border bg-background/20 h-full flex flex-col shrink-0`}>
                 <div className="p-6 border-b border-border space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xl font-bold tracking-tight">Direct</h3>
@@ -1000,7 +1009,7 @@ const Admin = () => {
               </div>
 
               {/* PANEL 2: Chat Theater */}
-              <div className="flex-1 flex flex-col bg-background/5 h-full relative">
+              <div className={`${isMobileView && !adminChatActive ? 'hidden' : 'flex'} flex-1 flex flex-col bg-background/5 h-full relative`}>
                 {!adminChatActive ? (
                   <div className="h-full flex flex-col items-center justify-center text-center space-y-6 opacity-30">
                     <div className="w-24 h-24 rounded-3xl border-2 border-dashed border-foreground/20 flex items-center justify-center">
@@ -1016,7 +1025,14 @@ const Admin = () => {
                     {/* Header */}
                     <div className="px-8 py-5 border-b border-border flex items-center justify-between bg-background/40 backdrop-blur-xl sticky top-0 z-30">
                       <div className="flex items-center gap-4">
-                        <button onClick={() => setAdminChatActive(null)} className="lg:hidden p-2 -ml-2 hover:bg-secondary rounded-full transition-colors"><ChevronLeft size={20} /></button>
+                        {isMobileView && (
+                          <button 
+                            onClick={() => setAdminChatActive(null)} 
+                            className="p-2 -ml-2 hover:bg-secondary rounded-xl transition-all active:scale-90"
+                          >
+                            <ChevronLeft size={24} className="text-primary" />
+                          </button>
+                        )}
                         <div className="relative">
                           <div className="w-11 h-11 rounded-2xl bg-secondary/80 flex items-center justify-center text-lg font-bold border border-border shadow-sm uppercase">
                             {(members.find(m => m.member_id === adminChatActive)?.name || adminChatActive).charAt(0)}
@@ -1031,7 +1047,7 @@ const Admin = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground"><Search size={18} /></button>
+                        {!isMobileView && <button className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground"><Search size={18} /></button>}
                         <button onClick={() => setShowProfile(!showProfile)} className={`p-2.5 hover:bg-secondary rounded-xl transition-colors ${showProfile ? 'text-primary bg-primary/5' : 'text-muted-foreground'}`}><Info size={18} /></button>
                         <button className="p-2.5 hover:bg-secondary rounded-xl transition-colors text-muted-foreground"><MoreVertical size={18} /></button>
                       </div>
