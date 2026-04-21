@@ -1824,7 +1824,16 @@ const Admin = () => {
                       onClick={async () => {
                         setIsLoading(true);
                         try {
-                          const { error } = await supabase.from('hackathon_registrations').update(editedTeam).eq('id', selectedTeam.id);
+                          const dataToUpdate = { ...editedTeam };
+                          // Explicitly null out members beyond the new team size to sync with DB
+                          for (let i = editedTeam.team_size + 1; i <= 4; i++) {
+                            dataToUpdate[`m${i}_name`] = null;
+                            dataToUpdate[`m${i}_email`] = null;
+                            dataToUpdate[`m${i}_phone`] = null;
+                            dataToUpdate[`m${i}_college`] = null;
+                          }
+
+                          const { error } = await supabase.from('hackathon_registrations').update(dataToUpdate).eq('id', selectedTeam.id);
                           if (error) throw error;
                           alert('✅ Team updated successfully!');
                           setIsEditingTeam(false);
