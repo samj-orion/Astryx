@@ -36,7 +36,8 @@ import {
   ArrowLeft,
   QrCode,
   Image as ImageIcon,
-  Upload
+  Upload,
+  FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
@@ -2226,8 +2227,8 @@ const Admin = () => {
                       </label>
                       <textarea 
                         className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-3 text-sm outline-none focus:border-primary transition-all min-h-[100px]"
-                        value={settings.event_description || ''}
-                        onChange={e => setSettings({...settings, event_description: e.target.value})}
+                        value={hackathonSettings.event_description || ''}
+                        onChange={e => setHackathonSettings({...hackathonSettings, event_description: e.target.value})}
                         placeholder="48 hours. No rules. Just build..."
                       />
                     </div>
