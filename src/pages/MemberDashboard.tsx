@@ -17,7 +17,8 @@ import {
   Rocket,
   MessageSquare,
   Send,
-  Users
+  Users,
+  Search
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
