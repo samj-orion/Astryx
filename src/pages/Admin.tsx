@@ -52,7 +52,7 @@ const Admin = () => {
   const navigate = useNavigate();
   useSecuritySession(true, 'sb-hoaczwxlinmwlylncfur-auth-token', '/admin');
   const { logSecurityEvent } = useSecurityLogger();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token'));
   const [activeTab, setActiveTab] = useState('apps');
   const [isLoading, setIsLoading] = useState(false);
   const [loginData, setLoginData] = useState({ username: '', password: '' });
@@ -186,6 +186,7 @@ const Admin = () => {
     }
 
     const checkSession = async () => {
+      // 1. Check Supabase Auth Session
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
         const { data: roles } = await supabase
@@ -198,6 +199,20 @@ const Admin = () => {
         if (roles) {
           setIsAuthenticated(true);
           fetchData('apps');
+          return;
+        }
+      }
+
+      // 2. 🛡️ Check Secure Vault (Bypass Session)
+      const bypassSession = secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token');
+      if (bypassSession) {
+        // Verify Fingerprint Integrity
+        const fingerprint = btoa(navigator.userAgent + navigator.language).slice(0, 16);
+        if (bypassSession.fingerprint === fingerprint) {
+          setIsAuthenticated(true);
+          fetchData('apps');
+        } else {
+          secureStorage.removeItem('sb-hoaczwxlinmwlylncfur-auth-token');
         }
       }
     };
