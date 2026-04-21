@@ -46,6 +46,7 @@ const ManageEvents = () => {
   });
 
   const [adminForms, setAdminForms] = useState<any[]>([]);
+  const [defaultEventName, setDefaultEventName] = useState('Default Hackathon');
   const [isCustomUrl, setIsCustomUrl] = useState(false);
 
   useEffect(() => {
@@ -66,6 +67,14 @@ const ManageEvents = () => {
         .select('slug, title')
         .order('created_at', { ascending: false });
       if (data) setAdminForms(data);
+
+      // Fetch default settings for the name
+      const { data: settings } = await supabase
+        .from('hackathon_settings')
+        .select('event_name')
+        .eq('id', 'current_event')
+        .single();
+      if (settings) setDefaultEventName(settings.event_name);
     } catch(e) {}
   };
 
@@ -339,6 +348,7 @@ const ManageEvents = () => {
                       }}
                     >
                       <option value="">-- No Registration Link --</option>
+                      <option value="/hackathon-register">{defaultEventName} (Initial Default Form)</option>
                       {adminForms.length > 0 && (
                         <optgroup label="Admin-Created Forms">
                           {adminForms.map(f => (
