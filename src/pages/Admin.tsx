@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Shield, 
@@ -60,6 +60,15 @@ const Admin = () => {
   const [adminChatActive, setAdminChatActive] = useState<string | null>(null);
   const [adminReply, setAdminReply] = useState('');
   const [isAdminSending, setIsAdminSending] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, adminChatActive]);
 
   useEffect(() => {
     // Verify Supabase Config
@@ -962,6 +971,7 @@ const Admin = () => {
                           </motion.div>
                         );
                       })}
+                      <div ref={messagesEndRef} />
                     </div>
 
                     {/* Input Area */}

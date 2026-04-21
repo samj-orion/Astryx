@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   User, 
@@ -40,6 +40,15 @@ const MemberDashboard = () => {
   const [activeChat, setActiveChat] = useState('admin');
   const [allMembers, setAllMembers] = useState<any[]>([]);
   const [isSending, setIsSending] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, activeChat]);
 
   useEffect(() => {
     const m = secureStorage.getItem('club_member');
@@ -405,6 +414,7 @@ const MemberDashboard = () => {
                               );
                             })
                           )}
+                          <div ref={messagesEndRef} />
                         </div>
 
                         {/* Input Area */}
