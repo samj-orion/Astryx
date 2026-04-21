@@ -72,8 +72,9 @@ const HackathonRegister = () => {
         if (data) {
           setSettings({
             event_name: data.title,
-            event_date: '', // Could be added to table
-            event_location: '',
+            event_date: data.event_date || 'April 19–20, 2026',
+            event_location: data.event_location || 'Main Auditorium',
+            event_description: data.description || '48 hours. No rules. Just build.',
             min_team_size: (data.form_config as any).min_size,
             max_team_size: (data.form_config as any).max_size,
             registration_fee: data.registration_fee,
@@ -277,7 +278,7 @@ const HackathonRegister = () => {
           <h1 className="text-3xl md:text-[2.8rem] font-bold tracking-tight mb-4">
             {settings.event_name.split(' ').slice(0, -1).join(' ')} <span className="gradient-text">{settings.event_name.split(' ').pop()}</span>
           </h1>
-          <p className="text-[#71717a] text-[0.95rem] mb-10">48 hours. No rules. Just build. Compete with your team and win amazing prizes.</p>
+          <p className="text-[#71717a] text-[0.95rem] mb-10">{settings.event_description || '48 hours. No rules. Just build. Compete with your team and win amazing prizes.'}</p>
 
           <div className="flex flex-wrap justify-center gap-6 text-[0.875rem] text-[#71717a] font-mono uppercase tracking-wider">
             <span className="flex items-center gap-2"><Calendar size={15} className="text-[#32ffda]" /> {settings.event_date}</span>

@@ -1573,7 +1573,9 @@ const Admin = () => {
                     setEditedEvent({
                       slug: '',
                       title: '',
-                      description: '',
+                      description: '48 hours. No rules. Just build.',
+                      event_date: 'April 19–20, 2026',
+                      event_location: 'Main Auditorium',
                       banner_url: '',
                       qr_code_url: '',
                       registration_fee: '₹0',
@@ -2122,6 +2124,26 @@ const Admin = () => {
                         />
                       </div>
                       <div className="space-y-2">
+                        <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Event Date</label>
+                        <input 
+                          type="text" required
+                          className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary"
+                          value={editedEvent.event_date}
+                          onChange={e => setEditedEvent({...editedEvent, event_date: e.target.value})}
+                          placeholder="e.g. April 19–20, 2026"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Location</label>
+                        <input 
+                          type="text" required
+                          className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary"
+                          value={editedEvent.event_location}
+                          onChange={e => setEditedEvent({...editedEvent, event_location: e.target.value})}
+                          placeholder="e.g. Main Auditorium"
+                        />
+                      </div>
+                      <div className="space-y-2">
                         <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Registration Fee</label>
                         <input 
                           type="text" required
@@ -2182,12 +2204,12 @@ const Admin = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Description</label>
+                  <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Banner Description</label>
                   <textarea 
-                    className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-sm outline-none focus:border-primary min-h-[100px]"
+                    className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-sm outline-none focus:border-primary min-h-[80px]"
                     value={editedEvent.description}
                     onChange={e => setEditedEvent({...editedEvent, description: e.target.value})}
-                    placeholder="Brief details about the event..."
+                    placeholder="e.g. 48 hours. No rules. Just build..."
                   />
                 </div>
 
