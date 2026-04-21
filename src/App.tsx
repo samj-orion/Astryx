@@ -97,6 +97,11 @@ const App = () => {
   // ⚡ REAL-TIME: User Presence Tracking
   useEffect(() => {
     const trackPresence = async () => {
+      // 🛡️ SECURITY: Connection Guard
+      const url = import.meta.env.VITE_SUPABASE_URL;
+      const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      if (!url || !key || url.includes('placeholder')) return;
+
       // Determine user identity for presence
       const admin = secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token');
       const member = secureStorage.getItem('club_member');
