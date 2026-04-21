@@ -60,6 +60,7 @@ const Admin = () => {
   const [adminChatActive, setAdminChatActive] = useState<string | null>(null);
   const [adminReply, setAdminReply] = useState('');
   const [isAdminSending, setIsAdminSending] = useState(false);
+  const [adminSearchQuery, setAdminSearchQuery] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -879,20 +880,40 @@ const Admin = () => {
             <div className="grid lg:grid-cols-3 gap-0 h-[75vh] min-h-[500px] bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10">
               {/* Sidebar: Message Threads (Independent Scroll & Isolated from Page) */}
               <div className="border-r border-border bg-background/20 h-full overflow-y-auto overscroll-contain custom-scrollbar relative z-10 flex flex-col">
-                <div className="p-8 border-b border-border bg-background/10 backdrop-blur-sm sticky top-0 z-20 flex items-center justify-between">
-                  <h3 className="text-lg font-bold tracking-tight">Direct</h3>
-                  <div className="text-[10px] font-mono text-primary font-bold uppercase tracking-widest border border-primary/20 px-2 py-1 rounded-md bg-primary/5">Admin View</div>
+                <div className="p-8 border-b border-border bg-background/10 backdrop-blur-sm sticky top-0 z-20 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-bold tracking-tight">Direct</h3>
+                    <div className="text-[10px] font-mono text-primary font-bold uppercase tracking-widest border border-primary/20 px-2 py-1 rounded-md bg-primary/5">Admin View</div>
+                  </div>
+                  
+                  {/* Admin Search Bar */}
+                  <div className="relative group">
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                    <input 
+                      type="text"
+                      value={adminSearchQuery}
+                      onChange={(e) => setAdminSearchQuery(e.target.value)}
+                      placeholder="Filter members..."
+                      className="w-full bg-secondary/50 border border-border rounded-xl pl-9 pr-4 py-2 text-[11px] outline-none focus:border-primary/50 transition-all"
+                    />
+                  </div>
                 </div>
+
                 <div className="flex flex-col py-2">
-                  {Array.from(new Set(messages.map(m => m.sender_id === 'admin' ? m.receiver_id : m.sender_id))).map(memberId => {
-                    if (memberId === 'admin') return null;
-                    const memberName = members.find(m => m.member_id === memberId)?.name || memberId;
-                    return (
-                      <button 
-                        key={memberId}
-                        onClick={() => setAdminChatActive(memberId)}
-                        className={`px-8 py-5 text-left hover:bg-secondary/40 transition-all flex items-center gap-5 group relative ${adminChatActive === memberId ? 'bg-secondary/60' : ''}`}
-                      >
+                  {Array.from(new Set(messages.map(m => m.sender_id === 'admin' ? m.receiver_id : m.sender_id)))
+                    .filter(id => id !== 'admin')
+                    .filter(id => {
+                      const name = members.find(m => m.member_id === id)?.name || id;
+                      return name.toLowerCase().includes(adminSearchQuery.toLowerCase());
+                    })
+                    .map(memberId => {
+                      const memberName = members.find(m => m.member_id === memberId)?.name || memberId;
+                      return (
+                        <button 
+                          key={memberId}
+                          onClick={() => setAdminChatActive(memberId)}
+                          className={`px-8 py-5 text-left hover:bg-secondary/40 transition-all flex items-center gap-5 group relative ${adminChatActive === memberId ? 'bg-secondary/60' : ''}`}
+                        >
                         {adminChatActive === memberId && <motion.div layoutId="admin-active-chat" className="absolute left-0 top-2 bottom-2 w-1 bg-primary rounded-r-full" />}
                         <div className="relative">
                           <div className="w-14 h-14 rounded-full bg-secondary/80 flex items-center justify-center text-xl font-bold uppercase overflow-hidden border border-border group-hover:border-primary/40 transition-colors">

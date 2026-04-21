@@ -40,6 +40,7 @@ const MemberDashboard = () => {
   const [activeChat, setActiveChat] = useState('admin');
   const [allMembers, setAllMembers] = useState<any[]>([]);
   const [isSending, setIsSending] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -310,11 +311,27 @@ const MemberDashboard = () => {
                     <div className="grid lg:grid-cols-3 gap-0 h-[75vh] min-h-[500px] bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10">
                       {/* Chat Sidebar (Independent Scroll & Isolated from Page) */}
                       <div className="border-r border-border bg-background/20 h-full overflow-y-auto overscroll-contain custom-scrollbar relative z-10 flex flex-col">
-                        <div className="p-8 border-b border-border flex items-center justify-between bg-background/10 backdrop-blur-sm sticky top-0 z-20">
-                          <h3 className="text-lg font-bold tracking-tight">Messages</h3>
-                          <Users size={18} className="text-muted-foreground cursor-pointer hover:text-primary transition-colors" />
+                        <div className="p-8 border-b border-border bg-background/10 backdrop-blur-sm sticky top-0 z-20 space-y-4">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-lg font-bold tracking-tight">Messages</h3>
+                            <Users size={18} className="text-muted-foreground cursor-pointer hover:text-primary transition-colors" />
+                          </div>
+                          
+                          {/* Search Bar */}
+                          <div className="relative group">
+                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                            <input 
+                              type="text"
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              placeholder="Search people..."
+                              className="w-full bg-secondary/50 border border-border rounded-xl pl-9 pr-4 py-2 text-[11px] outline-none focus:border-primary/50 transition-all"
+                            />
+                          </div>
                         </div>
+
                         <div className="flex flex-col py-2">
+                          <div className="px-8 py-2 text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-widest opacity-50">Administration</div>
                           <button 
                             onClick={() => setActiveChat('admin')}
                             className={`px-8 py-5 text-left hover:bg-secondary/40 transition-all flex items-center gap-5 group relative ${activeChat === 'admin' ? 'bg-secondary/60' : ''}`}
@@ -334,7 +351,8 @@ const MemberDashboard = () => {
                             </div>
                           </button>
                           
-                          {allMembers.map(m => (
+                          <div className="px-8 py-4 mt-2 text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-widest opacity-50 border-t border-border/50">Contacts</div>
+                          {allMembers.filter(m => m.name.toLowerCase().includes(searchQuery.toLowerCase())).map(m => (
                             <button 
                               key={m.member_id}
                               onClick={() => setActiveChat(m.member_id)}
