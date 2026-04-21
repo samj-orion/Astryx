@@ -41,7 +41,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
-import * as bcrypt from 'bcryptjs';
+import bcrypt from 'bcryptjs';
 import { rateLimit } from '@/utils/rateLimit';
 import { messageCrypto, secureStorage } from '@/utils/storage';
 
