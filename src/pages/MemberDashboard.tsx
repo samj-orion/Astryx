@@ -42,7 +42,6 @@ const MemberDashboard = () => {
   const [notifs, setNotifs] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [permissions, setPermissions] = useState<any>({});
-  const [availableEvents, setAvailableEvents] = useState<any[]>([]);
   
   // Messaging States
   const [messages, setMessages] = useState<any[]>([]);
@@ -138,14 +137,6 @@ const MemberDashboard = () => {
         .select('member_id, name, role')
         .neq('member_id', id); // Exclude self
       setAllMembers(membersData || []);
-
-      // Fetch Available Events
-      const { data: eventsData } = await supabase
-        .from('hackathon_events')
-        .select('*')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
-      setAvailableEvents(eventsData || []);
 
       // Initial Messages Fetch
       fetchMessages(id);
@@ -643,38 +634,23 @@ const MemberDashboard = () => {
 
                   {activeTab === 'events' && (
                     <div className="space-y-4">
-                      {availableEvents.length === 0 ? (
-                        <div className="py-20 text-center border-2 border-dashed border-border rounded-3xl opacity-50">
-                          <p className="text-xs font-mono uppercase">No active events found</p>
-                        </div>
-                      ) : (
-                        availableEvents.map((event) => (
-                          <div key={event.id} className="p-6 rounded-2xl bg-card border border-border flex flex-col md:flex-row md:items-center justify-between gap-6 group hover:border-primary/30 transition-all overflow-hidden relative">
-                            {event.banner_url && (
-                              <div className="absolute top-0 right-0 w-32 h-full opacity-5 pointer-events-none">
-                                <img src={event.banner_url} alt="" className="w-full h-full object-cover grayscale" />
-                              </div>
-                            )}
-                            <div className="flex-1 min-w-0">
-                              <h4 className="font-bold text-lg mb-2 group-hover:text-primary transition-colors">{event.title}</h4>
-                              <div className="flex flex-wrap gap-4 text-[10px] font-mono text-muted-foreground uppercase">
-                                <span className="flex items-center gap-1.5"><Calendar size={12} className="text-primary" /> {event.event_date || 'TBA'}</span>
-                                <span className="flex items-center gap-1.5"><MapPin size={12} className="text-primary" /> {event.event_location || 'TBA'}</span>
-                                <span className="flex items-center gap-1.5 text-primary font-bold">{event.registration_fee}</span>
-                              </div>
-                              <p className="text-[11px] text-muted-foreground mt-3 line-clamp-2">{event.description}</p>
-                            </div>
-                            <div className="flex gap-3 shrink-0">
-                              <Link 
-                                to={`/hackathon-register?event=${event.slug}`}
-                                className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all"
-                              >
-                                Register Now
-                              </Link>
+                      {[
+                        { title: "System Design Workshop", date: "Apr 22, 2026", loc: "Lab 4", tag: "Technical" },
+                        { title: "Team Bonding Session", date: "Apr 25, 2026", loc: "Garden Area", tag: "Social" }
+                      ].map((event, i) => (
+                        <div key={i} className="p-6 rounded-2xl bg-card border border-border flex items-center justify-between gap-6 group hover:border-primary/30 transition-all">
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-sm mb-2">{event.title}</h4>
+                            <div className="flex gap-4 text-[10px] font-mono text-muted-foreground">
+                              <span className="flex items-center gap-1.5"><Calendar size={12} /> {event.date}</span>
+                              <span className="flex items-center gap-1.5"><MapPin size={12} /> {event.loc}</span>
                             </div>
                           </div>
-                        ))
-                      )}
+                          <span className="px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-[10px] font-bold shrink-0">
+                            {event.tag}
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </motion.div>

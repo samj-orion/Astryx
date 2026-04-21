@@ -83,35 +83,35 @@ const App = () => {
   }, []);
 
   return (
-  <ErrorBoundary>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <Router>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/join" element={<Join />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/member-login" element={<MemberLogin />} />
-              <Route path="/member-dashboard" element={<MemberDashboard />} />
-              <Route path="/hackathon-login" element={<HackathonLogin />} />
-              <Route path="/hackathon-dashboard" element={<HackathonDashboard />} />
-              <Route path="/hackathon-register" element={<HackathonRegister />} />
-              <Route path="/attendance" element={<Attendance />} />
-              <Route path="/manage-events" element={<ManageEvents />} />
-              <Route path="/write-blog" element={<WriteBlog />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </Router>
-      </TooltipProvider>
-      <Analytics />
-      <SpeedInsights />
-    </QueryClientProvider>
-  </ErrorBoundary>
-);
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <Router>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/join" element={<Join />} />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="/member-login" element={<MemberLogin />} />
+                <Route path="/member-dashboard" element={<MemberDashboard />} />
+                <Route path="/hackathon-login" element={<HackathonLogin />} />
+                <Route path="/hackathon-dashboard" element={<HackathonDashboard />} />
+                <Route path="/hackathon-register" element={<HackathonRegister />} />
+                <Route path="/attendance" element={<Attendance />} />
+                <Route path="/manage-events" element={<ManageEvents />} />
+                <Route path="/write-blog" element={<WriteBlog />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </Router>
+        </TooltipProvider>
+        <Analytics />
+        <SpeedInsights />
+      </QueryClientProvider>
+    </ErrorBoundary>
+  );
 };
 
 export default App;
