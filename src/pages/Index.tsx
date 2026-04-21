@@ -437,12 +437,7 @@ const Index = () => {
                     </div>
                   </div>
                   {ev.register_url ? (
-                    <a 
-                      href={ev.register_url} 
-                      target={ev.register_url.startsWith('http') ? "_blank" : "_self"}
-                      rel="noreferrer"
-                      className="px-6 py-2.5 bg-primary text-primary-foreground font-bold rounded-md hover:shadow-xl hover:shadow-primary/20 transition-all flex items-center justify-center gap-2 group"
-                    >
+                    <a href={ev.register_url} className="px-6 py-2.5 bg-primary text-primary-foreground font-bold rounded-md hover:shadow-xl hover:shadow-primary/20 transition-all flex items-center justify-center gap-2 group">
                       Register <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                     </a>
                   ) : (
