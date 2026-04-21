@@ -30,7 +30,7 @@ const HackathonRegister = () => {
     min_team_size: 2,
     max_team_size: 4,
     registration_fee: '₹200',
-    qr_code_data: 'AstryxHackathon2026',
+    qr_code_url: '',
     banner_url: '',
     registration_open: true
   });

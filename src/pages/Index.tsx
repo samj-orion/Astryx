@@ -55,6 +55,7 @@ const Index = () => {
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const [isLoadingPosts, setIsLoadingPosts] = useState(true);
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
+  const [hackathonSettings, setHackathonSettings] = useState<any>(null);
 
   const slides = [
     {
@@ -105,7 +106,15 @@ const Index = () => {
   useEffect(() => {
     fetchPosts();
     fetchEvents();
+    fetchHackathonSettings();
   }, []);
+
+  const fetchHackathonSettings = async () => {
+    try {
+      const { data } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
+      if (data) setHackathonSettings(data);
+    } catch (e) {}
+  };
 
   const fetchPosts = async () => {
     setIsLoadingPosts(true);
@@ -390,20 +399,27 @@ const Index = () => {
             {isLoadingEvents ? (
               <div className="py-20 text-center text-muted-foreground animate-pulse font-mono">Loading events...</div>
             ) : events.length === 0 ? (
-              <div className="p-6 md:p-8 rounded-2xl bg-card border border-border hover:border-primary/30 transition-all flex flex-col md:flex-row md:items-center gap-6 group">
-                <div className="flex-1">
+              <div className="p-6 md:p-8 rounded-2xl bg-card border border-border hover:border-primary/30 transition-all flex flex-col md:flex-row md:items-center gap-6 group relative overflow-hidden">
+                {hackathonSettings?.banner_url && (
+                  <div className="absolute inset-0 opacity-10 pointer-events-none">
+                    <img src={hackathonSettings.banner_url} alt="" className="w-full h-full object-cover" />
+                  </div>
+                )}
+                <div className="flex-1 relative z-10">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-bold">Hackathon 2026</h3>
-                    <span className="px-3 py-1 text-[10px] font-mono font-bold uppercase border border-primary/20 bg-primary/10 text-primary rounded-full">Upcoming</span>
+                    <h3 className="text-xl font-bold">{hackathonSettings?.event_name || 'Hackathon 2026'}</h3>
+                    <span className="px-3 py-1 text-[10px] font-mono font-bold uppercase border border-primary/20 bg-primary/10 text-primary rounded-full">
+                      {hackathonSettings?.registration_open ? 'Upcoming' : 'Closed'}
+                    </span>
                   </div>
                   <p className="text-muted-foreground text-sm mb-4">48-hour coding sprint. Build anything. Win prizes.</p>
                   <div className="flex flex-wrap gap-4 text-xs text-muted-foreground font-mono">
-                    <span className="flex items-center gap-1.5"><Calendar size={14} className="text-primary" /> Apr 19–20, 2026</span>
-                    <span className="flex items-center gap-1.5"><MapPin size={14} className="text-primary" /> Main Auditorium</span>
+                    <span className="flex items-center gap-1.5"><Calendar size={14} className="text-primary" /> {hackathonSettings?.event_date || 'Apr 19–20, 2026'}</span>
+                    <span className="flex items-center gap-1.5"><MapPin size={14} className="text-primary" /> {hackathonSettings?.event_location || 'Main Auditorium'}</span>
                   </div>
                 </div>
-                <Link to="/hackathon-register" className="px-6 py-2.5 bg-primary text-primary-foreground font-bold rounded-md hover:shadow-xl hover:shadow-primary/20 transition-all flex items-center justify-center gap-2 group">
-                  Register <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                <Link to="/hackathon-register" className={`relative z-10 px-6 py-2.5 bg-primary text-primary-foreground font-bold rounded-md hover:shadow-xl hover:shadow-primary/20 transition-all flex items-center justify-center gap-2 group ${!hackathonSettings?.registration_open && hackathonSettings ? 'opacity-50 pointer-events-none' : ''}`}>
+                  {hackathonSettings?.registration_open || !hackathonSettings ? 'Register' : 'Closed'} <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                 </Link>
               </div>
             ) : (
