@@ -878,8 +878,8 @@ const Admin = () => {
           {/* MESSAGES TAB */}
           {activeTab === 'messages' && (
             <div className="grid lg:grid-cols-3 gap-0 h-[75vh] min-h-[500px] bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10">
-              {/* Sidebar: Message Threads (Independent Scroll & Isolated from Page) */}
-              <div className="border-r border-border bg-background/20 h-full overflow-y-auto overscroll-contain custom-scrollbar relative z-10 flex flex-col">
+              {/* Sidebar: Message Threads (Isolated Scroll) */}
+              <div className="border-r border-border bg-background/20 h-full overflow-y-auto overscroll-contain touch-pan-y custom-scrollbar relative z-10 flex flex-col">
                 <div className="p-8 border-b border-border bg-background/10 backdrop-blur-sm sticky top-0 z-20 space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-bold tracking-tight">Direct</h3>
@@ -970,7 +970,7 @@ const Admin = () => {
                     </div>
 
                     {/* Messages Area (Isolated Scroll) */}
-                    <div className="flex-1 overflow-y-auto min-h-0 p-8 flex flex-col gap-4 custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
+                    <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y min-h-0 p-8 flex flex-col gap-4 custom-scrollbar bg-[radial-gradient(circle_at_top_right,rgba(var(--primary-rgb),0.03),transparent)]">
                       {messages.filter(m => 
                         (m.sender_id === adminChatActive && m.receiver_id === 'admin') ||
                         (m.sender_id === 'admin' && m.receiver_id === adminChatActive)
