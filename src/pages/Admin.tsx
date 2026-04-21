@@ -2221,28 +2221,15 @@ const Admin = () => {
                         </button>
                       </div>
                     </div>
-                    <div className="space-y-3">
-                      <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1 flex items-center gap-2">
-                        <FileText size={12} className="text-primary" /> Banner Description
-                      </label>
-                      <textarea 
-                        className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-3 text-sm outline-none focus:border-primary transition-all min-h-[100px]"
-                        value={hackathonSettings.event_description || ''}
-                        onChange={e => setHackathonSettings({...hackathonSettings, event_description: e.target.value})}
-                        placeholder="48 hours. No rules. Just build..."
-                      />
-                    </div>
-                    <div className="space-y-3">
-                      <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1 flex items-center gap-2">
-                        <FileText size={12} className="text-primary" /> Banner Description
-                      </label>
-                      <textarea 
-                        className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-3 text-sm outline-none focus:border-primary transition-all min-h-[100px]"
-                        value={settings.event_description || ''}
-                        onChange={e => setSettings({...settings, event_description: e.target.value})}
-                        placeholder="48 hours. No rules. Just build..."
-                      />
-                    </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Banner Description</label>
+                  <textarea 
+                    className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary min-h-[60px]"
+                    value={editedEvent.description}
+                    onChange={e => setEditedEvent({...editedEvent, description: e.target.value})}
+                    placeholder="e.g. 48 hours. No rules. Just build..."
+                  />
+                </div>
                   </div>
                 </div>
 
