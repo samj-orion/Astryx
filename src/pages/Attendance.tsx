@@ -85,9 +85,10 @@ const Attendance = () => {
   const fetchData = async (memberId: string, silent = false) => {
     if (!silent) setIsLoading(true);
     try {
+      // 🛡️ SECURITY: Mask sensitive data (fetch only what's needed for attendance)
       const { data: teamsData, error: teamsError } = await supabase
         .from('hackathon_registrations')
-        .select('*');
+        .select('id, registration_id, team_name, l_name, l_present, m2_name, m2_present, m3_name, m3_present, m4_name, m4_present, status, score, rank_number');
 
       if (teamsError) throw teamsError;
 
@@ -197,8 +198,8 @@ const Attendance = () => {
       }
 
       fetchData(member.member_id, true);
-    } catch (e) {
-      console.error('Update error:', e);
+    } catch (e: any) {
+      console.error('System Integrity Violation:', e.message);
     }
   };
 
@@ -224,8 +225,8 @@ const Attendance = () => {
 
       if (error) throw error;
       fetchData(member.member_id, true);
-    } catch (e) {
-      console.error('Update error:', e);
+    } catch (e: any) {
+      console.error('System Integrity Violation:', e.message);
     }
   };
 
@@ -234,17 +235,9 @@ const Attendance = () => {
   };
 
   const updateScore = async (regId: string, score: number) => {
-    try {
-      const { error } = await supabase
-        .from('hackathon_registrations')
-        .update({ score })
-        .eq('registration_id', regId);
-
-      if (error) throw error;
-      fetchData(member.member_id);
-    } catch (e) {
-      // Silent error
-    }
+    // 🛡️ SECURITY: Restricted Action. Blocked for non-admin context.
+    alert("❌ Security Alert: Unauthorized action. Scoring is restricted to Administrators.");
+    return;
   };
 
   const exportCSV = () => {

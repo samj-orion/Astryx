@@ -37,6 +37,14 @@ export const useSecuritySession = (
     const sessionData = secureStorage.getItem(sessionKey);
     if (!sessionData) return;
 
+    // 🛡️ SECURITY: Bind Session to User Context (Fingerprint)
+    const currentFingerprint = btoa(navigator.userAgent + navigator.language).slice(0, 16);
+    if (sessionData.fingerprint && sessionData.fingerprint !== currentFingerprint) {
+      console.error('CRITICAL: Session Hijacking Attempt Detected. Binding Mismatch.');
+      logout();
+      return;
+    }
+
     // 🛡️ SECURITY: Verify that the session identity actually exists in DB
     if (validationTable) {
       const idField = sessionKey === 'hackathon_team' ? 'registration_id' : 'member_id';

@@ -97,13 +97,17 @@ const HackathonDashboard = () => {
     e.preventDefault();
     setIsSaving(true);
     try {
+      // 🛡️ SECURITY: Always pull ID from encrypted vault, never trust local state for updates
+      const vaultData = secureStorage.getItem('hackathon_team');
+      if (!vaultData || !vaultData.registration_id) throw new Error("Security verification failed");
+
       const { error } = await supabase
         .from('hackathon_registrations')
         .update({
           problem_statement: problemStatement,
           project_link: projectLink
         })
-        .eq('registration_id', team.registration_id);
+        .eq('registration_id', vaultData.registration_id);
 
       if (error) throw error;
       

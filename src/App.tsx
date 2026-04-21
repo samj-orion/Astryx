@@ -8,6 +8,8 @@ import { Analytics } from "@vercel/analytics/react";
 import React, { useEffect, Suspense, lazy } from "react";
 import { Loader2 } from "lucide-react";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { supabase } from "@/integrations/supabase/client";
+import { secureStorage } from "@/utils/storage";
 
 // 🚀 HIGH PERFORMANCE: Route-based code splitting
 const Index = lazy(() => import("./pages/Index"));
@@ -57,22 +59,32 @@ const App = () => {
     document.addEventListener("contextmenu", handleContextMenu);
     document.addEventListener("keydown", handleKeyDown);
 
-    // ⛔ HIGH SECURITY: Debugger Trap
+    // ⛔ HIGH SECURITY: Intelligent Debugger Trap
     const trap = setInterval(() => {
-      const startTime = Date.now();
-      debugger;
-      const endTime = Date.now();
+      const startTime = performance.now();
+      (function() {
+        return (function() {
+          return true;
+        }["constructor"]("debugger")["call"]("action"));
+      })();
+      const endTime = performance.now();
+      
       // If DevTools is open, the 'debugger' statement will pause execution,
-      // creating a significant delay between startTime and endTime.
-      if (endTime - startTime > 100) {
-        window.location.reload(); // Force reload if they try to inspect
+      // creating a measurable delay.
+      if (endTime - startTime > 50) {
+        // DETECTED: Force immediate sanitization and exit
+        sessionStorage.clear();
+        localStorage.clear();
+        window.location.replace("about:blank"); // Kill the page
       }
-    }, 100);
+    }, 500);
 
-    // ⛔ Console Wipe: Clears any logs instantly
+    // ⛔ Console Wipe: Deterrent for inspection
     const clearer = setInterval(() => {
-      console.clear();
-    }, 100);
+      if (window.console && (window.console as any)._commandLineAPI) {
+        console.clear();
+      }
+    }, 1000);
 
     return () => {
       document.removeEventListener("contextmenu", handleContextMenu);
@@ -80,6 +92,47 @@ const App = () => {
       clearInterval(trap);
       clearInterval(clearer);
     };
+  }, []);
+
+  // ⚡ REAL-TIME: User Presence Tracking
+  useEffect(() => {
+    const trackPresence = async () => {
+      // Determine user identity for presence
+      const admin = secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token');
+      const member = secureStorage.getItem('club_member');
+      const team = secureStorage.getItem('hackathon_team');
+      
+      let userType = 'visitor';
+      let userId = 'anon-' + Math.random().toString(36).substr(2, 5);
+
+      if (admin) { userType = 'admin'; userId = 'admin-' + admin.id; }
+      else if (member) { userType = 'member'; userId = member.member_id; }
+      else if (team) { userType = 'team'; userId = team.registration_id; }
+
+      const channel = supabase.channel('online-users', {
+        config: { presence: { key: userId } }
+      });
+
+      channel
+        .on('presence', { event: 'sync' }, () => {
+          // Sync handler (optional for App.tsx)
+        })
+        .subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            await channel.track({
+              user_type: userType,
+              online_at: new Date().toISOString(),
+              screen: window.location.pathname
+            });
+          }
+        });
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    };
+
+    trackPresence();
   }, []);
 
   return (

@@ -164,10 +164,11 @@ const MemberDashboard = () => {
   };
 
   const fetchMessages = async (id: string) => {
+    // 🛡️ SECURITY: Strictly filter messages for the current user only
     const { data } = await supabase
       .from('messages' as any)
       .select('*')
-      .or(`sender_id.eq.${id},receiver_id.eq.${id},receiver_id.eq.admin`)
+      .or(`and(sender_id.eq.${id},receiver_id.eq.admin),and(sender_id.eq.admin,receiver_id.eq.${id})`)
       .order('created_at', { ascending: true });
     setMessages(data || []);
   };

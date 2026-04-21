@@ -51,14 +51,16 @@ const HackathonLogin = () => {
       if (sbError) throw sbError;
 
       if (data && bcrypt.compareSync(password, data.password || '')) {
-        // Sanitize data before storing (remove password)
+        const fingerprint = btoa(navigator.userAgent + navigator.language).slice(0, 16);
+        // Sanitize data before storing
         const sanitizedTeam = {
           registration_id: data.registration_id,
           team_name: data.team_name,
           team_size: data.team_size,
           id: data.id,
           status: data.status,
-          l_name: data.l_name
+          l_name: data.l_name,
+          fingerprint
         };
         
         secureStorage.setItem('hackathon_team', sanitizedTeam);
@@ -70,7 +72,8 @@ const HackathonLogin = () => {
       }
     } catch (err) {
       rateLimit.recordAttempt('hackathon', false);
-      setError('Connection error. Please try again.');
+      console.error('Login Error:', err);
+      setError('❌ Secure Connection Interrupted. System Protected.');
     } finally {
       setIsLoading(false);
     }

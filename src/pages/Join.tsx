@@ -24,6 +24,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import bcrypt from 'bcryptjs';
+import { rateLimit } from '@/utils/rateLimit';
 
 const Join = () => {
   const [step, setStep] = useState(1);
@@ -43,8 +44,20 @@ const Join = () => {
     experience: '',
     whyJoin: '',
     github: '',
-    linkedin: ''
+    linkedin: '',
+    hp_email: '' // 🍯 Honeypot field (hidden from humans)
   });
+  const [humanInteraction, setHumanInteraction] = useState(false);
+
+  useEffect(() => {
+    const handleInteraction = () => setHumanInteraction(true);
+    window.addEventListener('mousemove', handleInteraction, { once: true });
+    window.addEventListener('keydown', handleInteraction, { once: true });
+    return () => {
+      window.removeEventListener('mousemove', handleInteraction);
+      window.removeEventListener('keydown', handleInteraction);
+    };
+  }, []);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{ msg: string, type: 'error' | 'success' } | null>(null);
@@ -105,12 +118,27 @@ const Join = () => {
     }));
     setErrors(prev => ({ ...prev, interest: '' }));
   };
-
   const submitForm = async () => {
     if (!validateStep(3)) return;
+    
+    // 🛡️ SECURITY: Prevent Spam
+    const isBlocked = rateLimit.check('join');
+    if (isBlocked.isBlocked) {
+      showToast(`Too many submissions. Please wait ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`, 'error');
+      return;
+    }
+
+    // 🍯 HONEYPOT & BEHAVIORAL CHECK
+    if (formData.hp_email || !humanInteraction) {
+      console.warn("Security Alert: Automated submission attempt blocked.");
+      setIsSuccess(true); // Fake success to confuse the bot
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const generatedId = 'ASTX-2026-' + Math.floor(Math.random() * 9000 + 1000);
+      // Secure, unique ID generation
+      const generatedId = 'ASTX-2026-' + Math.random().toString(36).substr(2, 6).toUpperCase();
       
       const { data, error } = await supabase
         .from('applications')
@@ -135,13 +163,13 @@ const Join = () => {
 
       if (error) throw error;
 
-      if (error) throw error;
-
+      rateLimit.recordAttempt('join', false); // Record as attempt to count against rate limit
       setRegId(generatedId);
       setIsSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e: any) {
-      showToast('Submission failed: ' + (e.message || 'Please try again.'), 'error');
+      console.error("Submission error:", e.message);
+      showToast('System validation failed. Please ensure all data is correct.', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -335,6 +363,17 @@ const Join = () => {
                           {errors.phone && <motion.p initial={{y:-10, opacity:0}} animate={{y:0, opacity:1}} className="text-[0.75rem] text-[#ef4444] mt-1">{errors.phone}</motion.p>}
                         </div>
                         <div className="space-y-2">
+                          {/* 🍯 Honeypot: Hidden from human users */}
+                          <div className="hidden" aria-hidden="true">
+                            <input 
+                              type="text" 
+                              name="hp_email" 
+                              tabIndex={-1} 
+                              autoComplete="off"
+                              value={formData.hp_email}
+                              onChange={e => setFormData({...formData, hp_email: e.target.value})}
+                            />
+                          </div>
                           <label className="flex items-center gap-1.5 text-[0.82rem] font-semibold font-mono text-[#e5e7eb]">
                             <Calendar size={13} className="text-[#71717a]" /> Date of Birth
                           </label>

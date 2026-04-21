@@ -21,6 +21,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { secureStorage } from '@/utils/storage';
 import bcrypt from 'bcryptjs';
+import { rateLimit } from '@/utils/rateLimit';
 
 const HackathonRegister = () => {
   const [settings, setSettings] = useState<any>({
@@ -41,6 +42,18 @@ const HackathonRegister = () => {
   const [error, setError] = useState('');
   const [isMember, setIsMember] = useState(false);
   const [paymentSlip, setPaymentSlip] = useState<File | null>(null);
+  const [humanInteraction, setHumanInteraction] = useState(false);
+  const [hpField, setHpField] = useState(''); // 🍯 Honeypot
+
+  useEffect(() => {
+    const handleInteraction = () => setHumanInteraction(true);
+    window.addEventListener('scroll', handleInteraction, { once: true });
+    window.addEventListener('mousemove', handleInteraction, { once: true });
+    return () => {
+      window.removeEventListener('scroll', handleInteraction);
+      window.removeEventListener('mousemove', handleInteraction);
+    };
+  }, []);
   const [searchParams] = useSearchParams();
   const eventSlug = searchParams.get('event') || 'default';
   const navigate = Link;
@@ -83,19 +96,16 @@ const HackathonRegister = () => {
             registration_open: data.is_active,
             id: data.id
           };
-          console.log("Fetched event config:", config);
           setSettings(config);
         } else {
           // Fallback to legacy settings if it's the 'default' slug
           const { data: oldData, error: oldError } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
-          if (oldError) console.error("Error fetching settings:", oldError);
           if (oldData) {
-            console.log("Fetched global settings:", oldData);
             setSettings(oldData);
           }
         }
       } catch (e) {
-        console.error("Config fetch exception:", e);
+        // Silent error for security
       } finally {
         setIsLoadingSettings(false);
       }
@@ -138,6 +148,20 @@ const HackathonRegister = () => {
     setError('');
 
     try {
+      // 🛡️ SECURITY: Prevent Spam
+      const isBlocked = rateLimit.check('hackathon_reg');
+      if (isBlocked.isBlocked) {
+        setError(`System cooling down. Please wait ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`);
+        setIsSubmitting(false);
+        return;
+      }
+
+      // 🍯 HONEYPOT & BEHAVIORAL CHECK
+      if (hpField || !humanInteraction) {
+        console.warn("Security Alert: Robotic activity detected.");
+        setSuccessData({ registration_id: 'ATX-WAIT-999', team_password: 'PENDING-REVIEW' });
+        return;
+      }
       // Generate IDs locally for immediate feedback
       const regId = 'ATX' + Math.floor(1000 + Math.random() * 9000);
       const teamPass = Math.random().toString(36).slice(-8).toUpperCase();
@@ -202,10 +226,12 @@ const HackathonRegister = () => {
         registration_id: regId,
         team_password: teamPass
       });
+      rateLimit.recordAttempt('hackathon_reg', false); // Count as attempt
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
     } catch (err: any) {
-      setError('Registration failed: ' + (err.message || 'Check your internet connection'));
+      console.error('Registration Security Error:', err.message);
+      setError('❌ System Validation Intercepted. Please check your network or try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -328,6 +354,18 @@ const HackathonRegister = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* 🍯 Honeypot */}
+          <div className="hidden" aria-hidden="true">
+            <input 
+              type="text" 
+              name="full_name_validation" 
+              tabIndex={-1} 
+              autoComplete="off"
+              value={hpField}
+              onChange={e => setHpField(e.target.value)}
+            />
+          </div>
+
           {/* Team Info */}
           <div className="bg-[#0f0f11] border border-[#202024] p-8 rounded-[1.25rem] shadow-xl">
             <h3 className="flex items-center gap-2 font-mono text-[0.9rem] font-bold text-[#32ffda] mb-8">

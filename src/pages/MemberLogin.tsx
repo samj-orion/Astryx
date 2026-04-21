@@ -72,19 +72,23 @@ const MemberLogin = () => {
 
       // Success!
       rateLimit.recordAttempt('member', true);
-      // Sanitize member object before storing (hide session-sensitive data like password/hash)
+      const fingerprint = btoa(navigator.userAgent + navigator.language).slice(0, 16);
+      
+      // Sanitize member object before storing
       const sanitizedMember = {
         member_id: member.member_id,
         name: member.name,
         role: member.role,
-        id: member.id
+        id: member.id,
+        fingerprint
       };
       
       secureStorage.setItem('club_member', sanitizedMember);
       navigate('/member-dashboard');
       return;
     } catch (err) {
-      setError('Cannot connect to database. Please check your connection.');
+      console.error('Auth Error:', err);
+      setError('❌ Authentication Integrity Check Failed. System protected.');
     } finally {
       setIsLoading(false);
     }
