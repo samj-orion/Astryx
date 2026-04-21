@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Users,
   ChevronLeft,
@@ -41,6 +41,8 @@ const HackathonRegister = () => {
   const [error, setError] = useState('');
   const [isMember, setIsMember] = useState(false);
   const [paymentSlip, setPaymentSlip] = useState<File | null>(null);
+  const [searchParams] = useSearchParams();
+  const eventSlug = searchParams.get('event') || 'default';
   const navigate = Link;
 
   const [formData, setFormData] = useState({
@@ -57,15 +59,39 @@ const HackathonRegister = () => {
   });
 
   useEffect(() => {
-    const fetchSettings = async () => {
+    const fetchEventConfig = async () => {
       try {
-        const { data, error } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
-        if (data) setSettings(data);
+        // First try to fetch from hackathon_events
+        const { data, error } = await supabase
+          .from('hackathon_events')
+          .select('*')
+          .eq('slug', eventSlug)
+          .eq('is_active', true)
+          .single();
+        
+        if (data) {
+          setSettings({
+            event_name: data.title,
+            event_date: '', // Could be added to table
+            event_location: '',
+            min_team_size: data.form_config.min_size,
+            max_team_size: data.form_config.max_size,
+            registration_fee: data.registration_fee,
+            qr_code_url: data.qr_code_url,
+            banner_url: data.banner_url,
+            registration_open: data.is_active,
+            id: data.id
+          });
+        } else {
+          // Fallback to legacy settings if it's the 'default' slug
+          const { data: oldData } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
+          if (oldData) setSettings(oldData);
+        }
       } catch (e) { } finally {
         setIsLoadingSettings(false);
       }
     };
-    fetchSettings();
+    fetchEventConfig();
 
     try {
       const raw = sessionStorage.getItem('club_member');
@@ -128,34 +154,36 @@ const HackathonRegister = () => {
         paymentSlipUrl = publicUrl;
       }
 
+      const insertData: any = {
+        registration_id: regId,
+        team_name: formData.team_name,
+        team_size: teamSize,
+        payment_ref: formData.payment_ref,
+        payment_slip_url: paymentSlipUrl,
+        l_name: formData.l_name,
+        l_email: formData.l_email,
+        l_phone: formData.l_phone,
+        l_college: formData.l_college,
+        password: hashedPassword,
+        event_id: settings.id || null, // Link to the specific event
+        dynamic_data: formData, // Store everything as dynamic backup
+        status: 'pending',
+        score: 0
+      };
+
+      // Map m2-m4 if they exist in formData (for legacy schema compatibility)
+      for (let i = 2; i <= 4; i++) {
+        if (formData[`m${i}_name`]) {
+          insertData[`m${i}_name`] = formData[`m${i}_name`];
+          insertData[`m${i}_email`] = formData[`m${i}_email`];
+          insertData[`m${i}_phone`] = formData[`m${i}_phone`];
+          insertData[`m${i}_college`] = formData[`m${i}_college`];
+        }
+      }
+
       const { data, error: sbError } = await supabase
         .from('hackathon_registrations')
-        .insert([{
-          registration_id: regId,
-          team_name: formData.team_name,
-          team_size: teamSize,
-          l_name: formData.l_name,
-          l_email: formData.l_email,
-          l_phone: formData.l_phone,
-          l_college: formData.l_college,
-          m2_name: formData.m2_name || null,
-          m2_email: formData.m2_email || null,
-          m2_phone: formData.m2_phone || null,
-          m2_college: formData.m2_college || null,
-          m3_name: formData.m3_name || null,
-          m3_email: formData.m3_email || null,
-          m3_phone: formData.m3_phone || null,
-          m3_college: formData.m3_college || null,
-          m4_name: formData.m4_name || null,
-          m4_email: formData.m4_email || null,
-          m4_phone: formData.m4_phone || null,
-          m4_college: formData.m4_college || null,
-          payment_ref: formData.payment_ref,
-          payment_slip_url: paymentSlipUrl,
-          status: 'pending',
-          score: 0,
-          password: hashedPassword
-        }])
+        .insert([insertData])
         .select()
         .single();
 

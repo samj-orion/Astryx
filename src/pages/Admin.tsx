@@ -68,6 +68,11 @@ const Admin = () => {
   const [isEditingTeam, setIsEditingTeam] = useState(false);
   const [editedTeam, setEditedTeam] = useState<any>(null);
   const [configError, setConfigError] = useState(false);
+  const [events, setEvents] = useState<any[]>([]);
+  const [selectedEvent, setSelectedEvent] = useState<any>(null);
+  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
+  const [isEditingEvent, setIsEditingEvent] = useState(false);
+  const [editedEvent, setEditedEvent] = useState<any>(null);
   
   const [hackathonSettings, setHackathonSettings] = useState<any>({
     event_name: 'Astryx Hackathon 2026',
@@ -104,6 +109,11 @@ const Admin = () => {
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  const switchTab = (tab: string) => {
+    setActiveTab(tab);
+    fetchData(tab);
+  };
 
   const handleScroll = () => {
     if (chatContainerRef.current && adminChatActive) {
@@ -219,6 +229,9 @@ const Admin = () => {
       } else if (tab === 'settings') {
         const { data, error } = await supabase.from('hackathon_settings').select('*').eq('id', 'current_event').single();
         if (data) setHackathonSettings(data);
+      } else if (tab === 'events') {
+        const { data } = await supabase.from('hackathon_events').select('*').order('created_at', { ascending: false });
+        setEvents(data || []);
       }
     } catch (err: any) {
       // Silent error
@@ -415,6 +428,41 @@ const Admin = () => {
       alert('Failed to send reply: ' + err.message);
     } finally {
       setIsAdminSending(false);
+    }
+  };
+
+  const handleDeleteEvent = async (id: string) => {
+    if (!confirm('Delete this event form? Registrations will remain but the form will be inaccessible.')) return;
+    try {
+      setIsLoading(true);
+      const { error } = await supabase.from('hackathon_events').delete().eq('id', id);
+      if (error) throw error;
+      fetchData('events');
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSaveEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      if (isEditingEvent) {
+        const { error } = await supabase.from('hackathon_events').update(editedEvent).eq('id', editedEvent.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('hackathon_events').insert([editedEvent]);
+        if (error) throw error;
+      }
+      setIsEventModalOpen(false);
+      fetchData('events');
+      alert('✅ Event saved!');
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -676,6 +724,7 @@ const Admin = () => {
             { id: 'apps', name: 'Applications', icon: <UserPlus size={16} /> },
             { id: 'members', name: 'Members', icon: <Users size={16} /> },
             { id: 'hackathon', name: 'Hackathon', icon: <Trophy size={16} /> },
+            { id: 'events', name: 'Events', icon: <Globe size={16} /> },
             { id: 'notifications', name: 'Broadcast', icon: <Bell size={16} /> },
             { id: 'messages', name: 'Messages', icon: <MessageSquare size={16} /> },
             { id: 'settings', name: 'Settings', icon: <Settings size={16} /> },
@@ -1515,6 +1564,101 @@ const Admin = () => {
               </div>
             </div>
           )}
+          
+          {/* EVENTS TAB */}
+          {activeTab === 'events' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center mb-6">
+                <div>
+                  <h2 className="text-xl font-bold tracking-tight uppercase font-mono tracking-tighter">// Event Manager</h2>
+                  <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">Manage multiple registration forms and events</p>
+                </div>
+                <button 
+                  onClick={() => {
+                    setEditedEvent({
+                      slug: '',
+                      title: '',
+                      description: '',
+                      banner_url: '',
+                      qr_code_url: '',
+                      registration_fee: '₹0',
+                      form_config: { team_based: true, min_size: 1, max_size: 4 },
+                      is_active: true
+                    });
+                    setIsEditingEvent(false);
+                    setIsEventModalOpen(true);
+                  }}
+                  className="px-6 py-3 bg-primary text-primary-foreground font-bold rounded-xl shadow-lg hover:shadow-primary/40 transition-all flex items-center gap-2 text-xs uppercase tracking-widest"
+                >
+                  <UserPlus size={16} /> Create New Form
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {events.map((event) => (
+                  <div key={event.id} className="bg-card border border-border rounded-2xl overflow-hidden shadow-xl group hover:border-primary/50 transition-all">
+                    {event.banner_url ? (
+                      <div className="h-32 overflow-hidden relative">
+                        <img src={event.banner_url} alt={event.title} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
+                      </div>
+                    ) : (
+                      <div className="h-32 bg-secondary flex items-center justify-center">
+                        <Globe size={32} className="text-muted-foreground" />
+                      </div>
+                    )}
+                    <div className="p-6 relative -mt-10">
+                      <div className="flex justify-between items-start mb-4">
+                        <div className={`px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-widest border ${event.is_active ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-destructive/10 border-destructive/20 text-destructive'}`}>
+                          {event.is_active ? 'Active' : 'Draft'}
+                        </div>
+                        <div className="text-[10px] font-mono text-muted-foreground">{event.slug}</div>
+                      </div>
+                      <h3 className="text-lg font-bold text-foreground mb-1">{event.title}</h3>
+                      <p className="text-xs text-muted-foreground line-clamp-2 mb-4 h-8">{event.description}</p>
+                      
+                      <div className="flex items-center justify-between pt-4 border-t border-border">
+                        <div className="text-xs font-bold text-primary">{event.registration_fee}</div>
+                        <div className="flex gap-2">
+                          <button 
+                            onClick={() => {
+                              setEditedEvent(event);
+                              setIsEditingEvent(true);
+                              setIsEventModalOpen(true);
+                            }}
+                            className="p-2 hover:bg-secondary rounded-lg transition-all text-muted-foreground hover:text-primary"
+                          >
+                            <Settings size={14} />
+                          </button>
+                          <a 
+                            href={`/hackathon-register?event=${event.slug}`} 
+                            target="_blank" 
+                            rel="noreferrer"
+                            className="p-2 hover:bg-secondary rounded-lg transition-all text-muted-foreground hover:text-primary"
+                          >
+                            <ExternalLink size={14} />
+                          </a>
+                          <button 
+                            onClick={() => handleDeleteEvent(event.id)}
+                            className="p-2 hover:bg-secondary rounded-lg transition-all text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {events.length === 0 && (
+                  <div className="col-span-full py-20 text-center border-2 border-dashed border-border rounded-3xl">
+                    <Globe size={48} className="mx-auto text-muted-foreground/30 mb-4" />
+                    <h3 className="text-lg font-bold text-muted-foreground uppercase tracking-widest font-mono">No Forms Created</h3>
+                    <p className="text-xs text-muted-foreground/60 mt-2 uppercase tracking-widest">Click the button above to create your first registration form</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
       {/* Detail Modal (Simplified for restoration) */}
       <AnimatePresence>
@@ -1936,6 +2080,167 @@ const Admin = () => {
         </div>
       )}
     </AnimatePresence>
+
+      {/* Event Form Creator Modal */}
+      <AnimatePresence>
+        {isEventModalOpen && editedEvent && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-card border border-border rounded-[2.5rem] p-10 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar"
+            >
+              <div className="flex justify-between items-start mb-8">
+                <div>
+                  <h3 className="text-2xl font-bold text-primary">{isEditingEvent ? 'Edit Event Form' : 'Create New Form'}</h3>
+                  <p className="text-xs text-muted-foreground mt-1 uppercase tracking-widest font-mono">Form Configuration Engine</p>
+                </div>
+                <button onClick={() => setIsEventModalOpen(false)} className="p-2 hover:bg-secondary rounded-full transition-all">
+                  <XCircle size={24} className="text-muted-foreground" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveEvent} className="space-y-8">
+                <div className="grid md:grid-cols-2 gap-8">
+                  <div className="space-y-6">
+                    <h4 className="text-[10px] font-mono font-bold text-primary uppercase tracking-widest border-b border-border pb-2">Basic Info</h4>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Event Title</label>
+                        <input 
+                          type="text" required
+                          className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary"
+                          value={editedEvent.title}
+                          onChange={e => setEditedEvent({...editedEvent, title: e.target.value})}
+                          placeholder="e.g. Summer Hack 2026"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">URL Slug (Unique)</label>
+                        <input 
+                          type="text" required
+                          className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm font-mono outline-none focus:border-primary"
+                          value={editedEvent.slug}
+                          onChange={e => setEditedEvent({...editedEvent, slug: e.target.value.toLowerCase().replace(/\s+/g, '-')})}
+                          placeholder="e.g. summer-hack"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Registration Fee</label>
+                        <input 
+                          type="text" required
+                          className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary"
+                          value={editedEvent.registration_fee}
+                          onChange={e => setEditedEvent({...editedEvent, registration_fee: e.target.value})}
+                          placeholder="e.g. ₹200 or Free"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <h4 className="text-[10px] font-mono font-bold text-primary uppercase tracking-widest border-b border-border pb-2">Form Logic</h4>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between p-4 bg-secondary/50 rounded-xl border border-border">
+                        <span className="text-xs font-bold uppercase font-mono tracking-tighter">Team Based?</span>
+                        <button 
+                          type="button"
+                          onClick={() => setEditedEvent({...editedEvent, form_config: {...editedEvent.form_config, team_based: !editedEvent.form_config.team_based}})}
+                          className={`px-3 py-1 rounded-lg text-[10px] font-bold ${editedEvent.form_config.team_based ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'}`}
+                        >
+                          {editedEvent.form_config.team_based ? 'YES' : 'NO'}
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Min Size</label>
+                          <input 
+                            type="number" required
+                            className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm font-mono outline-none focus:border-primary"
+                            value={editedEvent.form_config.min_size}
+                            onChange={e => setEditedEvent({...editedEvent, form_config: {...editedEvent.form_config, min_size: parseInt(e.target.value)}})}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Max Size</label>
+                          <input 
+                            type="number" required
+                            className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm font-mono outline-none focus:border-primary"
+                            value={editedEvent.form_config.max_size}
+                            onChange={e => setEditedEvent({...editedEvent, form_config: {...editedEvent.form_config, max_size: parseInt(e.target.value)}})}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between p-4 bg-secondary/50 rounded-xl border border-border">
+                        <span className="text-xs font-bold uppercase font-mono tracking-tighter">Publish Status</span>
+                        <button 
+                          type="button"
+                          onClick={() => setEditedEvent({...editedEvent, is_active: !editedEvent.is_active})}
+                          className={`px-3 py-1 rounded-lg text-[10px] font-bold ${editedEvent.is_active ? 'bg-primary text-white' : 'bg-destructive text-white'}`}
+                        >
+                          {editedEvent.is_active ? 'ACTIVE' : 'DRAFT'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Description</label>
+                  <textarea 
+                    className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-sm outline-none focus:border-primary min-h-[100px]"
+                    value={editedEvent.description}
+                    onChange={e => setEditedEvent({...editedEvent, description: e.target.value})}
+                    placeholder="Brief details about the event..."
+                  />
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-8">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">Banner Image URL</label>
+                    <input 
+                      type="text"
+                      className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary"
+                      value={editedEvent.banner_url}
+                      onChange={e => setEditedEvent({...editedEvent, banner_url: e.target.value})}
+                      placeholder="https://..."
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-mono text-muted-foreground uppercase ml-1">QR Code URL</label>
+                    <input 
+                      type="text"
+                      className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm outline-none focus:border-primary"
+                      value={editedEvent.qr_code_url}
+                      onChange={e => setEditedEvent({...editedEvent, qr_code_url: e.target.value})}
+                      placeholder="https://..."
+                    />
+                  </div>
+                </div>
+
+                <div className="flex gap-4 pt-6 border-t border-border">
+                  <button 
+                    type="submit"
+                    disabled={isLoading}
+                    className="flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl shadow-xl hover:shadow-primary/40 transition-all text-xs uppercase tracking-widest"
+                  >
+                    {isLoading ? 'Saving...' : (isEditingEvent ? 'Update Form' : 'Create Form')}
+                  </button>
+                  <button 
+                    type="button"
+                    onClick={() => setIsEventModalOpen(false)}
+                    className="px-8 py-4 bg-secondary text-foreground font-bold rounded-2xl hover:bg-border transition-all text-xs uppercase tracking-widest"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
         </section>
       </main>
     </div>
