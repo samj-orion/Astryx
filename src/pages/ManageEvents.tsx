@@ -45,6 +45,10 @@ const ManageEvents = () => {
     register_url: ''
   });
 
+  const [adminForms, setAdminForms] = useState<any[]>([]);
+  const [defaultEventName, setDefaultEventName] = useState('Default Hackathon');
+  const [isCustomUrl, setIsCustomUrl] = useState(false);
+
   useEffect(() => {
     const m = secureStorage.getItem('club_member');
     if (!m) {
@@ -53,7 +57,25 @@ const ManageEvents = () => {
     }
     setMember(m);
     checkPermission(m.member_id);
+    fetchAdminForms();
   }, [navigate]);
+
+  const fetchAdminForms = async () => {
+    try {
+      const { data } = await supabase
+        .from('hackathon_events')
+        .select('slug, title')
+        .order('created_at', { ascending: false });
+      if (data) setAdminForms(data);
+
+      const { data: settings } = await supabase
+        .from('hackathon_settings')
+        .select('event_name')
+        .eq('id', 'current_event')
+        .single();
+      if (settings) setDefaultEventName(settings.event_name);
+    } catch(e) {}
+  };
 
   const checkPermission = async (id: string) => {
     try {
@@ -79,8 +101,12 @@ const ManageEvents = () => {
         .select('*')
         .order('sort_date', { ascending: true });
       
+      if (error) throw error;
       if (data) setEvents(data);
-    } catch(e) {}
+    } catch(e: any) {
+      console.error("Load events error:", e);
+      showAlert("Failed to load events: " + e.message);
+    }
     setIsLoading(false);
   };
 
@@ -113,6 +139,12 @@ const ManageEvents = () => {
       category: ev.category,
       register_url: ev.register_url || ''
     });
+
+    // Detect if it's a known form or a custom URL
+    const isDefault = ev.register_url === '/hackathon-register';
+    const isKnownAdmin = adminForms.some(f => `/hackathon-register?event=${f.slug}` === (ev.register_url || ''));
+    setIsCustomUrl(ev.register_url && !isDefault && !isKnownAdmin);
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -303,13 +335,53 @@ const ManageEvents = () => {
                       <span className="text-[8px] font-mono font-bold text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20 uppercase tracking-widest">Linked to Hackathon Portal</span>
                     )}
                   </div>
-                  <input 
-                    type="text" 
-                    placeholder="e.g. hackathon-register or https://…"
-                    className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm font-mono"
-                    value={formData.register_url}
-                    onChange={e => setFormData({...formData, register_url: e.target.value})}
-                  />
+                  {!isCustomUrl ? (
+                    <select 
+                      className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm font-bold appearance-none cursor-pointer"
+                      value={formData.register_url}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === 'custom') {
+                          setIsCustomUrl(true);
+                        } else {
+                          setFormData({...formData, register_url: val});
+                        }
+                      }}
+                    >
+                      <option value="">-- No Registration Link --</option>
+                      <optgroup label="System Default">
+                        <option value="/hackathon-register">{defaultEventName} (Initial Form)</option>
+                      </optgroup>
+                      {adminForms.length > 0 && (
+                        <optgroup label="Admin-Created Forms">
+                          {adminForms.map(f => (
+                            <option key={f.slug} value={`/hackathon-register?event=${f.slug}`}>{f.title}</option>
+                          ))}
+                        </optgroup>
+                      )}
+                      <option value="custom">Enter Custom External URL...</option>
+                    </select>
+                  ) : (
+                    <input 
+                      type="url" 
+                      placeholder="https://google.com/forms/..."
+                      className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary transition-all text-sm font-mono"
+                      value={formData.register_url}
+                      onChange={e => setFormData({...formData, register_url: e.target.value})}
+                    />
+                  )}
+                  <div className="flex justify-between items-center px-1">
+                    <p className="text-[8px] text-muted-foreground italic">
+                      {isCustomUrl ? 'External links will open in a new tab.' : 'Linked events will use the selected registration form.'}
+                    </p>
+                    <button 
+                      type="button"
+                      onClick={() => setIsCustomUrl(!isCustomUrl)}
+                      className="text-[8px] font-bold text-primary hover:underline uppercase"
+                    >
+                      {isCustomUrl ? 'Select from List' : 'Enter Custom URL'}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex gap-4 pt-6">
