@@ -166,7 +166,7 @@ const HackathonRegister = () => {
         l_phone: formData.l_phone,
         l_college: formData.l_college,
         password: hashedPassword,
-        event_id: settings.id || null, // Link to the specific event
+        event_id: (settings.id && settings.id !== 'current_event') ? settings.id : null, // Link to the specific event (ignore 'current_event' string for UUID field)
         dynamic_data: formData, // Store everything as dynamic backup
         status: 'pending',
         score: 0
