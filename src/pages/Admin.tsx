@@ -466,12 +466,15 @@ const Admin = () => {
           .from('DATA_Astryx')
           .upload(fileName, eventBannerFile);
         
-        if (!uploadError) {
-          const { data: { publicUrl } } = supabase.storage
-            .from('DATA_Astryx')
-            .getPublicUrl(fileName);
-          finalBannerUrl = publicUrl;
+        if (uploadError) {
+          console.error("Banner upload error:", uploadError);
+          throw new Error(`Failed to upload banner: ${uploadError.message}`);
         }
+        
+        const { data: { publicUrl } } = supabase.storage
+          .from('DATA_Astryx')
+          .getPublicUrl(fileName);
+        finalBannerUrl = publicUrl;
       }
 
       // Upload QR if selected
@@ -482,12 +485,15 @@ const Admin = () => {
           .from('DATA_Astryx')
           .upload(fileName, eventQrFile);
         
-        if (!uploadError) {
-          const { data: { publicUrl } } = supabase.storage
-            .from('DATA_Astryx')
-            .getPublicUrl(fileName);
-          finalQrUrl = publicUrl;
+        if (uploadError) {
+          console.error("QR upload error:", uploadError);
+          throw new Error(`Failed to upload QR code: ${uploadError.message}`);
         }
+        
+        const { data: { publicUrl } } = supabase.storage
+          .from('DATA_Astryx')
+          .getPublicUrl(fileName);
+        finalQrUrl = publicUrl;
       }
 
       const updatedEvent = {
@@ -603,12 +609,15 @@ const Admin = () => {
           .from('DATA_Astryx')
           .upload(fileName, bannerFile);
         
-        if (!uploadError) {
-          const { data: { publicUrl } } = supabase.storage
-            .from('DATA_Astryx')
-            .getPublicUrl(fileName);
-          finalBannerUrl = publicUrl;
+        if (uploadError) {
+          console.error("Banner upload error:", uploadError);
+          throw new Error(`Failed to upload banner: ${uploadError.message}`);
         }
+        
+        const { data: { publicUrl } } = supabase.storage
+          .from('DATA_Astryx')
+          .getPublicUrl(fileName);
+        finalBannerUrl = publicUrl;
       }
 
       // Upload QR if selected
@@ -619,12 +628,15 @@ const Admin = () => {
           .from('DATA_Astryx')
           .upload(fileName, qrFile);
         
-        if (!uploadError) {
-          const { data: { publicUrl } } = supabase.storage
-            .from('DATA_Astryx')
-            .getPublicUrl(fileName);
-          finalQrUrl = publicUrl;
+        if (uploadError) {
+          console.error("QR upload error:", uploadError);
+          throw new Error(`Failed to upload QR code: ${uploadError.message}`);
         }
+        
+        const { data: { publicUrl } } = supabase.storage
+          .from('DATA_Astryx')
+          .getPublicUrl(fileName);
+        finalQrUrl = publicUrl;
       }
 
       const { error } = await supabase
