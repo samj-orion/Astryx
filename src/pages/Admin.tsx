@@ -1924,19 +1924,20 @@ const Admin = () => {
                   >
                     <Bell size={12} /> Notify Team
                   </button>
-                  <button 
-                    onClick={() => setIsTeamModalOpen(false)}
-                    className="py-3 bg-primary text-primary-foreground font-bold rounded-xl shadow-lg hover:shadow-primary/40 transition-all text-[10px] uppercase tracking-widest"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-    </div>
+                    <button 
+                      onClick={() => setIsTeamModalOpen(false)}
+                      className="py-3 bg-primary text-primary-foreground font-bold rounded-xl shadow-lg hover:shadow-primary/40 transition-all text-[10px] uppercase tracking-widest"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 };
 
