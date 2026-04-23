@@ -137,11 +137,14 @@ const HackathonRegister = () => {
   };
 
   const sendConfirmationEmail = async (regId: string, teamPass: string, leaderEmail: string, leaderName: string, teamName: string) => {
-    // 🛡️ SECURITY: Placeholders for EmailJS configuration
-    // User needs to create an account at emailjs.com and get these keys
     const SERVICE_ID = "service_7248o76"; 
     const TEMPLATE_ID = "template_97p9zxq";
     const PUBLIC_KEY = "ugD42HNtWLu3EBNep";
+
+    // 🛡️ Initialize EmailJS
+    emailjs.init(PUBLIC_KEY);
+
+    console.log("🚀 Attempting to send confirmation email to:", leaderEmail);
 
     if (SERVICE_ID.includes('placeholder')) {
       console.warn("EmailJS not configured. Skipping automated email.");
@@ -149,7 +152,7 @@ const HackathonRegister = () => {
     }
 
     try {
-      await emailjs.send(
+      const response = await emailjs.send(
         SERVICE_ID,
         TEMPLATE_ID,
         {
@@ -164,8 +167,9 @@ const HackathonRegister = () => {
         },
         PUBLIC_KEY
       );
-    } catch (error) {
-      console.error('CRITICAL: Automated email delivery failed:', error);
+      console.log('✅ EmailJS Response:', response.status, response.text);
+    } catch (error: any) {
+      console.error('❌ CRITICAL: Automated email delivery failed:', error);
     }
   };
 
