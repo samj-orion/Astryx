@@ -15,11 +15,18 @@ export const ACCOUNT_LOCKOUT_POLICY = {
   PERMANENT_LOCKOUT_MS: 365 * 24 * 60 * 60 * 1000, // 1 year (Simulation)
 };
 
-// 🛡️ SECURITY: Fingerprint helps prevent easy bypass via localStorage clear
+// 🛡️ SECURITY: Stable Fingerprint (Hardware-based + Browser Profile)
 const getFingerprint = () => {
-  const { userAgent, language, platform } = navigator;
-  const { width, height, colorDepth } = window.screen;
-  return btoa(`${userAgent}-${language}-${platform}-${width}x${height}-${colorDepth}`).slice(0, 16);
+  const { userAgent, language } = navigator;
+  const { width, height, colorDepth, pixelDepth } = window.screen;
+  // Use screen dimensions and basic UA to form a stable ID that survives simple reloads/resizes
+  const core = `${userAgent}-${language}-${width}x${height}-${colorDepth}-${pixelDepth}`;
+  let hash = 0;
+  for (let i = 0; i < core.length; i++) {
+    hash = ((hash << 5) - hash) + core.charCodeAt(i);
+    hash |= 0; // Convert to 32bit integer
+  }
+  return Math.abs(hash).toString(16);
 };
 
 export const rateLimit = {
@@ -48,8 +55,13 @@ export const rateLimit = {
   check: (key: string): { isBlocked: boolean; timeLeft: number; isPermanent: boolean; attemptsRemaining: number } => {
     const data = rateLimit.get(key);
     const isPermanent = data.attempts >= ACCOUNT_LOCKOUT_POLICY.CRITICAL_FAILED_ATTEMPTS;
-    const attemptsRemaining = Math.max(0, ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS - data.attempts);
     
+    // Calculate attempts remaining before the next temporary block
+    const attemptsRemaining = Math.max(0, ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS - (data.attempts % ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS || (data.attempts >= ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS ? ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS : 0)));
+    
+    // If they are exactly at the threshold but not yet timed out by the clock
+    const isAtThreshold = data.attempts > 0 && data.attempts % ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS === 0;
+
     if (isPermanent) {
       return { isBlocked: true, timeLeft: -1, isPermanent: true, attemptsRemaining: 0 };
     }
@@ -59,20 +71,38 @@ export const rateLimit = {
         isBlocked: true, 
         timeLeft: Math.ceil((data.blockedUntil - Date.now()) / 1000), 
         isPermanent: false,
-        attemptsRemaining
+        attemptsRemaining: 0
       };
     }
-    return { isBlocked: false, timeLeft: 0, isPermanent: false, attemptsRemaining };
+
+    // Return the actual remaining attempts before a block is triggered
+    const realRemaining = Math.max(0, ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS - (data.attempts % ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS === 0 && data.attempts > 0 ? ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS : data.attempts % ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS));
+
+    return { 
+      isBlocked: false, 
+      timeLeft: 0, 
+      isPermanent: false, 
+      attemptsRemaining: data.attempts >= ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS ? 1 : (ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS - data.attempts)
+    };
   },
 
   recordAttempt: (key: string, success: boolean) => {
     const fingerprint = getFingerprint();
     const data = rateLimit.get(key);
+    
+    // 🛡️ SECURITY: If currently blocked, do not record ANY attempt (prevent success-bypass during block)
+    if (data.blockedUntil && Date.now() < data.blockedUntil) {
+      return;
+    }
+
     data.lastAttempt = Date.now();
 
     if (success) {
-      data.attempts = 0;
-      data.blockedUntil = null;
+      // 🛡️ SECURITY: Success resets temporary blocks, but permanent lockouts remain until manual clear
+      if (data.attempts < ACCOUNT_LOCKOUT_POLICY.CRITICAL_FAILED_ATTEMPTS) {
+        data.attempts = 0;
+        data.blockedUntil = null;
+      }
     } else {
       data.attempts += 1;
       
@@ -80,8 +110,8 @@ export const rateLimit = {
         // Permanent Administrative Lockout
         data.blockedUntil = Date.now() + ACCOUNT_LOCKOUT_POLICY.PERMANENT_LOCKOUT_MS;
       } else if (data.attempts >= ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS) {
-        // Temporary Progressive Lockout
-        const multiplier = Math.pow(2, data.attempts - ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS);
+        // Temporary Progressive Lockout: 15m, 30m, 60m...
+        const multiplier = Math.pow(2, Math.max(0, data.attempts - ACCOUNT_LOCKOUT_POLICY.MAX_FAILED_ATTEMPTS));
         data.blockedUntil = Date.now() + (ACCOUNT_LOCKOUT_POLICY.TEMPORARY_LOCKOUT_MS * multiplier);
       }
     }
