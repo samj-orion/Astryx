@@ -24,9 +24,11 @@ import DOMPurify from 'dompurify';
 import { secureStorage } from '@/utils/storage';
 
 import { useSecuritySession } from '@/hooks/useSecuritySession';
+import { useTrafficGuard } from '@/hooks/useTrafficGuard';
 
 const ManageEvents = () => {
   const navigate = useNavigate();
+  const { checkTraffic } = useTrafficGuard();
   useSecuritySession(false, 'club_member', '/member-login', 'club_members');
   const [member, setMember] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
@@ -153,6 +155,8 @@ const ManageEvents = () => {
     if (!formData.title || !formData.description || !formData.date) {
       return showAlert('Please fill in all required fields.');
     }
+
+    if (!checkTraffic('manage_events')) return;
 
     setIsSaving(true);
     try {

@@ -13,9 +13,11 @@ import { supabase } from '@/integrations/supabase/client';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from '@/utils/rateLimit';
 import { secureStorage } from '@/utils/storage';
+import { useTrafficGuard } from '@/hooks/useTrafficGuard';
 
 const MemberLogin = () => {
   const navigate = useNavigate();
+  const { checkTraffic } = useTrafficGuard();
   const [memberId, setMemberId] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -29,6 +31,7 @@ const MemberLogin = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!checkTraffic('login')) return;
     setIsLoading(true);
     setError('');
 
@@ -38,7 +41,10 @@ const MemberLogin = () => {
 
       const isBlocked = rateLimit.check('member');
       if (isBlocked.isBlocked) {
-        setError(`Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`);
+        const msg = isBlocked.isPermanent 
+          ? "CRITICAL: Account permanently locked due to multiple failed authentication attempts. Contact System Administrator."
+          : `SECURITY LOCKOUT: Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`;
+        setError(msg);
         setIsLoading(false);
         return;
       }

@@ -43,7 +43,10 @@ const HackathonLogin = () => {
 
       const isBlocked = rateLimit.check('hackathon');
       if (isBlocked.isBlocked) {
-        setError(`Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`);
+        const msg = isBlocked.isPermanent 
+          ? "CRITICAL: Team account permanently locked due to multiple failed authentication attempts. Contact Hackathon Organizers."
+          : `SECURITY LOCKOUT: Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`;
+        setError(msg);
         setIsLoading(false);
         return;
       }

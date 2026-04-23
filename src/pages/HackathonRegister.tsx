@@ -22,8 +22,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { secureStorage } from '@/utils/storage';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from '@/utils/rateLimit';
+import { useTrafficGuard } from '@/hooks/useTrafficGuard';
 
 const HackathonRegister = () => {
+  const { checkTraffic } = useTrafficGuard();
   const [settings, setSettings] = useState<any>({
     event_name: 'Astryx Hackathon 2026',
     event_date: 'April 19–20, 2026',
@@ -143,6 +145,8 @@ const HackathonRegister = () => {
       setError('Please upload your payment slip.');
       return;
     }
+
+    if (!checkTraffic('hackathon_reg')) return;
 
     setIsSubmitting(true);
     setError('');

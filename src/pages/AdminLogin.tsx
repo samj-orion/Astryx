@@ -8,21 +8,39 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { Shield, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useTrafficGuard } from "@/hooks/useTrafficGuard";
+import { rateLimit } from "@/utils/rateLimit";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { checkTraffic } = useTrafficGuard();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!checkTraffic('admin_login')) return;
+
+    const isBlocked = rateLimit.check('admin_login');
+    if (isBlocked.isBlocked) {
+      const msg = isBlocked.isPermanent 
+        ? "CRITICAL: Admin account permanently locked. Contact system core for manual reset."
+        : `SECURITY LOCKOUT: Too many failed attempts. Try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`;
+      toast({ title: "Access Denied", description: msg, variant: "destructive" });
+      return;
+    }
+
     setLoading(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
+      if (error) {
+        rateLimit.recordAttempt('admin_login', false);
+        throw error;
+      }
 
+      rateLimit.recordAttempt('admin_login', true);
       // Check if user has admin role
       const { data: roles, error: roleError } = await supabase
         .from("user_roles")
