@@ -170,6 +170,7 @@ const HackathonRegister = () => {
       console.log('✅ EmailJS Response:', response.status, response.text);
     } catch (error: any) {
       console.error('❌ CRITICAL: Automated email delivery failed:', error);
+      alert('Email Error: ' + (error.text || error.message || 'Unknown error'));
     }
   };
 
@@ -199,8 +200,10 @@ const HackathonRegister = () => {
       }
 
       // 🍯 HONEYPOT & BEHAVIORAL CHECK
+      console.log("Security Check - Honeypot:", !!hpField, "Human:", humanInteraction);
       if (hpField || !humanInteraction) {
         console.warn("Security Alert: Robotic activity detected.");
+        alert("Security Warning: Interaction check failed. If you are human, please scroll or move your mouse before submitting.");
         setSuccessData({ registration_id: 'ATX-WAIT-999', team_password: 'PENDING-REVIEW' });
         return;
       }
@@ -264,11 +267,6 @@ const HackathonRegister = () => {
 
       if (sbError) throw sbError;
 
-      setSuccessData({
-        registration_id: regId,
-        team_password: teamPass
-      });
-
       // ⚡ AUTOMATION: Send confirmation email to team leader
       await sendConfirmationEmail(
         regId, 
@@ -277,6 +275,11 @@ const HackathonRegister = () => {
         formData.l_name, 
         formData.team_name
       );
+
+      setSuccessData({
+        registration_id: regId,
+        team_password: teamPass
+      });
       rateLimit.recordAttempt('hackathon_reg', false); // Count as attempt
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
