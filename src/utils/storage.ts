@@ -16,17 +16,17 @@ const getSessionSecret = () => {
   const name = "astx_sess_bind=";
   const decodedCookie = decodeURIComponent(document.cookie);
   const ca = decodedCookie.split(';');
-  for(let i = 0; i < ca.length; i++) {
+  for (let i = 0; i < ca.length; i++) {
     let c = ca[i];
     while (c.charAt(0) === ' ') c = c.substring(1);
     if (c.indexOf(name) === 0) return c.substring(name.length, c.length);
   }
-  
+
   // Generate a new secret if none exists
   const newSecret = Math.random().toString(36).substring(2) + Date.now().toString(36);
   // Set cookie with 24h expiry, SameSite=Strict for security
   const d = new Date();
-  d.setTime(d.getTime() + (24*60*60*1000));
+  d.setTime(d.getTime() + (24 * 60 * 60 * 1000));
   document.cookie = `astx_sess_bind=${newSecret};expires=${d.toUTCString()};path=/;SameSite=Strict;Secure`;
   return newSecret;
 };
@@ -59,7 +59,7 @@ export const secureStorage = {
       const dynamicKey = BASE_KEY + secret;
       const bytes = CryptoJS.AES.decrypt(encrypted, dynamicKey);
       const decryptedStr = bytes.toString(CryptoJS.enc.Utf8);
-      
+
       if (!decryptedStr) return null;
       return JSON.parse(decryptedStr);
     } catch (e) {
@@ -83,7 +83,7 @@ export const secureStorage = {
 /**
  * Message Encryption Utility (E2EE Simulation)
  */
-const MSG_KEY = 'astryx_msg_shield_v1'; 
+const MSG_KEY = 'astryx_msg_shield_v1';
 
 export const messageCrypto = {
   encrypt: (text: string) => {
