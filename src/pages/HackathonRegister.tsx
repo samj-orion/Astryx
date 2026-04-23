@@ -23,6 +23,7 @@ import { secureStorage } from '@/utils/storage';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from '@/utils/rateLimit';
 import { useTrafficGuard } from '@/hooks/useTrafficGuard';
+import emailjs from '@emailjs/browser';
 
 const HackathonRegister = () => {
   const { checkTraffic } = useTrafficGuard();
@@ -135,6 +136,39 @@ const HackathonRegister = () => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const sendConfirmationEmail = async (regId: string, teamPass: string, leaderEmail: string, leaderName: string, teamName: string) => {
+    // 🛡️ SECURITY: Placeholders for EmailJS configuration
+    // User needs to create an account at emailjs.com and get these keys
+    const SERVICE_ID = "service_7248o76"; 
+    const TEMPLATE_ID = "template_97p9zxq";
+    const PUBLIC_KEY = "ugD42HNtWLu3EBNep";
+
+    if (SERVICE_ID.includes('placeholder')) {
+      console.warn("EmailJS not configured. Skipping automated email.");
+      return;
+    }
+
+    try {
+      await emailjs.send(
+        SERVICE_ID,
+        TEMPLATE_ID,
+        {
+          to_email: leaderEmail,
+          to_name: leaderName,
+          team_name: teamName,
+          team_id: regId,
+          team_password: teamPass,
+          event_name: settings.event_name,
+          event_date: settings.event_date,
+          event_location: settings.event_location
+        },
+        PUBLIC_KEY
+      );
+    } catch (error) {
+      console.error('CRITICAL: Automated email delivery failed:', error);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!teamSize) {
@@ -230,6 +264,15 @@ const HackathonRegister = () => {
         registration_id: regId,
         team_password: teamPass
       });
+
+      // ⚡ AUTOMATION: Send confirmation email to team leader
+      await sendConfirmationEmail(
+        regId, 
+        teamPass, 
+        formData.l_email, 
+        formData.l_name, 
+        formData.team_name
+      );
       rateLimit.recordAttempt('hackathon_reg', false); // Count as attempt
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
