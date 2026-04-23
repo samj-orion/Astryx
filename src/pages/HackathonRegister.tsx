@@ -138,7 +138,7 @@ const HackathonRegister = () => {
 
   const sendConfirmationEmail = async (regId: string, teamPass: string, leaderEmail: string, leaderName: string, teamName: string) => {
     const SERVICE_ID = "service_7248o76"; 
-    const TEMPLATE_ID = "template_97p9zxq";
+    const TEMPLATE_ID = "template_zezlkv2";
     const PUBLIC_KEY = "ugD42HNtWLu3EBNep";
 
     // 🛡️ Initialize EmailJS
