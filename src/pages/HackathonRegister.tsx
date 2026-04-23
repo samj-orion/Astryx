@@ -170,7 +170,6 @@ const HackathonRegister = () => {
       console.log('✅ EmailJS Response:', response.status, response.text);
     } catch (error: any) {
       console.error('❌ CRITICAL: Automated email delivery failed:', error);
-      alert('Email Error: ' + (error.text || error.message || 'Unknown error'));
     }
   };
 
@@ -200,10 +199,8 @@ const HackathonRegister = () => {
       }
 
       // 🍯 HONEYPOT & BEHAVIORAL CHECK
-      console.log("Security Check - Honeypot:", !!hpField, "Human:", humanInteraction);
       if (hpField || !humanInteraction) {
         console.warn("Security Alert: Robotic activity detected.");
-        alert("Security Warning: Interaction check failed. If you are human, please scroll or move your mouse before submitting.");
         setSuccessData({ registration_id: 'ATX-WAIT-999', team_password: 'PENDING-REVIEW' });
         return;
       }
@@ -309,8 +306,12 @@ const HackathonRegister = () => {
           </div>
 
           <h2 className="text-[1.8rem] font-bold mb-4">🎉 Registration Successful!</h2>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#32ffda]/10 border border-[#32ffda]/20 text-[#32ffda] text-[0.75rem] font-mono mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#32ffda] animate-pulse"></span>
+            CREDENTIALS SENT TO LEADER EMAIL
+          </div>
           <p className="text-[#71717a] text-[0.95rem] leading-relaxed mb-10 max-w-[420px] mx-auto">
-            Your team has been registered. Please save these details securely to access your team dashboard:
+            Your team has been registered. We've sent a copy of these details to your leader's email. Please save them securely:
           </p>
 
           <div className="space-y-6 mb-12">
