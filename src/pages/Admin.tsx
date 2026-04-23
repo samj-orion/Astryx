@@ -247,9 +247,15 @@ const Admin = () => {
         });
         
         setPresenceData(stats);
-        setOnlineCount(Object.keys(state).length);
+        // Calculate total count from the processed stats for accuracy
+        const total = stats.admins + stats.members + stats.teams + stats.visitors;
+        setOnlineCount(total);
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Presence channel connected');
+        }
+      });
 
     return () => {
       supabase.removeChannel(channel);

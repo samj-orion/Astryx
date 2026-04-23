@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
-import React, { useEffect, Suspense, lazy } from "react";
+import React, { useEffect, useState, Suspense, lazy } from "react";
 import { Loader2 } from "lucide-react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { supabase } from "@/integrations/supabase/client";
@@ -94,51 +94,87 @@ const App = () => {
     };
   }, []);
 
-  // ⚡ REAL-TIME: User Presence Tracking
+// ⚡ REAL-TIME: User Presence Tracking Component
+const PresenceTracker = () => {
+  const location = useLocation();
+  const [authTrigger, setAuthTrigger] = useState(0);
+
+  // Listen for Supabase Auth changes and poll for bypass session changes
   useEffect(() => {
-    const trackPresence = async () => {
-      // 🛡️ SECURITY: Connection Guard
-      const url = import.meta.env.VITE_SUPABASE_URL;
-      const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
-      if (!url || !key || url.includes('placeholder')) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+      setAuthTrigger(prev => prev + 1);
+    });
+    
+    // Poll for bypass session changes (since they don't trigger events)
+    const interval = setInterval(() => {
+      setAuthTrigger(prev => prev + 1);
+    }, 5000); // Check every 5s for snappy updates
 
-      // Determine user identity for presence
-      const admin = secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token');
-      const member = secureStorage.getItem('club_member');
-      const team = secureStorage.getItem('hackathon_team');
-      
-      let userType = 'visitor';
-      let userId = 'anon-' + Math.random().toString(36).substr(2, 5);
+    return () => {
+      subscription.unsubscribe();
+      clearInterval(interval);
+    };
+  }, []);
 
-      if (admin) { userType = 'admin'; userId = 'admin-' + admin.id; }
-      else if (member) { userType = 'member'; userId = member.member_id; }
-      else if (team) { userType = 'team'; userId = team.registration_id; }
+  useEffect(() => {
+    // 🛡️ SECURITY: Connection Guard
+    const url = import.meta.env.VITE_SUPABASE_URL;
+    const key = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key || url.includes('placeholder')) return;
 
-      const channel = supabase.channel('online-users', {
-        config: { presence: { key: userId } }
-      });
+    // Determine user identity for presence
+    const admin = secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token');
+    const member = secureStorage.getItem('club_member');
+    const team = secureStorage.getItem('hackathon_team');
+    
+    let userType = 'visitor';
+    // Use a truly unique ID for each connection to ensure accurate counts
+    const connectionId = Math.random().toString(36).substring(2, 9);
+    let userId = 'anon-' + connectionId;
 
-      channel
-        .on('presence', { event: 'sync' }, () => {
-          // Sync handler (optional for App.tsx)
-        })
-        .subscribe(async (status) => {
-          if (status === 'SUBSCRIBED') {
+    if (admin) { 
+      userType = 'admin'; 
+      userId = 'admin-' + (admin.id || 'session') + '-' + connectionId; 
+    } else if (member) { 
+      userType = 'member'; 
+      userId = 'member-' + member.member_id + '-' + connectionId; 
+    } else if (team) { 
+      userType = 'team'; 
+      userId = 'team-' + team.registration_id + '-' + connectionId; 
+    }
+
+    const channel = supabase.channel('online-users', {
+      config: { presence: { key: userId } }
+    });
+
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        // Global sync handler could go here if needed
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          try {
             await channel.track({
               user_type: userType,
               online_at: new Date().toISOString(),
-              screen: window.location.pathname
+              screen: location.pathname,
+              connection_id: connectionId
             });
+          } catch (err) {
+            console.error("Presence tracking failed:", err);
           }
-        });
+        }
+      });
 
-      return () => {
-        supabase.removeChannel(channel);
-      };
+    return () => {
+      supabase.removeChannel(channel);
     };
+  }, [location.pathname, authTrigger]);
 
-    trackPresence();
-  }, []);
+  return null;
+};
+
+
 
   return (
     <ErrorBoundary>
@@ -147,6 +183,7 @@ const App = () => {
           <Toaster />
           <Sonner />
           <Router>
+            <PresenceTracker />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<Index />} />
