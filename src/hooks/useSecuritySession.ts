@@ -37,8 +37,10 @@ export const useSecuritySession = (
     const sessionData = secureStorage.getItem(sessionKey);
     if (!sessionData) return;
 
-    // 🛡️ SECURITY: Bind Session to User Context (Fingerprint)
-    const currentFingerprint = btoa(navigator.userAgent + navigator.language).slice(0, 16);
+    // 🛡️ SECURITY: Bind Session to User Context (Fingerprint + Session Secret)
+    const sessionSecret = document.cookie.split('; ').find(row => row.startsWith('astx_sess_bind='))?.split('=')[1] || '';
+    const currentFingerprint = btoa(navigator.userAgent + navigator.language + sessionSecret).slice(0, 24);
+    
     if (sessionData.fingerprint && sessionData.fingerprint !== currentFingerprint) {
       console.error('CRITICAL: Session Hijacking Attempt Detected. Binding Mismatch.');
       logout();

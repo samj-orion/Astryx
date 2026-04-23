@@ -72,7 +72,10 @@ const MemberLogin = () => {
 
       // Success!
       rateLimit.recordAttempt('member', true);
-      const fingerprint = btoa(navigator.userAgent + navigator.language).slice(0, 16);
+      
+      // Get the session secret from cookie (it's automatically created by secureStorage if missing)
+      const sessionSecret = document.cookie.split('; ').find(row => row.startsWith('astx_sess_bind='))?.split('=')[1] || '';
+      const fingerprint = btoa(navigator.userAgent + navigator.language + sessionSecret).slice(0, 24);
       
       // Sanitize member object before storing
       const sanitizedMember = {

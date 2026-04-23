@@ -51,7 +51,10 @@ const HackathonLogin = () => {
       if (sbError) throw sbError;
 
       if (data && bcrypt.compareSync(password, data.password || '')) {
-        const fingerprint = btoa(navigator.userAgent + navigator.language).slice(0, 16);
+        // Get the session secret from cookie (it's automatically created by secureStorage if missing)
+        const sessionSecret = document.cookie.split('; ').find(row => row.startsWith('astx_sess_bind='))?.split('=')[1] || '';
+        const fingerprint = btoa(navigator.userAgent + navigator.language + sessionSecret).slice(0, 24);
+
         // Sanitize data before storing
         const sanitizedTeam = {
           registration_id: data.registration_id,
