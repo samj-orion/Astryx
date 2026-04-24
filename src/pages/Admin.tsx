@@ -599,7 +599,8 @@ const Admin = () => {
       if (loginData.username.trim() === 'admin' && isMatch) {
         rateLimit.recordAttempt('admin', true);
         await logSecurityEvent('login_success', 'low', 'admin-bypass');
-        const fingerprint = btoa(navigator.userAgent + navigator.language).slice(0, 16);
+        const sessionSecret = document.cookie.split('; ').find(row => row.startsWith('astx_sess_bind='))?.split('=')[1] || '';
+        const fingerprint = btoa(navigator.userAgent + navigator.language + sessionSecret).slice(0, 24);
         setIsAuthenticated(true);
         secureStorage.setItem('sb-hoaczwxlinmwlylncfur-auth-token', { 
           id: 'admin_session', 
@@ -639,7 +640,8 @@ const Admin = () => {
           setLoginError("Access Denied: You do not have administrator privileges.");
         } else {
           rateLimit.recordAttempt('admin', true);
-          const fingerprint = btoa(navigator.userAgent + navigator.language).slice(0, 16);
+          const sessionSecret = document.cookie.split('; ').find(row => row.startsWith('astx_sess_bind='))?.split('=')[1] || '';
+        const fingerprint = btoa(navigator.userAgent + navigator.language + sessionSecret).slice(0, 24);
           setIsAuthenticated(true);
           secureStorage.setItem('sb-hoaczwxlinmwlylncfur-auth-token', { 
             id: authData.user.id, 

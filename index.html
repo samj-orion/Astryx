@@ -8,6 +8,12 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self' 'unsafe-eval' https://unpkg.com https://*.supabase.co https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://api.qrserver.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.emailjs.com https://va.vercel-scripts.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <script>
+    window.onerror = function(msg, url, line, col, error) {
+      alert("DIAGNOSTIC ERROR: " + msg + "\nAt: " + url + ":" + line);
+      return false;
+    };
+  </script>
   <title>Astryx — Technical Club</title>
   <meta name="description"
     content="Astryx is a community-driven technical club. Build, learn, innovate, and connect with passionate developers." />
