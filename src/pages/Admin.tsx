@@ -57,10 +57,8 @@ const Admin = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [loginData, setLoginData] = useState({ username: '', password: '' });
   const [loginError, setLoginError] = useState('');
-  const [onlineCount, setOnlineCount] = useState(0);
-  const [presenceData, setPresenceData] = useState<any>({ admins: 0, members: 0, teams: 0, visitors: 0 });
-
-  // Data states
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token'));
+  const [activeTab, setActiveTab] = useState('apps');
   const [applications, setApplications] = useState<any[]>([]);
   const [members, setMembers] = useState<any[]>([]);
   const [hackathonTeams, setHackathonTeams] = useState<any[]>([]);
@@ -230,36 +228,8 @@ const Admin = () => {
       )
       .subscribe();
 
-    // ⚡ REAL-TIME: User Presence Monitoring
-    const presenceChannel = supabase.channel('online-users-admin');
-    
-    presenceChannel
-      .on('presence', { event: 'sync' }, () => {
-        const state = presenceChannel.presenceState();
-        const stats = { admins: 0, members: 0, teams: 0, visitors: 0 };
-        
-        Object.values(state).forEach((presences: any) => {
-          presences.forEach((p: any) => {
-            if (p.user_type === 'admin') stats.admins++;
-            else if (p.user_type === 'member') stats.members++;
-            else if (p.user_type === 'team') stats.teams++;
-            else stats.visitors++;
-          });
-        });
-        
-        setPresenceData(stats);
-        const total = stats.admins + stats.members + stats.teams + stats.visitors;
-        setOnlineCount(total);
-      })
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          console.log('Admin presence monitor live');
-        }
-      });
-
     return () => {
       supabase.removeChannel(channel);
-      supabase.removeChannel(presenceChannel);
     };
   }, []);
 
@@ -872,20 +842,7 @@ const Admin = () => {
         <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
           
           {/* Stats Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-6 mb-10">
-            {/* Live Presence Indicator */}
-            <div className="bg-primary/5 border border-primary/20 p-6 rounded-[2rem] flex flex-col items-center justify-center text-center shadow-[0_0_30px_rgba(var(--primary-rgb),0.05)] relative overflow-hidden group">
-              <div className="absolute top-2 right-4 flex items-center gap-1.5">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_#22c55e]" />
-                <span className="text-[9px] font-bold text-green-500 font-mono uppercase tracking-tighter">Live</span>
-              </div>
-              <div className="text-[10px] font-mono font-bold text-primary uppercase tracking-[0.2em] mb-2 opacity-60">Online Now</div>
-              <div className="text-4xl font-black tracking-tighter text-primary mb-2 group-hover:scale-110 transition-transform">{onlineCount}</div>
-              <div className="flex gap-2 text-[8px] font-mono font-bold uppercase opacity-40">
-                <span>{presenceData.admins}A</span> • <span>{presenceData.members}M</span> • <span>{presenceData.teams}T</span> • <span>{presenceData.visitors}V</span>
-              </div>
-            </div>
-
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mb-10">
             <div className="bg-card border border-border p-6 rounded-[2rem] flex flex-col items-center justify-center text-center group hover:border-primary/40 transition-all">
               <div className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest mb-2">Applicants</div>
               <div className="text-3xl font-black tracking-tight">{applications.length}</div>

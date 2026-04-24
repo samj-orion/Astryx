@@ -38,81 +38,6 @@ const PageLoader = () => (
 
 const queryClient = new QueryClient();
 
-// ⚡ REAL-TIME: User Presence Tracking Component
-const PresenceTracker = () => {
-  const location = useLocation();
-  const [authTrigger, setAuthTrigger] = useState(0);
-
-  // Listen for Supabase Auth changes and poll for bypass session changes
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
-      setAuthTrigger(prev => prev + 1);
-    });
-    
-    // Poll for bypass session changes (since they don't trigger events)
-    const interval = setInterval(() => {
-      setAuthTrigger(prev => prev + 1);
-    }, 5000);
-
-    return () => {
-      subscription?.unsubscribe();
-      clearInterval(interval);
-    };
-  }, []);
-
-  useEffect(() => {
-    const url = import.meta.env.VITE_SUPABASE_URL;
-    const key = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-    if (!url || !key || url.includes('placeholder')) return;
-
-    // Determine user identity for presence
-    const admin = secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token');
-    const member = secureStorage.getItem('club_member');
-    const team = secureStorage.getItem('hackathon_team');
-    
-    let userType = 'visitor';
-    const connectionId = Math.random().toString(36).substring(2, 9);
-    let userId = 'anon-' + connectionId;
-
-    if (admin && typeof admin === 'object') { 
-      userType = 'admin'; 
-      userId = 'admin-' + (admin.id || 'session') + '-' + connectionId; 
-    } else if (member && typeof member === 'object') { 
-      userType = 'member'; 
-      userId = 'member-' + (member.member_id || 'unknown') + '-' + connectionId; 
-    } else if (team && typeof team === 'object') { 
-      userType = 'team'; 
-      userId = 'team-' + (team.registration_id || 'unknown') + '-' + connectionId; 
-    }
-
-    const channel = supabase.channel('online-users-global', {
-      config: { presence: { key: userId } }
-    });
-
-    channel
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          try {
-            await channel.track({
-              user_type: userType,
-              online_at: new Date().toISOString(),
-              screen: location.pathname,
-              connection_id: connectionId
-            });
-          } catch (err) {
-            console.warn("Presence track skipped");
-          }
-        }
-      });
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [location.pathname, authTrigger]);
-
-  return null;
-};
-
 const App = () => {
   useEffect(() => {
     // 🛡️ Anti-Inspect Deterrents
@@ -150,7 +75,6 @@ const App = () => {
           <Toaster />
           <Sonner />
           <Router>
-            <PresenceTracker />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<Index />} />
