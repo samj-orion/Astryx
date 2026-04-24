@@ -231,7 +231,8 @@ const Admin = () => {
       .subscribe();
 
     // ⚡ REAL-TIME: User Presence Monitoring
-    const presenceChannel = supabase.channel('online-users');
+    const presenceChannel = supabase.channel('online-users-admin');
+    
     presenceChannel
       .on('presence', { event: 'sync' }, () => {
         const state = presenceChannel.presenceState();
@@ -247,13 +248,12 @@ const Admin = () => {
         });
         
         setPresenceData(stats);
-        // Calculate total count from the processed stats for accuracy
         const total = stats.admins + stats.members + stats.teams + stats.visitors;
         setOnlineCount(total);
       })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
-          console.log('Presence channel connected');
+          console.log('Admin presence monitor live');
         }
       });
 

@@ -85,7 +85,7 @@ const PresenceTracker = () => {
       userId = 'team-' + (team.registration_id || 'unknown') + '-' + connectionId; 
     }
 
-    const channel = supabase.channel('online-users', {
+    const channel = supabase.channel('online-users-global', {
       config: { presence: { key: userId } }
     });
 
