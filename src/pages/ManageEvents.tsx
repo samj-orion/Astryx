@@ -99,9 +99,9 @@ const ManageEvents = () => {
     setIsLoading(true);
     try {
       const { data, error } = await supabase
-        .from('events')
+        .from('hackathon_events')
         .select('*')
-        .order('sort_date', { ascending: true });
+        .order('created_at', { ascending: false });
       
       if (error) throw error;
       if (data) setEvents(data);
@@ -135,10 +135,10 @@ const ManageEvents = () => {
     setFormData({
       title: ev.title,
       description: ev.description,
-      date: ev.date,
+      date: ev.event_date || ev.date || '',
       sort_date: ev.sort_date || new Date().toISOString().split('T')[0],
-      location: ev.location || '',
-      category: ev.category,
+      location: ev.event_location || ev.location || '',
+      category: ev.category || 'Hackathon',
       register_url: ev.register_url || ''
     });
 
@@ -160,26 +160,26 @@ const ManageEvents = () => {
 
     setIsSaving(true);
     try {
-      const eventData = {
+      const slug = formData.title.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
+
+      const eventData: any = {
         title: formData.title,
         description: DOMPurify.sanitize(formData.description),
-        date: formData.date,
-        sort_date: formData.sort_date,
-        location: formData.location,
-        category: formData.category,
-        register_url: formData.register_url
+        event_date: formData.date,
+        event_location: formData.location,
+        slug: slug
       };
 
       let error;
       if (editingId) {
         const { error: err } = await supabase
-          .from('events')
+          .from('hackathon_events')
           .update(eventData)
           .eq('id', editingId);
         error = err;
       } else {
         const { error: err } = await supabase
-          .from('events')
+          .from('hackathon_events')
           .insert([eventData]);
         error = err;
       }
@@ -200,7 +200,7 @@ const ManageEvents = () => {
     if (!confirm('Delete this event? This cannot be undone.')) return;
     try {
       const { error } = await supabase
-        .from('events')
+        .from('hackathon_events')
         .delete()
         .eq('id', id);
       
@@ -443,8 +443,8 @@ const ManageEvents = () => {
                         </span>
                       </div>
                       <div className="space-y-1.5 text-[10px] font-mono text-muted-foreground mb-4">
-                        <div className="flex items-center gap-2"><Calendar size={10} /> {ev.date}</div>
-                        <div className="flex items-center gap-2"><MapPin size={10} /> {ev.location || 'TBA'}</div>
+                        <div className="flex items-center gap-2"><Calendar size={10} /> {ev.event_date || ev.date}</div>
+                        <div className="flex items-center gap-2"><MapPin size={10} /> {ev.event_location || ev.location || 'TBA'}</div>
                       </div>
                       <div className="flex gap-2 pt-3 border-t border-border/50">
                         <button onClick={() => handleEdit(ev)} className="flex-1 py-2 rounded-lg bg-secondary border border-border text-[10px] font-bold uppercase hover:text-primary hover:border-primary transition-all flex items-center justify-center gap-1.5">
