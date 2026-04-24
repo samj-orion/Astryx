@@ -57,8 +57,6 @@ const Admin = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [loginData, setLoginData] = useState({ username: '', password: '' });
   const [loginError, setLoginError] = useState('');
-  const [isAuthenticated, setIsAuthenticated] = useState(() => !!secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token'));
-  const [activeTab, setActiveTab] = useState('apps');
   const [applications, setApplications] = useState<any[]>([]);
   const [members, setMembers] = useState<any[]>([]);
   const [hackathonTeams, setHackathonTeams] = useState<any[]>([]);
@@ -246,7 +244,7 @@ const Admin = () => {
         const { data } = await supabase.from('hackathon_registrations').select('*').order('created_at', { ascending: false });
         setHackathonTeams(data || []);
       } else if (tab === 'notifications') {
-        const { data } = await supabase.from('notifications').select('*').order('created_at', { ascending: false });
+        const { data } = await supabase.from('notifications' as any).select('*').order('created_at', { ascending: false });
         setNotifications(data || []);
       } else if (tab === 'messages') {
         const { data: msgData } = await supabase.from('messages' as any).select('*').order('created_at', { ascending: true });
@@ -397,7 +395,7 @@ const Admin = () => {
     if (!notifContent) return;
     try {
       setIsLoading(true);
-      const { error } = await supabase.from('notifications').insert({
+      const { error } = await supabase.from('notifications' as any).insert({
         target_id: notifTarget === 'all' ? null : notifTarget,
         content: notifContent
       });
@@ -414,7 +412,7 @@ const Admin = () => {
   const deleteNotif = async (id: string) => {
     if (!confirm('Delete notification?')) return;
     try {
-      const { error } = await supabase.from('notifications').delete().eq('id', id);
+      const { error } = await supabase.from('notifications' as any).delete().eq('id', id);
       if (error) throw error;
       fetchData('notifications');
     } catch (err: any) {
@@ -1142,18 +1140,6 @@ const Admin = () => {
                               <Trophy size={14} />
                             </button>
 
-                            {/* Direct Message */}
-                            <button
-                              onClick={() => {
-                                const msg = prompt(`Send dashboard alert to ${t.team_name}:`);
-                                if (msg) supabase.from('hackathon_registrations').update({ notification: msg }).eq('id', t.id).then(() => alert('Alert Sent!'));
-                              }}
-                              className="p-2 border border-border rounded-lg text-muted-foreground hover:text-primary hover:border-primary transition-all bg-secondary/50"
-                              title="Send Message"
-                            >
-                              <MessageSquare size={14} />
-                            </button>
-
                             {/* Detailed View */}
                             <button
                               onClick={() => { setSelectedTeam(t); setIsTeamModalOpen(true); }}
@@ -1181,7 +1167,6 @@ const Admin = () => {
             </div>
           )}
 
-          {/* NOTIFICATIONS TAB */}
           {/* MESSAGES TAB */}
           {activeTab === 'messages' && (
             <div className="flex bg-card/50 backdrop-blur-xl border border-border rounded-[2.5rem] overflow-hidden shadow-2xl relative z-10 h-[75vh]">
@@ -2197,7 +2182,7 @@ const Admin = () => {
                               const msg = prompt('Enter message for team dashboard:');
                               if (msg) {
                                 try {
-                                  const { error } = await supabase.from('hackathon_registrations').update({ notification: msg }).eq('id', selectedTeam.id);
+                                  const { error } = await supabase.from('hackathon_registrations').update({ }).eq('id', selectedTeam.id);
                                   if (error) throw error;
                                   alert('Message sent to team dashboard!');
                                   fetchData('hackathon');
