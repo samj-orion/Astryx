@@ -25,6 +25,7 @@ export interface Database {
           status: string
           why_join: string
           year: string
+          dob: string | null
         }
         Insert: {
           branch: string
@@ -41,6 +42,7 @@ export interface Database {
           status?: string
           why_join: string
           year: string
+          dob?: string | null
         }
         Update: {
           branch?: string
@@ -57,6 +59,7 @@ export interface Database {
           status?: string
           why_join?: string
           year?: string
+          dob?: string | null
         }
         Relationships: []
       }
@@ -70,6 +73,15 @@ export interface Database {
           name: string
           password_hash: string
           role: string
+          category: string | null
+          domain: string | null
+          github_url: string | null
+          linkedin_url: string | null
+          image_url: string | null
+          bio: string | null
+          experience: string | null
+          projects: string | null
+          current_project: string | null
         }
         Insert: {
           can_manage_events?: boolean | null
@@ -79,7 +91,16 @@ export interface Database {
           member_id: string
           name: string
           password_hash: string
-          role?: string
+          role: string
+          category?: string | null
+          domain?: string | null
+          github_url?: string | null
+          linkedin_url?: string | null
+          image_url?: string | null
+          bio?: string | null
+          experience?: string | null
+          projects?: string | null
+          current_project?: string | null
         }
         Update: {
           can_manage_events?: boolean | null
@@ -90,6 +111,15 @@ export interface Database {
           name?: string
           password_hash?: string
           role?: string
+          category?: string | null
+          domain?: string | null
+          github_url?: string | null
+          linkedin_url?: string | null
+          image_url?: string | null
+          bio?: string | null
+          experience?: string | null
+          projects?: string | null
+          current_project?: string | null
         }
         Relationships: []
       }
@@ -319,6 +349,155 @@ export interface Database {
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
+          }
+        ]
+      }
+      posts: {
+        Row: {
+          id: string
+          created_at: string
+          title: string
+          content: string
+          author_id: string | null
+          author_name: string | null
+          summary: string | null
+          image_url: string | null
+          tags: string[] | null
+          status: string
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          title: string
+          content: string
+          author_id?: string | null
+          author_name?: string | null
+          summary?: string | null
+          image_url?: string | null
+          tags?: string[] | null
+          status?: string
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          title?: string
+          content?: string
+          author_id?: string | null
+          author_name?: string | null
+          summary?: string | null
+          image_url?: string | null
+          tags?: string[] | null
+          status?: string
+        }
+        Relationships: []
+      }
+      events: {
+        Row: {
+          id: string
+          title: string
+          description: string | null
+          date: string | null
+          location: string | null
+          category: string | null
+          image_url: string | null
+          sort_date: string | null
+        }
+        Insert: {
+          id?: string
+          title: string
+          description?: string | null
+          date?: string | null
+          location?: string | null
+          category?: string | null
+          image_url?: string | null
+          sort_date?: string | null
+        }
+        Update: {
+          id?: string
+          title?: string
+          description?: string | null
+          date?: string | null
+          location?: string | null
+          category?: string | null
+          image_url?: string | null
+          sort_date?: string | null
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          id: string
+          created_at: string
+          target_id: string | null
+          content: string
+          is_read: boolean
+          type: string | null
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          target_id?: string | null
+          content: string
+          is_read?: boolean
+          type?: string | null
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          target_id?: string | null
+          content?: string
+          is_read?: boolean
+          type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "club_members"
+            referencedColumns: ["member_id"]
+          }
+        ]
+      }
+      messages: {
+        Row: {
+          id: string
+          created_at: string
+          sender_id: string
+          receiver_id: string
+          content: string
+          is_read: boolean
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          sender_id: string
+          receiver_id: string
+          content: string
+          is_read?: boolean
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          sender_id?: string
+          receiver_id?: string
+          content?: string
+          is_read?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "club_members"
+            referencedColumns: ["member_id"]
+          },
+          {
+            foreignKeyName: "messages_receiver_id_fkey"
+            columns: ["receiver_id"]
+            isOneToOne: false
+            referencedRelation: "club_members"
+            referencedColumns: ["member_id"]
           }
         ]
       }

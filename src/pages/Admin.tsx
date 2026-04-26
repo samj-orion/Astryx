@@ -435,7 +435,31 @@ const Admin = () => {
   };
 
   const broadcastToHackathon = async () => {
-    // ...
+    const message = prompt('Enter message to broadcast to all hackathon teams:');
+    if (message === null) return; // User cancelled
+
+    if (message.trim() === '') {
+      if (!confirm('You are about to clear the broadcast message for all teams. Continue?')) return;
+    } else {
+      if (!confirm(`Are you sure you want to broadcast this message to all ${hackathonTeams.length} teams?`)) return;
+    }
+
+    setIsLoading(true);
+    try {
+      // 🛡️ SECURITY: Update all rows in hackathon_registrations
+      const { error } = await supabase
+        .from('hackathon_registrations' as any)
+        .update({ notification: message.trim() || null })
+        .not('id', 'is', null);
+
+      if (error) throw error;
+      alert(message.trim() ? '✅ Broadcast sent successfully to all teams!' : '✅ Broadcast cleared for all teams!');
+      fetchData('hackathon');
+    } catch (err: any) {
+      alert('Error broadcasting message: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const sendAdminReply = async (e: React.FormEvent) => {
@@ -2251,7 +2275,7 @@ const Admin = () => {
                               const msg = prompt('Enter message for team dashboard:');
                               if (msg) {
                                 try {
-                                  const { error } = await supabase.from('hackathon_registrations').update({ }).eq('id', selectedTeam.id);
+                                  const { error } = await supabase.from('hackathon_registrations' as any).update({ notification: msg }).eq('id', selectedTeam.id);
                                   if (error) throw error;
                                   alert('Message sent to team dashboard!');
                                   fetchData('hackathon');

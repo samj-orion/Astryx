@@ -23,6 +23,8 @@ const HackathonRegister = lazy(() => import("./pages/HackathonRegister"));
 const Attendance = lazy(() => import("./pages/Attendance"));
 const ManageEvents = lazy(() => import("./pages/ManageEvents"));
 const WriteBlog = lazy(() => import("./pages/WriteBlog"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const Members = lazy(() => import("./pages/Members"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Premium Loading Component
@@ -88,6 +90,8 @@ const App = () => {
                 <Route path="/attendance" element={<Attendance />} />
                 <Route path="/manage-events" element={<ManageEvents />} />
                 <Route path="/write-blog" element={<WriteBlog />} />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/members" element={<Members />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

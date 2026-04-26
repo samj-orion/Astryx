@@ -125,7 +125,7 @@ const Index = () => {
         .order('created_at', { ascending: false });
       
       if (error) throw error;
-      setPosts(data || []);
+      setPosts((data as any) || []);
     } catch (e) {
       // Silent
     } finally {
@@ -142,7 +142,7 @@ const Index = () => {
         .order('sort_date', { ascending: true });
       
       if (error) throw error;
-      setEvents(data || []);
+      setEvents((data as any) || []);
     } catch (e) {
       // Silent
     } finally {
@@ -165,6 +165,8 @@ const Index = () => {
             <a href="#about" className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">About</a>
             <a href="#events" className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Events</a>
             <a href="#blog" className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Blog</a>
+            <Link to="/members" className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Members</Link>
+            <Link to="/gallery" className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Gallery</Link>
             <Link to="/join" className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Join</Link>
             <Link to="/hackathon-login" className="px-4 py-1.5 text-xs font-semibold border border-border rounded-md hover:border-primary/50 transition-colors">Team Login</Link>
             <Link to="/member-login" className="px-4 py-1.5 text-xs font-semibold bg-primary text-primary-foreground rounded-md shadow-[0_0_15px_rgba(175,85,50,0.4)] hover:shadow-[0_0_25px_rgba(175,85,50,0.6)] transition-all">Member Login</Link>
@@ -188,6 +190,8 @@ const Index = () => {
                 <a href="#about" onClick={toggleMenu} className="py-2 text-muted-foreground hover:text-primary">About</a>
                 <a href="#events" onClick={toggleMenu} className="py-2 text-muted-foreground hover:text-primary">Events</a>
                 <a href="#blog" onClick={toggleMenu} className="py-2 text-muted-foreground hover:text-primary">Blog</a>
+                <Link to="/members" onClick={toggleMenu} className="py-2 text-muted-foreground hover:text-primary">Members</Link>
+                <Link to="/gallery" onClick={toggleMenu} className="py-2 text-muted-foreground hover:text-primary">Gallery</Link>
                 <Link to="/join" onClick={toggleMenu} className="py-2 text-muted-foreground hover:text-primary">Join Club</Link>
                 <Link to="/hackathon-login" onClick={toggleMenu} className="mt-2 py-2 text-center border border-border rounded-md">Team Login</Link>
                 <Link to="/member-login" onClick={toggleMenu} className="py-2 text-center bg-primary text-primary-foreground rounded-md shadow-lg">Member Login</Link>
