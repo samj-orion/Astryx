@@ -38,6 +38,8 @@ type Registration = {
   m4_present: boolean | null;
   status: string;
   created_at: string;
+  problem_statement?: string;
+  project_link?: string;
 };
 
 interface ClubMember {
@@ -501,11 +503,44 @@ const AdminPanel = () => {
             <DialogTitle className="text-primary font-mono">{selected?.team_name}</DialogTitle>
           </DialogHeader>
           {selected && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <MemberDetail label="👑 Team Leader" name={selected.l_name} email={selected.l_email} phone={selected.l_phone} college={selected.l_college} />
-              <MemberDetail label="Member 2" name={selected.m2_name} email={selected.m2_email} phone={selected.m2_phone} college={selected.m2_college} />
-              <MemberDetail label="Member 3" name={selected.m3_name} email={selected.m3_email} phone={selected.m3_phone} college={selected.m3_college} />
-              <MemberDetail label="Member 4" name={selected.m4_name} email={selected.m4_email} phone={selected.m4_phone} college={selected.m4_college} />
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <MemberDetail label="👑 Team Leader" name={selected.l_name} email={selected.l_email} phone={selected.l_phone} college={selected.l_college} />
+                <MemberDetail label="Member 2" name={selected.m2_name} email={selected.m2_email} phone={selected.m2_phone} college={selected.m2_college} />
+                <MemberDetail label="Member 3" name={selected.m3_name} email={selected.m3_email} phone={selected.m3_phone} college={selected.m3_college} />
+                <MemberDetail label="Member 4" name={selected.m4_name} email={selected.m4_email} phone={selected.m4_phone} college={selected.m4_college} />
+              </div>
+
+              <div className="space-y-4 pt-4 border-t border-border/50">
+                <div className="space-y-2">
+                  <p className="text-xs font-bold font-mono text-primary uppercase tracking-widest flex items-center gap-2">
+                    <PenTool size={12} /> Problem Statement
+                  </p>
+                  <p className="text-sm leading-relaxed p-4 bg-secondary/50 rounded-xl border border-border/50 whitespace-pre-wrap">
+                    {selected.problem_statement || "No problem statement submitted yet."}
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-bold font-mono text-primary uppercase tracking-widest flex items-center gap-2">
+                    <GithubIcon size={12} /> Project Link
+                  </p>
+                  {selected.project_link ? (
+                    <a
+                      href={selected.project_link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 text-sm text-primary hover:underline bg-primary/5 p-3 rounded-lg border border-primary/20 w-full"
+                    >
+                      <Eye size={14} /> {selected.project_link}
+                    </a>
+                  ) : (
+                    <p className="text-sm text-muted-foreground italic p-4 bg-secondary/50 rounded-xl border border-border/50">
+                      No link provided.
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           )}
         </DialogContent>

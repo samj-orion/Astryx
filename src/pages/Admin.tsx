@@ -1020,7 +1020,12 @@ const Admin = () => {
                       <tr key={t.id} className="hover:bg-primary/5 transition-colors">
                         <td className="px-6 py-4">
                           <div className="font-mono text-primary text-xs font-bold">{t.registration_id}</div>
-                          <div className="font-bold text-sm">{t.team_name}</div>
+                          <div className="font-bold text-sm flex items-center gap-2">
+                            {t.team_name}
+                            {t.project_link && (
+                              <span className="flex h-2 w-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" title="Project Submitted" />
+                            )}
+                          </div>
                         </td>
                         <td className="px-6 py-4">
                           <div className="text-xs font-bold">{t.l_name}</div>
@@ -2085,6 +2090,70 @@ const Admin = () => {
                             </div>
                           )}
                         </div>
+                    </div>
+                    </div>
+                  </div>
+
+                  {/* Project Submission Section */}
+                  <div className="space-y-6 pt-6 border-t border-border mb-10">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary mb-3">Project Submission</h4>
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="p-5 rounded-2xl bg-secondary/50 border border-border hover:border-primary/30 transition-all">
+                        <div className="flex items-center gap-2 mb-3">
+                          <FileText size={14} className="text-primary" />
+                          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">Problem Statement</div>
+                        </div>
+                        {isEditingTeam ? (
+                          <textarea
+                            className="w-full bg-background border border-border rounded-xl px-4 py-3 text-xs min-h-[120px] outline-none focus:border-primary transition-all leading-relaxed"
+                            value={editedTeam.problem_statement || ''}
+                            onChange={e => setEditedTeam({ ...editedTeam, problem_statement: e.target.value })}
+                            placeholder="Team has not submitted a problem statement yet..."
+                          />
+                        ) : (
+                          <div className="text-xs leading-relaxed opacity-80 whitespace-pre-wrap max-h-[200px] overflow-y-auto custom-scrollbar pr-2">
+                            {selectedTeam.problem_statement || (
+                              <span className="text-muted-foreground italic">No problem statement submitted yet.</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="p-5 rounded-2xl bg-secondary/50 border border-border hover:border-primary/30 transition-all">
+                        <div className="flex items-center gap-2 mb-3">
+                          <ExternalLink size={14} className="text-primary" />
+                          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">Project Repository / Link</div>
+                        </div>
+                        {isEditingTeam ? (
+                          <input
+                            type="url"
+                            className="w-full bg-background border border-border rounded-xl px-4 py-3 text-xs font-mono outline-none focus:border-primary transition-all"
+                            value={editedTeam.project_link || ''}
+                            onChange={e => setEditedTeam({ ...editedTeam, project_link: e.target.value })}
+                            placeholder="https://github.com/team-repo"
+                          />
+                        ) : (
+                          <div className="flex flex-col gap-3">
+                            {selectedTeam.project_link ? (
+                              <>
+                                <a
+                                  href={selectedTeam.project_link}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="group flex items-center justify-between p-3 rounded-xl bg-primary/5 border border-primary/20 text-primary hover:bg-primary/10 transition-all"
+                                >
+                                  <span className="text-xs font-mono font-bold truncate max-w-[80%]">{selectedTeam.project_link}</span>
+                                  <ExternalLink size={14} className="group-hover:scale-110 transition-transform" />
+                                </a>
+                                <p className="text-[10px] text-muted-foreground italic">Click to view the team's official submission</p>
+                              </>
+                            ) : (
+                              <div className="py-6 text-center border border-dashed border-border rounded-xl">
+                                <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest italic">No submission link provided</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
