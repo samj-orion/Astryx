@@ -1,0 +1,86 @@
+# ASTRYX — Technical Club Platform
+
+![Astryx Banner](https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=2070)
+
+> **d e c e n t r a l i z e d - a p p**
+> A premium, high-security ecosystem for community-driven innovation, hackathon management, and technical growth.
+
+---
+
+## ⚡ Overview
+
+Astryx is a modern technical club platform designed to bridge the gap between passionate developers and institutional administration. It provides a seamless interface for event management, recruitment, and competitive hackathons, all backed by a high-security serverless architecture.
+
+## 🚀 Key Features
+
+- **🌐 Public Hub**: Dynamic landing page showcasing club missions, upcoming events, and a unified application gateway.
+- **🏆 Hackathon Portal**: Full-lifecycle registration system with team management, payment verification, and real-time dashboarding.
+- **🛡️ Security Core**: Advanced session protection, progressive rate limiting, and behavioral traffic filtering.
+- **📊 Admin Control Center**: Real-time presence monitoring, application review, member management, and event orchestration.
+- **💬 Secure Messaging**: End-to-end encrypted communication channel between administrators and members.
+
+## 🔒 Security Architecture
+
+Astryx is built with a "Security First" philosophy, implementing several advanced defensive layers:
+
+### 1. Account Lockout Policy
+Enforces a strict **5/10 failure threshold**. 
+- 5 failures trigger an exponential progressive backoff.
+- 10 failures result in a **Permanent Administrative Lockout** requiring manual reset.
+
+### 2. Session Binding & Integrity
+Sessions are cryptographically bound to a unique **Hardware Fingerprint**. This prevents session hijacking by ensuring that a session token cannot be replayed on a different device or browser environment.
+
+### 3. Traffic Control & Rate Limiting
+- **Bot Detection**: Automated filtering for headless browsers and crawler signatures.
+- **Volume Control**: Protects API endpoints from request flooding and DDoS-style patterns.
+- **Stable Fingerprinting**: Hardware-based hashing ensures that security blocks persist even across reloads.
+
+## 🛠️ Tech Stack
+
+- **Frontend**: [React](https://reactjs.org/) + [Vite](https://vitejs.dev/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/) + [Framer Motion](https://www.framer.com/motion/)
+- **Backend/DB**: [Supabase](https://supabase.com/) (Serverless PostgreSQL)
+- **Authentication**: Supabase Auth + Custom Bcrypt hashing
+- **Deployment**: [Vercel](https://vercel.com/)
+
+## 🏁 Getting Started
+
+### Prerequisites
+- Node.js (v18+)
+- npm or bun
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/samj97-bit/Astryx.git
+   cd Astryx
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Environment Variables**
+   Create a `.env` file in the root and add your Supabase credentials:
+   ```env
+   VITE_SUPABASE_URL=your_supabase_url
+   VITE_SUPABASE_PUBLISHABLE_KEY=your_public_key
+   ```
+
+4. **Run Development Server**
+   ```bash
+   npm run dev
+   ```
+
+## 📜 License
+
+Project proprietary of **Astryx Technical Club**. All rights reserved.
+
+---
+
+<p align="center">
+  Built with ☕ and 💻 by the Astryx Dev Team
+</p>
