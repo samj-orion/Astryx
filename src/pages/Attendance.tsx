@@ -57,7 +57,7 @@ const Attendance = () => {
       return;
     }
     setMember(parsedMember);
-    checkPermission(parsedMember.member_id);
+    checkPermission((parsedMember as any).member_id);
   }, [navigate]);
 
   const checkPermission = async (memberId: string) => {
@@ -131,7 +131,7 @@ const Attendance = () => {
       });
 
     } catch (e) {
-      // Silent error
+      // Silent error for data fetch
     } finally {
       if (!silent) setIsLoading(false);
     }
@@ -178,7 +178,7 @@ const Attendance = () => {
       // 1. Update the individual member
       const { error } = await supabase
         .from('hackathon_registrations')
-        .update({ [colName]: !currentStatus } as any)
+        .update({ [colName]: !currentStatus })
         .eq('id', dbId);
 
       if (error) throw error;
@@ -205,7 +205,7 @@ const Attendance = () => {
 
   const updateStatus = async (dbId: string, status: 'present' | 'absent' | 'pending') => {
     try {
-      const updates: any = { status };
+      const updates: Record<string, any> = { status };
       if (status === 'present') {
         updates.l_present = true;
         updates.m2_present = true;
@@ -219,10 +219,12 @@ const Attendance = () => {
       }
 
       const { error } = await supabase
-        .from('hackathon_registrations')
-        .update(updates)
-        .eq('id', dbId);
-
+        .from('hackathon_attendance' as any)
+        .upsert({
+          event_id: 'ignite-2026', // Placeholder or dynamic
+          ...updates
+        } as any);
+      
       if (error) throw error;
       fetchData(member.member_id, true);
     } catch (e: any) {
@@ -258,26 +260,26 @@ const Attendance = () => {
 
   if (hasAccess === false) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6 selection:bg-primary/30">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="max-w-md w-full text-center space-y-6 bg-card border border-border p-10 rounded-3xl"
+          className="max-w-md w-full text-center space-y-6 bg-white/[0.02] border border-white/10 p-12 rounded-[3rem] backdrop-blur-2xl"
         >
-          <div className="w-20 h-20 bg-destructive/10 rounded-full flex items-center justify-center mx-auto text-destructive">
+          <div className="w-20 h-20 bg-destructive/10 rounded-full flex items-center justify-center mx-auto text-destructive border border-destructive/20">
             <AlertCircle size={40} />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold tracking-tight">Access Restricted</h1>
-            <p className="text-muted-foreground text-sm">
-              You don't have attendance management permission. Contact your admin to grant access.
+            <h1 className="text-2xl font-black tracking-tighter uppercase">Access Restricted</h1>
+            <p className="text-white/40 text-[11px] font-bold uppercase tracking-widest">
+              You lack the clearance for this operational sector.
             </p>
           </div>
           <Link
             to="/member-dashboard"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded-xl hover:shadow-lg transition-all"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-white/5 border border-white/10 text-white font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-white hover:text-background transition-all"
           >
-            <ArrowLeft size={18} /> Back to Dashboard
+            <ArrowLeft size={16} /> Return
           </Link>
         </motion.div>
       </div>
@@ -285,74 +287,88 @@ const Attendance = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-display pb-20">
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="text-xl font-mono font-bold tracking-widest text-primary">
-            ASTRYX
+    <div className="min-h-screen bg-background text-foreground font-body selection:bg-primary/30 relative overflow-x-hidden">
+      {/* ── BACKGROUND VISUALS ── */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 grid-bg-premium opacity-20"></div>
+        <div className="absolute top-[-300px] left-[-300px] w-[800px] h-[800px] bg-primary/5 rounded-full blur-[150px] animate-pulse-glow"></div>
+        <div className="absolute bottom-[-300px] right-[-300px] w-[800px] h-[800px] bg-accent/5 rounded-full blur-[150px] animate-float"></div>
+      </div>
+
+      <nav className="fixed top-0 left-0 right-0 z-[100] border-b border-white/5 bg-background/60 backdrop-blur-2xl">
+        <div className="max-w-[1600px] mx-auto px-6 md:px-10 h-20 md:h-24 flex items-center justify-between">
+          <Link to="/" className="text-2xl md:text-3xl font-mono font-black tracking-tighter text-white">
+            ASTRYX<span className="text-primary">.</span>
           </Link>
-          <Link to="/member-dashboard" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-            <ArrowLeft size={16} /> Dashboard
+          <Link to="/member-dashboard" className="flex items-center gap-3 md:gap-4 px-3 md:px-6 py-2 rounded-xl border border-white/5 text-[10px] md:text-[11px] font-black uppercase tracking-widest text-white/40 hover:text-primary hover:bg-primary/5 transition-all">
+            <ArrowLeft size={16} className="md:w-4 md:h-4" /> <span className="hidden xs:inline">Exit</span><span className="xs:hidden">EXIT</span>
           </Link>
         </div>
       </nav>
 
-      <main className="max-w-7xl mx-auto px-6 pt-28">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div className="space-y-2">
-            <h1 className="text-4xl font-extrabold tracking-tight">// Hackathon Attendance</h1>
-            <p className="text-muted-foreground">Mark attendance for all registered teams · Astryx Hackathon 2026</p>
+      <main className="relative z-10 max-w-[1600px] mx-auto px-6 md:px-10 pt-28 md:pt-36 pb-24">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 md:gap-12 mb-16 md:mb-20">
+          <div className="space-y-4 md:space-y-6">
+            <div className="inline-flex items-center gap-3 px-4 md:px-5 py-2 rounded-full border border-primary/30 bg-primary/5 font-black text-[8px] md:text-[9px] uppercase tracking-[0.3em] text-primary">
+              <ClipboardCheck size={12} className="md:w-[14px] md:h-[14px] fill-primary" /> Personnel Synchronization
+            </div>
+            <h1 className="text-4xl md:text-7xl font-black tracking-tighter text-white leading-tight md:leading-none">
+              Tactical <span className="gradient-text-premium">Presence</span> Grid
+            </h1>
+            <p className="text-lg md:text-xl text-white/30 font-light max-w-xl leading-relaxed">Authorized monitor for real-time deployment status across all operational units.</p>
           </div>
           <button
             onClick={exportCSV}
-            className="flex items-center gap-2 px-5 py-2.5 bg-card border border-border rounded-xl text-sm font-bold hover:border-primary/50 transition-all"
+            className="group relative h-14 md:h-16 px-6 md:px-10 bg-white/5 border border-white/10 text-white font-black rounded-2xl overflow-hidden hover:bg-white hover:text-background hover:scale-[1.02] transition-all flex items-center justify-center gap-3 md:gap-4 uppercase tracking-[0.2em] text-[9px] md:text-[10px]"
           >
-            <Download size={18} /> Export CSV
+            <Download size={16} className="md:w-[18px] md:h-[18px]" /> Download Manifest
           </button>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8 mb-16 md:mb-20">
           {[
-            { label: 'Total Teams', value: stats.totalTeams, icon: <Users size={20} /> },
-            { label: 'Total Members', value: stats.totalMembers, icon: <Users size={20} /> },
-            { label: 'Present', value: stats.presentCount, icon: <CheckCircle size={20} className="text-primary" /> },
-            { label: 'Full Teams', value: stats.fullTeamsPresent, icon: <ClipboardCheck size={20} className="text-primary" /> },
+            { label: 'Registered Units', value: stats.totalTeams, icon: <Users size={24} />, color: 'primary' },
+            { label: 'Active Operatives', value: stats.totalMembers, icon: <Users size={24} />, color: 'white/40' },
+            { label: 'Synchronized', value: stats.presentCount, icon: <CheckCircle size={24} />, color: 'primary' },
+            { label: 'Full Readiness', value: stats.fullTeamsPresent, icon: <ClipboardCheck size={24} />, color: 'accent' },
           ].map((stat, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="p-6 rounded-2xl bg-card border border-border flex flex-col gap-2"
+              className="glass-card p-6 md:p-10 rounded-2xl md:rounded-[3rem] border-white/5 bg-white/[0.02] flex flex-col gap-4 md:gap-6 group hover:border-primary/20 transition-all"
             >
-              <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider">{stat.label}</span>
-                {stat.icon}
+              <div className="flex items-center justify-between">
+                <span className="text-[8px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-white/20">{stat.label}</span>
+                <div className={`text-${stat.color === 'primary' ? 'primary' : stat.color === 'accent' ? 'accent' : 'white/10'}`}>
+                  {React.cloneElement(stat.icon as React.ReactElement, { size: 20 })}
+                </div>
               </div>
-              <div className="text-3xl font-mono font-bold text-primary">{isLoading ? '—' : stat.value}</div>
+              <div className="text-3xl md:text-4xl font-black tracking-tighter text-white">{isLoading ? '---' : stat.value}</div>
             </motion.div>
           ))}
         </div>
 
         {/* Toolbar */}
-        <div className="flex flex-col md:flex-row gap-4 mb-8">
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+        <div className="flex flex-col lg:flex-row gap-6 md:gap-8 mb-12">
+          <div className="relative flex-1 group">
+            <Search className="absolute left-6 md:left-8 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-primary transition-colors" size={18} />
             <input
               type="text"
-              placeholder="Search by team name or ID..."
-              className="w-full bg-card border border-border rounded-xl pl-12 pr-4 py-3 outline-none focus:border-primary transition-all"
+              placeholder="SEARCH BY UNIT ID OR DESIGNATION..."
+              className="w-full bg-white/5 border border-white/10 rounded-xl md:rounded-[2rem] pl-16 md:pl-20 pr-6 md:pr-8 py-5 md:py-6 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all text-[10px] md:text-[11px] font-black uppercase tracking-widest text-white placeholder:text-white/10"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <div className="flex gap-2 p-1.5 bg-card border border-border rounded-xl">
+          <div className="flex gap-2 p-1.5 bg-white/5 border border-white/10 rounded-xl md:rounded-[2rem] backdrop-blur-xl overflow-x-auto no-scrollbar">
             {(['all', 'present', 'absent'] as const).map((filter) => (
               <button
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
-                className={`px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${activeFilter === filter ? 'bg-primary text-black' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`px-6 md:px-10 py-3 md:py-4 rounded-lg md:rounded-[1.5rem] text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeFilter === filter ? 'bg-primary text-background shadow-lg' : 'text-white/30 hover:text-white hover:bg-white/5'}`}
               >
                 {filter}
               </button>
@@ -361,61 +377,74 @@ const Attendance = () => {
         </div>
 
         {/* Teams List */}
-        <div className="space-y-4">
+        <div className="space-y-6">
           {isLoading ? (
-            <div className="py-32 flex flex-col items-center justify-center gap-4 text-muted-foreground">
-              <Loader2 className="animate-spin" size={40} />
-              <p className="font-mono text-sm">Synchronizing team records...</p>
+            <div className="py-40 flex flex-col items-center justify-center gap-8">
+              <div className="relative">
+                <div className="w-20 h-20 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                <Loader2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary animate-pulse" size={32} />
+              </div>
+              <p className="font-black text-[11px] uppercase tracking-[0.5em] text-primary/50">Synchronizing Unit Archives</p>
             </div>
           ) : filteredTeams.length === 0 ? (
-            <div className="py-32 text-center text-muted-foreground border-2 border-dashed border-border rounded-3xl">
-              <p className="font-mono text-sm uppercase">No teams match your criteria</p>
+            <div className="py-40 text-center border-2 border-dashed border-white/10 rounded-[4rem] group hover:border-primary/20 transition-all">
+              <div className="text-white/10 mb-6 flex justify-center"><Search size={64} /></div>
+              <p className="font-black text-[11px] uppercase tracking-[0.5em] text-white/20">Zero Units Match Criteria</p>
             </div>
           ) : (
-            filteredTeams.map((team) => {
+            filteredTeams.map((team, idx) => {
               const presentCount = team.members.filter(m => m.present).length;
               const total = team.members.length;
               const isFull = presentCount === total && total > 0;
               const isOpen = openTeamId === team.registration_id;
 
               return (
-                <div
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.05 }}
                   key={team.registration_id}
-                  className={`bg-card border transition-all duration-300 rounded-2xl overflow-hidden ${isFull ? 'border-primary/30 shadow-[0_0_20px_rgba(175,85,50,0.05)]' : 'border-border'}`}
+                  className={`glass-card transition-all duration-500 rounded-[3rem] overflow-hidden ${isFull ? 'border-primary/40 bg-primary/[0.02]' : 'border-white/5 bg-white/[0.01]'}`}
                 >
                   <div
-                    className="p-6 flex flex-wrap items-center gap-6 cursor-pointer hover:bg-white/5 transition-colors"
+                    className="p-10 flex flex-wrap items-center justify-between gap-10 cursor-pointer hover:bg-white/[0.03] transition-colors group"
                     onClick={() => setOpenTeamId(isOpen ? null : team.registration_id)}
                   >
-                    <div className="flex-1 min-w-[200px]">
-                      <h3 className="text-lg font-bold">{team.team_name}</h3>
-                      <p className="font-mono text-[10px] text-primary uppercase">{team.registration_id}</p>
+                    <div className="flex-1 min-w-[300px] flex items-center gap-8">
+                      <div className={`w-16 h-16 rounded-2xl flex items-center justify-center border transition-all ${isFull ? 'bg-primary text-background border-primary/50' : 'bg-white/5 border-white/10 text-white/20 group-hover:border-primary/30'}`}>
+                        <Users size={28} />
+                      </div>
+                      <div>
+                        <h3 className="text-2xl font-black tracking-tighter text-white uppercase">{team.team_name}</h3>
+                        <p className="font-mono text-[10px] text-primary font-black uppercase tracking-widest mt-2">{team.registration_id}</p>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-8">
-                      <div className="hidden sm:block text-right">
-                        <div className="text-sm font-bold">{presentCount} / {total}</div>
-                        <div className="text-[10px] text-muted-foreground uppercase font-mono">Participants</div>
+                    <div className="flex items-center gap-12">
+                      <div className="hidden lg:block">
+                        <div className="flex items-center gap-4 mb-3">
+                           <span className="text-lg font-black text-white">{presentCount} <span className="text-white/20">/ {total}</span></span>
+                           <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/30">Operatives</span>
+                        </div>
+                        <div className="w-48 h-1.5 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${(presentCount / total) * 100}%` }}
+                            className={`h-full ${isFull ? 'bg-primary shadow-[0_0_15px_rgba(195,100,50,0.5)]' : 'bg-white/20'}`}
+                          />
+                        </div>
                       </div>
 
-                      <div className="w-24 h-1.5 bg-secondary rounded-full overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${(presentCount / total) * 100}%` }}
-                          className={`h-full ${isFull ? 'bg-primary' : 'bg-muted-foreground'}`}
-                        />
-                      </div>
-
-                      <div className="flex gap-2">
+                      <div className="flex gap-4">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             if (!isFull) markAllPresent(team);
                             else updateStatus(team.id, 'pending');
                           }}
-                          className={`px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border ${isFull ? 'bg-primary/10 border-primary text-primary' : 'bg-secondary border-border hover:border-primary text-muted-foreground hover:text-foreground'}`}
+                          className={`px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all border ${isFull ? 'bg-primary text-background border-primary/50 shadow-lg' : 'bg-white/5 border-white/10 text-white/20 hover:border-primary hover:text-primary hover:bg-primary/5'}`}
                         >
-                          {isFull ? '✔ Present' : 'Mark Present'}
+                          {isFull ? 'SYNCED' : 'INITIALIZE SYNC'}
                         </button>
                         {isFull && (
                           <button
@@ -423,16 +452,16 @@ const Attendance = () => {
                               e.stopPropagation();
                               updateStatus(team.id, 'pending');
                             }}
-                            className="px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all border bg-destructive/10 border-destructive/20 text-destructive hover:bg-destructive/20"
+                            className="w-12 h-12 flex items-center justify-center rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive hover:bg-destructive hover:text-white transition-all"
                           >
-                            Reset
+                            <XCircle size={18} />
                           </button>
                         )}
                       </div>
 
                       <ChevronDown
-                        className={`text-muted-foreground transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
-                        size={20}
+                        className={`text-white/20 transition-transform duration-500 ${isOpen ? 'rotate-180' : ''}`}
+                        size={24}
                       />
                     </div>
                   </div>
@@ -443,30 +472,32 @@ const Attendance = () => {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        className="border-t border-border bg-black/20"
+                        className="border-t border-white/5 bg-background/20"
                       >
-                        <div className="p-6 space-y-2">
+                        <div className="p-10 grid md:grid-cols-2 gap-6">
                           {team.members.map((m) => (
-                            <div key={m.no} className="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors group">
-                              <div className="flex items-center gap-4">
-                                <span className="w-8 text-[10px] font-mono text-muted-foreground">#{m.no === 1 ? 'L' : m.no}</span>
+                            <div key={m.no} className="flex items-center justify-between p-6 rounded-[2rem] border border-white/5 bg-white/[0.01] hover:bg-white/[0.03] transition-all group/member">
+                              <div className="flex items-center gap-6">
+                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-sm border ${m.present ? 'bg-primary/20 border-primary/40 text-primary' : 'bg-white/5 border-white/10 text-white/20'}`}>
+                                  {m.no === 1 ? 'L' : m.no}
+                                </div>
                                 <div>
-                                  <div className="text-sm font-semibold">{m.name}</div>
-                                  <div className="text-[10px] text-muted-foreground">{m.no === 1 ? 'Team Leader' : `Member ${m.no}`}</div>
+                                  <div className="text-base font-black text-white uppercase tracking-tight">{m.name}</div>
+                                  <div className="text-[10px] text-white/20 font-black uppercase tracking-widest mt-1">{m.no === 1 ? 'Commanding Lead' : `Tactical Unit ${m.no}`}</div>
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-4">
-                                <span className={`text-[10px] font-mono font-bold uppercase ${m.present ? 'text-primary' : 'text-muted-foreground'}`}>
-                                  {m.present ? 'Present' : 'Absent'}
+                              <div className="flex items-center gap-6">
+                                <span className={`text-[10px] font-black uppercase tracking-widest ${m.present ? 'text-primary' : 'text-white/10'}`}>
+                                  {m.present ? 'STABLE' : 'OFFLINE'}
                                 </span>
                                 <button
                                   onClick={() => toggleMemberStatus(team.id, m.no, m.present)}
-                                  className={`relative w-10 h-5 rounded-full transition-colors ${m.present ? 'bg-primary' : 'bg-secondary border border-border'}`}
+                                  className={`relative w-14 h-7 rounded-full transition-all duration-500 ${m.present ? 'bg-primary' : 'bg-white/5 border border-white/10'}`}
                                 >
                                   <motion.div
-                                    animate={{ x: m.present ? 22 : 2 }}
-                                    className={`absolute top-1 w-3 h-3 rounded-full ${m.present ? 'bg-black' : 'bg-muted-foreground'}`}
+                                    animate={{ x: m.present ? 30 : 4 }}
+                                    className={`absolute top-1 w-5 h-5 rounded-full transition-all ${m.present ? 'bg-background shadow-xl' : 'bg-white/10'}`}
                                   />
                                 </button>
                               </div>
@@ -476,7 +507,7 @@ const Attendance = () => {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </motion.div>
               );
             })
           )}

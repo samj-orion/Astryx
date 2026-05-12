@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Logo from '@/components/Logo';
 import { 
   Lock, 
   User, 
   ChevronLeft, 
   Loader2, 
   AlertCircle,
-  LogIn
+  Shield,
+  Zap,
+  ChevronRight,
+  Fingerprint
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
@@ -42,8 +46,8 @@ const MemberLogin = () => {
       const isBlocked = rateLimit.check('member');
       if (isBlocked.isBlocked) {
         const msg = isBlocked.isPermanent 
-          ? "CRITICAL: Account permanently locked due to multiple failed authentication attempts. Contact System Administrator."
-          : `SECURITY LOCKOUT: Too many failed attempts. Please try again in ${Math.ceil(isBlocked.timeLeft / 60)} minutes.`;
+          ? "CRITICAL_LOCKOUT: ACCOUNT_TERMINATED"
+          : `SECURITY_SUSPENSION: RETRY_IN_${Math.ceil(isBlocked.timeLeft / 60)}_MINUTES`;
         setError(msg);
         setIsLoading(false);
         return;
@@ -56,39 +60,32 @@ const MemberLogin = () => {
         .maybeSingle();
 
       if (sbError) {
-        setError('Database error: ' + sbError.message);
+        setError('CORE_SYNC_FAILURE: ' + sbError.message);
         return;
       }
 
       if (!member) {
         rateLimit.recordAttempt('member', false);
-        setError('Invalid Member ID or Password.');
+        setError('INVALID_CREDENTIALS: ACCESS_DENIED');
         return;
       }
 
-      // Check if password matches using bcrypt
       const matchesHash = member.password_hash ? bcrypt.compareSync(trimmedPass, member.password_hash) : false;
-      const matchesPass = member.password === trimmedPass; // Still checking plain text for legacy/transition
 
-      if (!matchesHash && !matchesPass) {
+      if (!matchesHash) {
         rateLimit.recordAttempt('member', false);
-        setError('Invalid Member ID or Password.');
+        setError('INVALID_CREDENTIALS: ACCESS_DENIED');
         return;
       }
 
-      // Success!
       rateLimit.recordAttempt('member', true);
-      
-      // Get the session secret from cookie (it's automatically created by secureStorage if missing)
       const sessionSecret = document.cookie.split('; ').find(row => row.startsWith('astx_sess_bind='))?.split('=')[1] || '';
       const fingerprint = btoa(navigator.userAgent + navigator.language + sessionSecret).slice(0, 24);
       
-      // Sanitize member object before storing
       const sanitizedMember = {
         member_id: member.member_id,
         name: member.name,
         role: member.role,
-        id: member.id,
         fingerprint
       };
       
@@ -97,83 +94,113 @@ const MemberLogin = () => {
       return;
     } catch (err) {
       console.error('Auth Error:', err);
-      setError('❌ Authentication Integrity Check Failed. System protected.');
+      setError('AUTH_INTEGRITY_VIOLATION: SYSTEM_LOCKED');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#e5e7eb] flex items-center justify-center p-6 relative overflow-hidden font-display">
-      {/* Background Ambience */}
-      <div className="absolute top-[-200px] right-[-200px] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] pointer-events-none"></div>
-      <div className="absolute bottom-[-200px] left-[-200px] w-[600px] h-[600px] bg-accent/5 rounded-full blur-[150px] pointer-events-none"></div>
-      <div className="absolute inset-0 grid-bg opacity-[0.15] pointer-events-none"></div>
+    <div className="min-h-screen bg-[#050505] text-white flex items-center justify-center p-6 relative overflow-hidden selection:bg-primary selection:text-background">
+      {/* ── CINEMATIC BACKGROUND ── */}
+      <div className="fixed inset-0 z-0">
+        <div className="absolute inset-0 grid-bg-premium opacity-20"></div>
+        <div className="absolute top-[-400px] right-[-400px] w-[1000px] h-[1000px] bg-primary/5 rounded-full blur-[200px] animate-pulse-glow"></div>
+        <div className="absolute bottom-[-400px] left-[-400px] w-[1000px] h-[1000px] bg-accent/5 rounded-full blur-[200px] animate-float"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#000_100%)]"></div>
+      </div>
 
-      <div className="max-w-[420px] w-full relative z-10">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-[#71717a] hover:text-primary transition-colors mb-8 group font-mono">
-          <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-          Back to Home
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.9, y: 30 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="max-w-[480px] w-full relative z-10"
+      >
+        <Link to="/" className="inline-flex items-center gap-4 text-[10px] font-black uppercase tracking-[0.5em] text-white/20 hover:text-white transition-all mb-12 ml-6 group">
+          <ChevronLeft size={16} className="group-hover:-translate-x-2 transition-transform duration-500" /> 
+          <span>Return to Nexus</span>
         </Link>
 
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-[#0d0d0d] border border-[#202024] rounded-[2rem] p-8 md:p-10 shadow-2xl backdrop-blur-xl relative overflow-hidden"
-        >
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50"></div>
+        <div className="glass-panel rounded-[4rem] p-12 md:p-20 shadow-[0_60px_120px_rgba(0,0,0,0.8)] premium-blur border-white/5 relative overflow-hidden group/panel">
+          {/* Animated Accent Line */}
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-30"></div>
           
-          <div className="text-center mb-10">
-            <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-primary/20 text-primary shadow-[0_0_20px_rgba(175,85,50,0.2)]">
-              <LogIn size={28} />
+          <div className="text-center mb-16 relative">
+            <motion.div 
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.4, type: "spring", stiffness: 200 }}
+              className="flex items-center justify-center mx-auto mb-12"
+            >
+              <Logo size={80} showText={false} />
+            </motion.div>
+            
+            <h1 className="text-4xl font-black tracking-tighter mb-4 text-white uppercase">Member Auth</h1>
+            <div className="flex items-center justify-center gap-3">
+              <span className="h-[1px] w-8 bg-primary/30"></span>
+              <p className="text-primary text-[10px] font-black uppercase tracking-[0.4em]">Enter your club credentials to access your dashboard</p>
+              <span className="h-[1px] w-8 bg-primary/30"></span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight mb-2">Member Login</h1>
-            <p className="text-[#71717a] text-sm">Enter your club credentials to access your dashboard</p>
           </div>
 
-          <AnimatePresence>
+          <AnimatePresence mode="wait">
             {error && (
               <motion.div 
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mb-8 p-4 bg-destructive/10 border border-destructive/20 rounded-xl flex items-center gap-3 text-destructive text-xs leading-relaxed"
+                className="mb-10 overflow-hidden"
               >
-                <AlertCircle size={16} className="shrink-0" />
-                <span>{error}</span>
+                <div className="p-6 bg-destructive/10 border border-destructive/20 rounded-3xl flex items-center gap-4 text-destructive">
+                  <div className="w-10 h-10 rounded-xl bg-destructive/10 flex items-center justify-center shrink-0">
+                    <AlertCircle size={20} />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[9px] font-black uppercase tracking-widest opacity-60">Anomaly Detected</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest leading-relaxed">{error}</p>
+                  </div>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-2">
-              <label htmlFor="memberId" className="text-xs font-semibold text-[#e5e7eb] ml-1">Member ID</label>
+          <form onSubmit={handleLogin} className="space-y-10">
+            <div className="space-y-4">
+              <label htmlFor="memberId" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/20 ml-6 flex items-center gap-2">
+                <Fingerprint size={12} /> Member ID
+              </label>
               <div className="relative group">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-[#71717a] group-focus-within:text-primary transition-colors" size={18} />
+                <div className="absolute inset-y-0 left-0 pl-7 flex items-center pointer-events-none text-white/20 group-focus-within:text-primary transition-colors duration-500">
+                  <User size={20} />
+                </div>
                 <input 
                   type="text" 
                   id="memberId"
                   placeholder="e.g. ASTX-A1B2-4536"
                   required
                   autoComplete="username"
-                  className="w-full bg-[#151515] border border-[#202024] rounded-xl pl-12 pr-4 py-3.5 outline-none focus:border-primary transition-all text-sm"
+                  className="w-full bg-white/5 border border-white/10 rounded-[1.5rem] pl-16 pr-8 py-6 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all duration-500 text-[13px] font-black uppercase tracking-widest text-white placeholder:text-white/10"
                   value={memberId}
                   onChange={e => setMemberId(e.target.value)}
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label htmlFor="password">Password</label>
+            <div className="space-y-4">
+              <label htmlFor="password" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/20 ml-6 flex items-center gap-2">
+                <Lock size={12} /> Access Phrase
+              </label>
               <div className="relative group">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#71717a] group-focus-within:text-primary transition-colors" size={18} />
+                <div className="absolute inset-y-0 left-0 pl-7 flex items-center pointer-events-none text-white/20 group-focus-within:text-primary transition-colors duration-500">
+                  <Lock size={20} />
+                </div>
                 <input 
                   type="password" 
                   id="password"
-                  placeholder="••••••••"
+                  placeholder="ENCRYPTION_KEY…"
                   required
                   autoComplete="current-password"
-                  className="w-full bg-[#151515] border border-[#202024] rounded-xl pl-12 pr-4 py-3.5 outline-none focus:border-primary transition-all text-sm"
+                  className="w-full bg-white/5 border border-white/10 rounded-[1.5rem] pl-16 pr-8 py-6 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all duration-500 text-[13px] font-black uppercase tracking-widest text-white placeholder:text-white/10"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                 />
@@ -183,23 +210,40 @@ const MemberLogin = () => {
             <button 
               type="submit" 
               disabled={isLoading}
-              className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-xl shadow-[0_0_20px_rgba(175,85,50,0.3)] hover:shadow-[0_0_30px_rgba(175,85,50,0.5)] hover:-translate-y-1 active:translate-y-0 transition-all flex items-center justify-center gap-2"
+              className="group relative w-full h-20 bg-white text-background font-black rounded-[1.5rem] shadow-[0_30px_60px_rgba(255,255,255,0.1)] hover:bg-primary hover:text-white hover:scale-[1.02] active:scale-[0.98] transition-all duration-500 flex items-center justify-center gap-4 overflow-hidden"
             >
-              {isLoading ? (
-                <Loader2 className="animate-spin" size={20} />
-              ) : (
-                'Login'
-              )}
+              <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+              <div className="relative z-10 flex items-center gap-4 uppercase tracking-[0.4em] text-[11px]">
+                {isLoading ? (
+                  <>
+                    <Loader2 className="animate-spin" size={24} />
+                    <span>Verifying Integrity…</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap size={24} className="fill-current" />
+                    <span>Initiate Link</span>
+                    <ChevronRight size={20} className="group-hover:translate-x-2 transition-transform duration-500" />
+                  </>
+                )}
+              </div>
             </button>
           </form>
 
-          <div className="mt-8 text-center">
-            <Link to="/join" className="text-xs font-mono text-[#71717a] hover:text-primary transition-colors uppercase tracking-widest">
-              Don't have an ID? Apply Now
+          <div className="mt-16 text-center">
+            <Link to="/join" className="group flex flex-col items-center gap-3">
+              <span className="text-[9px] font-black text-white/20 uppercase tracking-[0.6em] group-hover:text-primary/60 transition-colors">Unauthorized Personnel?</span>
+              <span className="text-[11px] font-black text-primary hover:text-white transition-all uppercase tracking-[0.2em] border-b-2 border-primary/20 pb-1 group-hover:border-primary">
+                Don't have an ID? Apply Now
+              </span>
             </Link>
           </div>
-        </motion.div>
-      </div>
+        </div>
+
+        <p className="mt-12 text-center text-[9px] font-black text-white/10 uppercase tracking-[0.8em] select-none">
+          ASTRYX-MEMBER-PROTOCOL-V.2 // CLASSIFIED
+        </p>
+      </motion.div>
     </div>
   );
 };

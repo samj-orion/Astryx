@@ -146,7 +146,9 @@ export const rateLimit = {
     let history: number[] = [];
     try {
       if (raw) history = JSON.parse(raw);
-    } catch(e) {}
+    } catch(e) {
+      // Silent catch for traffic history
+    }
     
     // Clean old entries
     history = history.filter(ts => now - ts < windowMs);
@@ -161,5 +163,39 @@ export const rateLimit = {
   clear: (key: string) => {
     const fingerprint = getFingerprint();
     localStorage.removeItem(`rl_${key}_${fingerprint}`);
+  },
+
+  /**
+   * 🛡️ IDENTITY BLOCKING: Force block a specific client fingerprint
+   */
+  blockIdentity: (durationMs: number = 24 * 60 * 60 * 1000) => {
+    const fingerprint = getFingerprint();
+    const blockData = {
+      blockedUntil: Date.now() + durationMs,
+      reason: 'Excessive Traffic / Security Violation'
+    };
+    localStorage.setItem(`blocked_identity_${fingerprint}`, JSON.stringify(blockData));
+  },
+
+  isIdentityBlocked: (): { isBlocked: boolean; reason?: string; timeLeft?: number } => {
+    const fingerprint = getFingerprint();
+    const raw = localStorage.getItem(`blocked_identity_${fingerprint}`);
+    if (!raw) return { isBlocked: false };
+
+    try {
+      const data = JSON.parse(raw);
+      if (Date.now() < data.blockedUntil) {
+        return { 
+          isBlocked: true, 
+          reason: data.reason,
+          timeLeft: Math.ceil((data.blockedUntil - Date.now()) / 1000)
+        };
+      } else {
+        localStorage.removeItem(`blocked_identity_${fingerprint}`);
+        return { isBlocked: false };
+      }
+    } catch (e) {
+      return { isBlocked: false };
+    }
   }
 };

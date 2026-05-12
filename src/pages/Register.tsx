@@ -16,7 +16,7 @@ const Register = () => {
   const { toast } = useToast();
   const [teamSize, setTeamSize] = useState<number>(0);
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Record<string, string>>({
     team_name: "",
     l_name: "", l_email: "", l_phone: "", l_college: "",
     m2_name: "", m2_email: "", m2_phone: "", m2_college: "",
@@ -49,15 +49,16 @@ const Register = () => {
         ...(teamSize >= 3 && { m3_name: formData.m3_name, m3_email: formData.m3_email, m3_phone: formData.m3_phone, m3_college: formData.m3_college }),
         ...(teamSize >= 4 && { m4_name: formData.m4_name, m4_email: formData.m4_email, m4_phone: formData.m4_phone, m4_college: formData.m4_college }),
         password: hashedPassword
-      } as any);
+      });
       if (error) throw error;
-      
+
       alert(`✅ Registration Successful!\n\nTeam ID: ${regId}\nPassword: ${teamPass}\n\nPlease save these credentials to login.`);
-      
+
       toast({ title: "✅ Registration Successful!", description: "Your team has been registered for the hackathon." });
       navigate("/hackathon-login");
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      toast({ title: "Error", description: message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -73,19 +74,19 @@ const Register = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="space-y-1">
           <Label className="text-muted-foreground text-xs">Name</Label>
-          <Input placeholder="Name" value={(formData as any)[`${prefix}_name`]} onChange={(e) => handleChange(`${prefix}_name`, e.target.value)} required />
+          <Input placeholder="Name" value={formData[`${prefix}_name`]} onChange={(e) => handleChange(`${prefix}_name`, e.target.value)} required />
         </div>
         <div className="space-y-1">
           <Label className="text-muted-foreground text-xs">Email</Label>
-          <Input type="email" placeholder="Email" value={(formData as any)[`${prefix}_email`]} onChange={(e) => handleChange(`${prefix}_email`, e.target.value)} required />
+          <Input type="email" placeholder="Email" value={formData[`${prefix}_email`]} onChange={(e) => handleChange(`${prefix}_email`, e.target.value)} required />
         </div>
         <div className="space-y-1">
           <Label className="text-muted-foreground text-xs">Contact Number</Label>
-          <Input placeholder="Contact Number" value={(formData as any)[`${prefix}_phone`]} onChange={(e) => handleChange(`${prefix}_phone`, e.target.value)} required />
+          <Input placeholder="Contact Number" value={formData[`${prefix}_phone`]} onChange={(e) => handleChange(`${prefix}_phone`, e.target.value)} required />
         </div>
         <div className="space-y-1">
           <Label className="text-muted-foreground text-xs">Institute</Label>
-          <Input placeholder="Institute" value={(formData as any)[`${prefix}_college`]} onChange={(e) => handleChange(`${prefix}_college`, e.target.value)} required />
+          <Input placeholder="Institute" value={formData[`${prefix}_college`]} onChange={(e) => handleChange(`${prefix}_college`, e.target.value)} required />
         </div>
       </div>
     </motion.div>

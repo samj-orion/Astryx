@@ -287,55 +287,59 @@ const HackathonRegister = () => {
 
   if (successData) {
     return (
-      <div className="min-h-screen bg-[#0a0a0c] text-[#e5e7eb] flex items-center justify-center p-6 relative font-display">
-        <div className="absolute inset-0 grid-bg opacity-10 pointer-events-none"></div>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="max-w-[580px] w-full bg-[#0f0f11] border border-[#202024] p-10 md:p-14 rounded-[1.25rem] text-center shadow-2xl relative"
-        >
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#32ffda] to-transparent"></div>
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-10 relative font-body overflow-hidden">
+        {/* Visuals */}
+        <div className="fixed inset-0 z-0">
+          <div className="absolute inset-0 grid-bg-premium opacity-30"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[150px] animate-pulse-glow"></div>
+        </div>
 
-          <div className="w-20 h-20 bg-[#32ffda]/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-[#32ffda]/30 text-[#32ffda] shadow-[0_0_30px_rgba(50,255,218,0.2)]">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="max-w-2xl w-full glass-panel p-12 md:p-20 rounded-[4rem] text-center shadow-[0_50px_100px_rgba(0,0,0,0.5)] relative z-10 overflow-hidden"
+        >
+          <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent"></div>
+
+          <div className="w-24 h-24 bg-primary/10 rounded-3xl border border-primary/30 flex items-center justify-center mx-auto mb-10 text-primary shadow-[0_0_50px_rgba(195,100,50,0.2)]">
             <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 12 }}>
-              <Zap size={40} className="fill-[#32ffda]" />
+              <Zap size={48} className="fill-primary" />
             </motion.div>
           </div>
 
-          <h2 className="text-[1.8rem] font-bold mb-4">🎉 Registration Successful!</h2>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#32ffda]/10 border border-[#32ffda]/20 text-[#32ffda] text-[0.75rem] font-mono mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#32ffda] animate-pulse"></span>
-            CREDENTIALS SENT TO LEADER EMAIL
+          <h2 className="text-5xl font-black tracking-tighter mb-6 text-white leading-tight">Syndicate Authorized</h2>
+          
+          <div className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-[9px] font-black uppercase tracking-[0.4em] mb-12">
+            <span className="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+            CREDENTIALS BROADCASTED
           </div>
-          <p className="text-[#71717a] text-[0.95rem] leading-relaxed mb-10 max-w-[420px] mx-auto">
-            Your team has been registered. We've sent a copy of these details to your leader's email. Please save them securely:
+
+          <p className="text-white/40 text-lg leading-relaxed mb-12 max-w-md mx-auto font-light">
+            Your syndicate has been logged into the tactical archives. Encryption keys have been dispatched to the leader's endpoint.
           </p>
 
-          <div className="space-y-6 mb-12">
-            <div>
-              <div className="text-[0.8rem] text-[#71717a] font-mono uppercase tracking-widest mb-2">Team ID (for login):</div>
-              <div className="inline-block px-6 py-3 bg-[#32ffda]/[0.08] border border-[#32ffda]/20 rounded-lg font-mono text-xl font-bold text-[#32ffda] tracking-wider">
+          <div className="space-y-8 mb-16">
+            <div className="p-8 rounded-[2rem] bg-white/[0.03] border border-white/5 relative group">
+              <div className="text-[10px] text-white/20 font-black uppercase tracking-[0.4em] mb-3">Unit Identifier</div>
+              <div className="text-3xl font-mono font-black text-primary tracking-tighter">
                 {successData.registration_id}
               </div>
             </div>
-            <div>
-              <div className="text-[0.8rem] text-[#71717a] font-mono uppercase tracking-widest mb-2">Password (DO NOT LOSE THIS!):</div>
-              <div className="inline-block px-6 py-3 bg-[#f59e0b]/[0.08] border border-[#f59e0b]/20 rounded-lg font-mono text-xl font-bold text-[#f59e0b] tracking-wider">
+            <div className="p-8 rounded-[2rem] bg-white/[0.03] border border-white/5 relative group">
+              <div className="text-[10px] text-white/20 font-black uppercase tracking-[0.4em] mb-3">Encryption Key</div>
+              <div className="text-3xl font-mono font-black text-accent tracking-tighter">
                 {successData.team_password}
               </div>
+              <div className="mt-4 text-[9px] font-bold text-destructive uppercase tracking-widest opacity-50">CRITICAL: DO NOT LEAK THIS HASH</div>
             </div>
           </div>
 
-          <p className="text-[#71717a] text-[0.85rem] mb-10 border-t border-[#202024] pt-8">
-            We will review your payment reference. You can now log into your team dashboard.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/hackathon-login" className="px-8 py-3.5 bg-[#32ffda] text-[#0a0a0c] font-bold rounded-lg shadow-lg hover:shadow-[#32ffda]/30 transition-all flex items-center justify-center gap-2">
-              Go to Team Login <ChevronRight size={18} />
+          <div className="flex flex-col sm:flex-row gap-5 justify-center">
+            <Link to="/hackathon-login" className="px-10 py-5 bg-white text-background font-black rounded-2xl shadow-xl hover:bg-primary transition-all duration-500 flex items-center justify-center gap-3 uppercase tracking-widest text-[11px]">
+              Access Hub <ChevronRight size={18} />
             </Link>
-            <Link to="/" className="px-8 py-3.5 border border-[#202024] text-[#71717a] font-bold rounded-lg hover:text-[#e5e7eb] hover:border-[#3f3f46] transition-all">
-              Back to Home
+            <Link to="/" className="px-10 py-5 border border-white/10 text-white/40 font-black rounded-2xl hover:text-white hover:bg-white/5 transition-all duration-500 uppercase tracking-widest text-[11px]">
+              Exit System
             </Link>
           </div>
         </motion.div>
@@ -344,68 +348,99 @@ const HackathonRegister = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-[#e5e7eb] font-display selection:bg-primary/30 relative overflow-x-hidden">
-      <nav className="sticky top-0 z-50 border-b border-[#202024]/60 bg-[#0a0a0c]/85 backdrop-blur-xl">
-        <div className="max-w-[1000px] mx-auto px-6 h-[60px] flex items-center justify-between">
-          <Link to="/" className="text-xl font-mono font-bold tracking-widest text-[#32ffda]">ASTRYX</Link>
-          <Link to="/" className="flex items-center gap-1.5 text-[0.85rem] text-[#71717a] hover:text-[#32ffda] transition-colors font-mono uppercase">
-            <ChevronLeft size={16} /> Back to Events
+    <div className="min-h-screen bg-background text-foreground font-body selection:bg-primary/30 relative overflow-x-hidden">
+      {/* ── BACKGROUND VISUALS ── */}
+      <div className="fixed inset-0 z-0">
+        <div className="absolute inset-0 grid-bg-premium opacity-30"></div>
+        <div className="absolute inset-0 mesh-gradient opacity-40"></div>
+        <div className="absolute top-[-200px] left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[150px] animate-pulse-glow"></div>
+      </div>
+
+      <nav className="sticky top-0 z-50 border-b border-white/5 bg-background/60 backdrop-blur-2xl">
+        <div className="max-w-7xl mx-auto px-10 h-24 flex items-center justify-between">
+          <Link to="/" className="text-3xl font-mono font-black tracking-tighter text-white">
+            ASTRYX<span className="text-primary">.</span>
+          </Link>
+          <Link to="/" className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.4em] text-white/30 hover:text-primary transition-all group">
+            <ChevronLeft size={16} /> Back To Home 
           </Link>
         </div>
       </nav>
 
       {/* Banner */}
-      <div className="relative py-16 md:py-20 bg-gradient-to-br from-[#0a0a0c] to-[#121214] border-b border-[#202024] text-center px-6">
-        <div className="absolute inset-0 grid-bg opacity-10 pointer-events-none"></div>
-        <div className="relative z-10 max-w-[700px] mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#32ffda]/30 bg-[#32ffda]/[0.06] font-mono text-[0.78rem] text-[#32ffda] mb-6">
-            <CircleDot size={10} className="fill-[#32ffda] animate-pulse" /> Registration Open
-          </div>
-          <h1 className="text-3xl md:text-[2.8rem] font-bold tracking-tight mb-4">
-            {settings.event_name.split(' ').slice(0, -1).join(' ')} <span className="gradient-text">{settings.event_name.split(' ').pop()}</span>
-          </h1>
-          <p className="text-[#71717a] text-[0.95rem] mb-10">{settings.event_description || '48 hours. No rules. Just build. Compete with your team and win amazing prizes.'}</p>
+      <div className="relative py-24 md:py-32 overflow-hidden text-center px-10">
+        <div className="relative z-10 max-w-4xl mx-auto">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-3 px-5 py-2 rounded-full border border-primary/30 bg-primary/5 font-black text-[9px] uppercase tracking-[0.3em] text-primary mb-10"
+          >
+            <CircleDot size={14} className="fill-primary animate-pulse" /> Registration Open
+          </motion.div>
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-5xl md:text-8xl font-black tracking-tighter mb-8 text-white leading-[0.9]"
+          >
+            {settings.event_name.split(' ').slice(0, -1).join(' ')} <span className="gradient-text-premium">{settings.event_name.split(' ').pop()}</span>
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-white/40 text-xl mb-16 max-w-2xl mx-auto font-light leading-relaxed"
+          >
+            {settings.event_description || '48 hours of pure creation. Break the limits, build the impossible, and secure the top spot.'}
+          </motion.p>
 
-          <div className="flex flex-wrap justify-center gap-6 text-[0.875rem] text-[#71717a] font-mono uppercase tracking-wider">
-            <span className="flex items-center gap-2"><Calendar size={15} className="text-[#32ffda]" /> {settings.event_date}</span>
-            <span className="flex items-center gap-2"><MapPin size={15} className="text-[#32ffda]" /> {settings.event_location}</span>
-            <span className="flex items-center gap-2"><Users size={15} className="text-[#32ffda]" /> Teams of {settings.min_team_size}–{settings.max_team_size}</span>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            className="flex flex-wrap justify-center gap-12 text-[10px] text-white/40 font-black uppercase tracking-[0.3em]"
+          >
+            <span className="flex items-center gap-3"><Calendar size={18} className="text-primary" /> {settings.event_date}</span>
+            <span className="flex items-center gap-3"><MapPin size={18} className="text-primary" /> {settings.event_location}</span>
+            <span className="flex items-center gap-3"><Users size={18} className="text-primary" /> SYNDICATE OF {settings.min_team_size}–{settings.max_team_size}</span>
+          </motion.div>
         </div>
       </div>
 
-      <main className="max-w-[750px] mx-auto px-6 py-12 md:py-16">
+      <main className="max-w-4xl mx-auto px-10 py-24">
         {!settings.registration_open && (
-          <div className="mb-12 p-8 rounded-3xl border border-red-500/30 bg-red-500/5 text-center">
-            <h2 className="text-xl font-bold text-red-500 mb-2">Registration Currently Closed</h2>
-            <p className="text-sm text-[#71717a]">Registration for this event is currently disabled by the administration.</p>
+          <div className="mb-20 p-10 rounded-[3rem] border border-destructive/30 bg-destructive/5 text-center">
+            <h2 className="text-2xl font-black text-destructive mb-3 uppercase tracking-widest">Registration closed</h2>
+            <p className="text-white/40 text-sm font-bold uppercase tracking-widest">Registration for this operation is currently locked by admin</p>
           </div>
         )}
 
         {isLoadingSettings ? (
-          <div className="flex items-center justify-center py-20 text-[#32ffda]">
-            <Loader2 className="animate-spin" size={32} />
+          <div className="flex items-center justify-center py-32 text-primary">
+            <Loader2 className="animate-spin" size={48} />
           </div>
         ) : settings.registration_open ? (
           <>
         {isMember && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 p-4 rounded-xl border border-[#32ffda]/30 bg-[#32ffda]/[0.05] flex items-center gap-4">
-            <div className="text-xl">🎖️</div>
-            <div className="flex-1">
-              <strong className="text-[#32ffda] text-[0.875rem] block">Registering as Astryx Club Member</strong>
-              <p className="text-[#71717a] text-[0.78rem] mt-0.5">Your leader details have been pre-filled. You can still edit them below.</p>
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="mb-10 p-8 rounded-[2.5rem] glass-panel border-primary/30 bg-primary/5 flex items-center gap-6">
+            <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center text-primary">
+              <Zap size={24} className="fill-primary" />
             </div>
-            <Link to="/member-dashboard" className="text-[#71717a] text-[0.8rem] hover:text-[#e5e7eb] transition-colors font-mono">← Dashboard</Link>
+            <div className="flex-1">
+              <strong className="text-primary text-[10px] font-black uppercase tracking-[0.4em] block">Member Protocol Active</strong>
+              <p className="text-white/40 text-xs font-light mt-1">Identity verified. Leader synchronization complete.</p>
+            </div>
+            <Link to="/member-dashboard" className="text-[9px] font-black uppercase tracking-widest text-white/40 hover:text-white transition-colors">← Dashboard</Link>
           </motion.div>
         )}
 
         {error && (
-          <div className="mb-6 p-4 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/20 text-[#ef4444] text-[0.875rem] flex items-center gap-3">
-            <AlertCircle size={18} /> {error}
+          <div className="mb-10 p-8 rounded-[2.5rem] bg-destructive/10 border border-destructive/20 text-destructive text-[11px] font-black uppercase tracking-widest flex items-center gap-4">
+            <AlertCircle size={24} /> {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-12">
           {/* 🍯 Honeypot */}
           <div className="hidden" aria-hidden="true">
             <input 
@@ -419,38 +454,39 @@ const HackathonRegister = () => {
           </div>
 
           {/* Team Info */}
-          <div className="bg-[#0f0f11] border border-[#202024] p-8 rounded-[1.25rem] shadow-xl">
-            <h3 className="flex items-center gap-2 font-mono text-[0.9rem] font-bold text-[#32ffda] mb-8">
-              <Users size={16} /> // Team Details
+          <div className="glass-panel p-10 md:p-16 rounded-[4rem] shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
+            <h3 className="flex items-center gap-4 text-[11px] font-black text-primary uppercase tracking-[0.4em] mb-12">
+              <Users size={18} /> // Team Details
             </h3>
-            <div className="grid gap-6">
-              <div className="space-y-2">
-                <label className="text-[0.8rem] font-mono text-[#71717a]">Team Name <span className="text-[#ef4444]">*</span></label>
+            <div className="grid gap-10">
+              <div className="space-y-4">
+                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">Team Name <span className="text-primary">*</span></label>
                 <input
                   type="text"
-                  placeholder="e.g. Binary Wolves"
+                  placeholder="Enter your team name"
                   required
-                  className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all"
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-6 text-sm font-black uppercase tracking-[0.2em] outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all text-white placeholder:text-white/10"
                   value={formData.team_name}
                   onChange={e => handleInputChange('team_name', e.target.value)}
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-[0.8rem] font-mono text-[#71717a]">Team Size <span className="text-[#ef4444]">*</span></label>
+              <div className="space-y-4">
+                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">Team Size <span className="text-primary">*</span></label>
                 <div className="relative">
                   <select
                     required
-                    className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] appearance-none cursor-pointer"
+                    className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-6 text-sm font-black uppercase tracking-[0.2em] outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all text-white appearance-none cursor-pointer"
                     value={teamSize || ''}
                     onChange={e => setTeamSize(parseInt(e.target.value))}
                   >
-                    <option value="">Select size...</option>
+                    <option value="" className="bg-background">Select size...</option>
                     {Array.from({ length: settings.max_team_size - settings.min_team_size + 1 }, (_, i) => settings.min_team_size + i).map(size => (
-                      <option key={size} value={size}>{size} Members</option>
+                      <option key={size} value={size} className="bg-background">{size} Members</option>
                     ))}
                   </select>
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#71717a]">
-                    <ChevronRight size={14} className="rotate-90" />
+                  <div className="absolute right-8 top-1/2 -translate-y-1/2 pointer-events-none text-white/20">
+                    <ChevronRight size={18} className="rotate-90" />
                   </div>
                 </div>
               </div>
@@ -458,31 +494,32 @@ const HackathonRegister = () => {
           </div>
 
           {/* Team Leader */}
-          <div className="bg-[#0f0f11] border border-[#202024] p-8 rounded-[1.25rem] shadow-xl">
-            <h3 className="flex items-center gap-2 font-mono text-[0.9rem] font-bold text-[#32ffda] mb-8">
-              <Zap size={16} /> // Team Leader (Member 1)
+          <div className="glass-panel p-10 md:p-16 rounded-[4rem] shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
+            <h3 className="flex items-center gap-4 text-[11px] font-black text-primary uppercase tracking-[0.4em] mb-12">
+              <Zap size={18} /> // Team Leader (Member 1)
             </h3>
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="text-[0.8rem] font-mono text-[#71717a]">Full Name <span className="text-[#ef4444]">*</span></label>
-                <input type="text" placeholder="Full name" required className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all" value={formData.l_name} onChange={e => handleInputChange('l_name', e.target.value)} />
+            <div className="grid md:grid-cols-2 gap-10">
+              <div className="space-y-4">
+                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">Full Name <span className="text-primary">*</span></label>
+                <input type="text" placeholder="LEADER NAME" required className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-6 text-sm font-black uppercase tracking-widest outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all text-white placeholder:text-white/10" value={formData.l_name} onChange={e => handleInputChange('l_name', e.target.value)} />
               </div>
-              <div className="space-y-2">
-                <label className="text-[0.8rem] font-mono text-[#71717a]">Email <span className="text-[#ef4444]">*</span></label>
-                <input type="email" placeholder="email@example.com" required className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all" value={formData.l_email} onChange={e => handleInputChange('l_email', e.target.value)} />
+              <div className="space-y-4">
+                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">Email <span className="text-primary">*</span></label>
+                <input type="email" placeholder="email@example.com" required className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-6 text-sm font-black uppercase tracking-widest outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all text-white placeholder:text-white/10" value={formData.l_email} onChange={e => handleInputChange('l_email', e.target.value)} />
               </div>
-              <div className="space-y-2">
-                <label className="text-[0.8rem] font-mono text-[#71717a]">Phone <span className="text-[#ef4444]">*</span></label>
-                <input type="tel" placeholder="+91 XXXXX XXXXX" required className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all" value={formData.l_phone} onChange={e => handleInputChange('l_phone', e.target.value)} />
+              <div className="space-y-4">
+                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">Phone <span className="text-primary">*</span></label>
+                <input type="tel" placeholder="+91 XXXXX XXXXX" required className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-6 text-sm font-black uppercase tracking-widest outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all text-white placeholder:text-white/10" value={formData.l_phone} onChange={e => handleInputChange('l_phone', e.target.value)} />
               </div>
-              <div className="space-y-2">
-                <label className="text-[0.8rem] font-mono text-[#71717a]">College / University <span className="text-[#ef4444]">*</span></label>
-                <input type="text" placeholder="Institution name" required className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] transition-all" value={formData.l_college} onChange={e => handleInputChange('l_college', e.target.value)} />
+              <div className="space-y-4">
+                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">College / University <span className="text-primary">*</span></label>
+                <input type="text" placeholder="Instution name" required className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-6 text-sm font-black uppercase tracking-widest outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all text-white placeholder:text-white/10" value={formData.l_college} onChange={e => handleInputChange('l_college', e.target.value)} />
               </div>
               {formData.l_member_id && (
-                <div className="md:col-span-2 space-y-2">
-                  <label className="text-[0.8rem] font-mono text-[#32ffda]">Member ID (auto-linked)</label>
-                  <input type="text" readOnly className="w-full bg-[#32ffda]/[0.05] border border-[#32ffda]/30 rounded-lg px-4 py-3 text-[0.95rem] text-[#32ffda] cursor-default" value={formData.l_member_id} />
+                <div className="md:col-span-2 space-y-4">
+                  <label className="text-[10px] font-black uppercase tracking-[0.3em] text-primary ml-6">Verified Member ID</label>
+                  <input type="text" readOnly className="w-full bg-primary/5 border border-primary/20 rounded-2xl px-8 py-6 text-sm font-black text-primary cursor-default uppercase tracking-widest" value={formData.l_member_id} />
                 </div>
               )}
             </div>
@@ -494,30 +531,30 @@ const HackathonRegister = () => {
               teamSize >= num && (
                 <motion.div
                   key={num}
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="bg-[#121214] border border-[#202024] p-8 rounded-[1rem] shadow-lg"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="glass-card p-10 md:p-16 rounded-[3.5rem] border-white/5 bg-white/[0.02]"
                 >
-                  <h3 className="flex items-center gap-2 font-mono text-[0.8rem] font-bold text-[#71717a] mb-6">
-                    <User size={14} /> // Member {num}
+                  <h3 className="flex items-center gap-4 text-[10px] font-black text-white/20 uppercase tracking-[0.4em] mb-12">
+                    <User size={16} /> // Member {num}
                   </h3>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[0.75rem] font-mono text-[#71717a]">Full Name</label>
-                      <input type="text" placeholder="Full name" className="w-full bg-[#0d0d0d] border border-[#202024] rounded-lg px-4 py-2.5 text-[0.9rem] outline-none focus:border-[#32ffda]" value={(formData as any)[`m${num}_name`]} onChange={e => handleInputChange(`m${num}_name`, e.target.value)} />
+                  <div className="grid md:grid-cols-2 gap-10">
+                    <div className="space-y-4">
+                      <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">Full Name</label>
+                      <input type="text" placeholder="Full Name" className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-5 text-sm font-black uppercase tracking-widest outline-none focus:border-primary/30 transition-all text-white placeholder:text-white/10" value={(formData as any)[`m${num}_name`]} onChange={e => handleInputChange(`m${num}_name`, e.target.value)} />
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-[0.75rem] font-mono text-[#71717a]">Email</label>
-                      <input type="email" placeholder="email@example.com" className="w-full bg-[#0d0d0d] border border-[#202024] rounded-lg px-4 py-2.5 text-[0.9rem] outline-none focus:border-[#32ffda]" value={(formData as any)[`m${num}_email`]} onChange={e => handleInputChange(`m${num}_email`, e.target.value)} />
+                    <div className="space-y-4">
+                      <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">Email</label>
+                      <input type="email" placeholder="email@gmail.com" className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-5 text-sm font-black uppercase tracking-widest outline-none focus:border-primary/30 transition-all text-white placeholder:text-white/10" value={(formData as any)[`m${num}_email`]} onChange={e => handleInputChange(`m${num}_email`, e.target.value)} />
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-[0.75rem] font-mono text-[#71717a]">Phone</label>
-                      <input type="tel" placeholder="+91 XXXXX XXXXX" className="w-full bg-[#0d0d0d] border border-[#202024] rounded-lg px-4 py-2.5 text-[0.9rem] outline-none focus:border-[#32ffda]" value={(formData as any)[`m${num}_phone`]} onChange={e => handleInputChange(`m${num}_phone`, e.target.value)} />
+                    <div className="space-y-4">
+                      <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">Phone</label>
+                      <input type="tel" placeholder="+91 XXXXX XXXXX" className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-5 text-sm font-black uppercase tracking-widest outline-none focus:border-primary/30 transition-all text-white placeholder:text-white/10" value={(formData as any)[`m${num}_phone`]} onChange={e => handleInputChange(`m${num}_phone`, e.target.value)} />
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-[0.75rem] font-mono text-[#71717a]">College / University</label>
-                      <input type="text" placeholder="Institution name" className="w-full bg-[#0d0d0d] border border-[#202024] rounded-lg px-4 py-2.5 text-[0.9rem] outline-none focus:border-[#32ffda]" value={(formData as any)[`m${num}_college`]} onChange={e => handleInputChange(`m${num}_college`, e.target.value)} />
+                    <div className="space-y-4">
+                      <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-6">College / Institution</label>
+                      <input type="text" placeholder="Institution name" className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-5 text-sm font-black uppercase tracking-widest outline-none focus:border-primary/30 transition-all text-white placeholder:text-white/10" value={(formData as any)[`m${num}_college`]} onChange={e => handleInputChange(`m${num}_college`, e.target.value)} />
                     </div>
                   </div>
                 </motion.div>
@@ -528,48 +565,56 @@ const HackathonRegister = () => {
           {/* Payment Section */}
           <AnimatePresence>
             {teamSize >= 2 && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-[#0f0f11] border border-[#202024] p-8 rounded-[1.25rem] shadow-xl text-center">
-                <h3 className="flex items-center justify-center gap-2 font-mono text-[0.9rem] font-bold text-[#32ffda] mb-8">
-                  <CreditCard size={16} /> // Registration Fee Payment
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-panel p-10 md:p-20 rounded-[4rem] shadow-2xl text-center relative overflow-hidden">
+                <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
+                <h3 className="flex items-center justify-center gap-4 text-[11px] font-black text-primary uppercase tracking-[0.4em] mb-12">
+                  <CreditCard size={18} /> // Registration Fee Payment
                 </h3>
 
                 {settings.banner_url && (
-                  <div className="mb-10 -mx-8 -mt-8 overflow-hidden rounded-t-[1.25rem]">
-                    <img src={settings.banner_url} alt="Banner" className="w-full h-48 object-cover" />
+                  <div className="mb-16 -mx-10 md:-mx-20 -mt-10 md:-mt-20 overflow-hidden relative group">
+                    <div className="absolute inset-0 bg-background/40 group-hover:bg-transparent transition-colors duration-1000"></div>
+                    <img src={settings.banner_url} alt="Banner" className="w-full h-64 object-cover" />
                   </div>
                 )}
-                <div className="inline-block px-8 py-5 bg-[#32ffda]/[0.05] border border-dashed border-[#32ffda]/40 rounded-xl mb-6">
-                  <div className="text-3xl font-mono font-bold text-[#32ffda]">Total: {settings.registration_fee}</div>
-                  <p className="text-[#71717a] text-[0.75rem] mt-1 font-mono uppercase tracking-widest">Fixed fee per team</p>
+                
+                <div className="inline-block px-12 py-8 bg-primary/5 border border-dashed border-primary/30 rounded-[2.5rem] mb-12 shadow-[0_0_50px_rgba(195,100,50,0.1)]">
+                  <div className="text-[10px] font-black uppercase tracking-[0.5em] text-white/30 mb-3">Total Fee</div>
+                  <div className="text-5xl font-black tracking-tighter text-primary">{settings.registration_fee}</div>
                 </div>
 
-                <p className="text-[#71717a] text-[0.9rem] mb-8 max-w-[450px] mx-auto leading-relaxed">
+                <p className="text-white/40 text-lg mb-16 max-w-lg mx-auto leading-relaxed font-light">
                   Please pay the exact registration fee by scanning the QR code below. Then enter your transaction reference ID.
                 </p>
 
-                <div className="mb-8">
+                <div className="mb-16">
                   {settings.qr_code_url ? (
-                    <img src={settings.qr_code_url} alt="Payment QR" className="w-48 h-48 mx-auto rounded-xl border-2 border-[#202024] p-2 bg-white object-contain" />
+                    <div className="relative inline-block group">
+                      <div className="absolute -inset-4 bg-primary/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-1000"></div>
+                      <img src={settings.qr_code_url} alt="Payment QR" className="relative w-56 h-56 mx-auto rounded-3xl border-2 border-white/5 p-4 bg-white object-contain shadow-2xl" />
+                    </div>
                   ) : (
-                    <div className="w-48 h-48 mx-auto rounded-xl border-2 border-dashed border-[#202024] flex items-center justify-center text-[#71717a] text-[0.8rem] font-mono p-4 text-center">
-                      Payment QR not configured
+                    <div className="w-56 h-56 mx-auto rounded-3xl border-2 border-dashed border-white/10 flex items-center justify-center text-white/20 text-[10px] font-black uppercase tracking-widest p-8 text-center">
+                      Payment Link Restricted
                     </div>
                   )}
                 </div>
 
-                <div className="text-left space-y-2 max-w-[450px] mx-auto">
-                  <label className="text-[0.8rem] font-mono text-[#71717a]">Transaction Reference ID <span className="text-[#ef4444]">*</span></label>
-                  <input
-                    type="text"
-                    placeholder="e.g. UPI Ref ID or Transaction No."
-                    required
-                    className="w-full bg-[#121214] border border-[#202024] rounded-lg px-4 py-3 text-[0.95rem] outline-none focus:border-[#32ffda] mb-6"
-                    value={formData.payment_ref}
-                    onChange={e => handleInputChange('payment_ref', e.target.value)}
-                  />
+                <div className="text-left space-y-10 max-w-lg mx-auto">
+                  <div className="space-y-4">
+                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-8">Transaction Reference ID <span className="text-primary">*</span></label>
+                    <input
+                      type="text"
+                      placeholder="e.g. UPI_REF_ID_000000"
+                      required
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-6 text-sm font-black uppercase tracking-widest outline-none focus:border-primary/50 transition-all text-white placeholder:text-white/10"
+                      value={formData.payment_ref}
+                      onChange={e => handleInputChange('payment_ref', e.target.value)}
+                    />
+                  </div>
 
-                  <div className="space-y-2">
-                    <label className="text-[0.8rem] font-mono text-[#71717a]">Upload Payment Slip / Screenshot <span className="text-[#ef4444]">*</span></label>
+                  <div className="space-y-4">
+                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-8">Payment Log Export <span className="text-primary">*</span></label>
                     <div className="relative">
                       <input
                         type="file"
@@ -581,22 +626,22 @@ const HackathonRegister = () => {
                       />
                       <label
                         htmlFor="slip-upload"
-                        className={`w-full flex items-center justify-center gap-3 px-4 py-8 border-2 border-dashed rounded-xl cursor-pointer transition-all ${paymentSlip ? 'border-[#32ffda] bg-[#32ffda]/5 text-[#32ffda]' : 'border-[#202024] hover:border-[#32ffda]/40 text-[#71717a]'}`}
+                        className={`w-full flex items-center justify-center gap-6 px-8 py-10 border-2 border-dashed rounded-[2rem] cursor-pointer transition-all duration-500 ${paymentSlip ? 'border-primary bg-primary/5 text-primary shadow-[0_0_40px_rgba(195,100,50,0.1)]' : 'border-white/10 hover:border-primary/40 text-white/20'}`}
                       >
                         {paymentSlip ? (
                           <>
-                            <FileText size={24} />
+                            <FileText size={32} />
                             <div className="text-left">
-                              <div className="text-[0.9rem] font-bold truncate max-w-[200px]">{paymentSlip.name}</div>
-                              <div className="text-[0.7rem] opacity-70">File selected successfully</div>
+                              <div className="text-sm font-black uppercase tracking-widest truncate max-w-[200px]">{paymentSlip.name}</div>
+                              <div className="text-[9px] font-bold uppercase tracking-widest opacity-50 mt-1">Exported Successfully</div>
                             </div>
                           </>
                         ) : (
                           <>
-                            <Upload size={24} />
+                            <Upload size={32} />
                             <div className="text-left">
-                              <div className="text-[0.9rem] font-bold">Choose a file...</div>
-                              <div className="text-[0.7rem]">PNG, JPG or PDF (Max 5MB)</div>
+                              <div className="text-sm font-black uppercase tracking-widest">Select Intelligence File</div>
+                              <div className="text-[9px] font-bold uppercase tracking-widest opacity-50 mt-1">PNG, JPG or PDF (MAX 5MB)</div>
                             </div>
                           </>
                         )}
@@ -611,9 +656,16 @@ const HackathonRegister = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-4 bg-[#32ffda] text-[#0a0a0c] font-bold rounded-lg shadow-[0_0_20px_rgba(50,255,218,0.3)] hover:shadow-[#32ffda]/40 transition-all flex items-center justify-center gap-2 text-lg disabled:opacity-50"
+            className="group relative w-full py-6 bg-white text-background font-black rounded-3xl overflow-hidden hover:scale-[1.02] active:scale-[0.98] transition-all duration-500 shadow-[0_30px_60px_rgba(255,255,255,0.1)]"
           >
-            {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : 'Register Team →'}
+            <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+            <span className="relative z-10 flex items-center justify-center gap-4 uppercase tracking-[0.3em] text-sm">
+              {isSubmitting ? <Loader2 className="animate-spin" size={24} /> : (
+                <>
+                  Finalize Authorization <ChevronRight size={20} />
+                </>
+              )}
+            </span>
           </button>
         </form>
           </>

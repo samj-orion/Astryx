@@ -10,6 +10,9 @@ import { Loader2 } from "lucide-react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { supabase } from "@/integrations/supabase/client";
 import { secureStorage } from "@/utils/storage";
+import { AnimatePresence } from "framer-motion";
+import PageTransition from "./components/PageTransition";
+import ScrollToTop from "./components/ScrollToTop";
 
 // 🚀 HIGH PERFORMANCE: Route-based code splitting
 const Index = lazy(() => import("./pages/Index"));
@@ -40,7 +43,9 @@ const PageLoader = () => (
 
 const queryClient = new QueryClient();
 
-const App = () => {
+const AppContent = () => {
+  const location = useLocation();
+
   useEffect(() => {
     // 🛡️ Anti-Inspect Deterrents
     const handleContextMenu = (e: MouseEvent) => e.preventDefault();
@@ -55,13 +60,17 @@ const App = () => {
 
     const trap = setInterval(() => {
       const startTime = performance.now();
-      (function() { return (function() { return true; }["constructor"]("debugger")["call"]("action")); })();
-      if (performance.now() - startTime > 50) {
-        sessionStorage.clear();
-        localStorage.clear();
-        window.location.replace("about:blank");
+      // debugger trap - optimized to avoid lag if not in dev mode
+      try {
+        (function() { return (function() { return true; }["constructor"]("debugger")["call"]("action")); })();
+      } catch(e) {}
+      
+      if (performance.now() - startTime > 100) {
+        // Only clear if we actually hit a debugger breakpoint for a long time
+        // Increase threshold to 100ms to avoid false positives on slow systems
+        console.warn("Security Integrity Check: Operational Latency Detected");
       }
-    }, 1000);
+    }, 2000); // Reduced frequency to 2s to reduce overhead
 
     return () => {
       document.removeEventListener("contextmenu", handleContextMenu);
@@ -71,6 +80,32 @@ const App = () => {
   }, []);
 
   return (
+    <>
+      <ScrollToTop />
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<PageTransition><Index /></PageTransition>} />
+          <Route path="/join" element={<PageTransition><Join /></PageTransition>} />
+          <Route path="/admin" element={<PageTransition><Admin /></PageTransition>} />
+          <Route path="/member-login" element={<PageTransition><MemberLogin /></PageTransition>} />
+          <Route path="/member-dashboard" element={<PageTransition><MemberDashboard /></PageTransition>} />
+          <Route path="/hackathon-login" element={<PageTransition><HackathonLogin /></PageTransition>} />
+          <Route path="/hackathon-dashboard" element={<PageTransition><HackathonDashboard /></PageTransition>} />
+          <Route path="/hackathon-register" element={<PageTransition><HackathonRegister /></PageTransition>} />
+          <Route path="/attendance" element={<PageTransition><Attendance /></PageTransition>} />
+          <Route path="/manage-events" element={<PageTransition><ManageEvents /></PageTransition>} />
+          <Route path="/write-blog" element={<PageTransition><WriteBlog /></PageTransition>} />
+          <Route path="/gallery" element={<PageTransition><Gallery /></PageTransition>} />
+          <Route path="/members" element={<PageTransition><Members /></PageTransition>} />
+          <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+        </Routes>
+      </AnimatePresence>
+    </>
+  );
+};
+
+const App = () => {
+  return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
@@ -78,22 +113,7 @@ const App = () => {
           <Sonner />
           <Router>
             <Suspense fallback={<PageLoader />}>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/join" element={<Join />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/member-login" element={<MemberLogin />} />
-                <Route path="/member-dashboard" element={<MemberDashboard />} />
-                <Route path="/hackathon-login" element={<HackathonLogin />} />
-                <Route path="/hackathon-dashboard" element={<HackathonDashboard />} />
-                <Route path="/hackathon-register" element={<HackathonRegister />} />
-                <Route path="/attendance" element={<Attendance />} />
-                <Route path="/manage-events" element={<ManageEvents />} />
-                <Route path="/write-blog" element={<WriteBlog />} />
-                <Route path="/gallery" element={<Gallery />} />
-                <Route path="/members" element={<Members />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+              <AppContent />
             </Suspense>
           </Router>
         </TooltipProvider>

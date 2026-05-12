@@ -1,12 +1,28 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, Variants } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { Github, Linkedin, ChevronLeft, Globe, Briefcase } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from '@/components/Logo';
 
+interface Member {
+  member_id: string;
+  name: string;
+  role: string;
+  category: string;
+  domain?: string;
+  experience?: string;
+  current_project?: string;
+  projects?: string;
+  image_url?: string;
+  github_url?: string;
+  linkedin_url?: string;
+  bio?: string;
+  created_at?: string;
+}
+
 export default function Members() {
-  const [members, setMembers] = useState<any[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -17,7 +33,7 @@ export default function Members() {
     try {
       const { data, error } = await supabase.from('club_members').select('*').order('created_at', { ascending: true });
       if (error) throw error;
-      setMembers(data || []);
+      setMembers((data as any) || []);
     } catch (e) {
       console.error(e);
     } finally {
@@ -42,7 +58,7 @@ export default function Members() {
     show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
   };
 
-  const MemberCard = ({ member }: { member: any }) => (
+  const MemberCard = ({ member }: { member: Member }) => (
     <motion.div variants={itemVariants} className="glass-panel p-8 rounded-[2rem] relative overflow-hidden group hover:border-primary/50 transition-all duration-500">
       <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500"></div>
       
@@ -114,7 +130,7 @@ export default function Members() {
 
   return (
     <div className="min-h-screen bg-background text-foreground font-body relative overflow-x-hidden">
-      {/* ΓöÇΓöÇ BACKGROUND VISUALS ΓöÇΓöÇ */}
+      {/* ── BACKGROUND VISUALS ── */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <div className="absolute inset-0 grid-bg-premium opacity-20"></div>
         <div className="absolute top-[20%] right-[-20%] w-[800px] h-[800px] bg-primary/5 rounded-full blur-[150px] animate-pulse-glow"></div>
@@ -187,7 +203,7 @@ export default function Members() {
                   viewport={{ once: true, margin: "-100px" }}
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 md:gap-8"
                 >
-                  {coreMembers.map(m => <MemberCard key={m.id} member={m} />)}
+                  {coreMembers.map(m => <MemberCard key={m.member_id} member={m} />)}
                 </motion.div>
               </section>
             )}
@@ -205,7 +221,7 @@ export default function Members() {
                   viewport={{ once: true, margin: "-100px" }}
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8"
                 >
-                  {teamLeaders.map(m => <MemberCard key={m.id} member={m} />)}
+                  {teamLeaders.map(m => <MemberCard key={m.member_id} member={m} />)}
                 </motion.div>
               </section>
             )}
@@ -223,7 +239,7 @@ export default function Members() {
                   viewport={{ once: true, margin: "-100px" }}
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6"
                 >
-                  {regularMembers.map(m => <MemberCard key={m.id} member={m} />)}
+                  {regularMembers.map(m => <MemberCard key={m.member_id} member={m} />)}
                 </motion.div>
               </section>
             )}

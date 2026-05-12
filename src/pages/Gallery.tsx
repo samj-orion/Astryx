@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -179,7 +179,7 @@ const Gallery = () => {
   return (
     <PageTransition>
       <div className="min-h-screen bg-[#020202] text-foreground font-body selection:bg-primary/30 relative overflow-x-hidden">
-        {/* ΓöÇΓöÇ PREMIUM BACKGROUND ΓöÇΓöÇ */}
+        {/* ── PREMIUM BACKGROUND ── */}
         <div className="fixed inset-0 z-0 pointer-events-none">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(195,100,50,0.05)_0%,transparent_70%)] opacity-50"></div>
           <div className="absolute inset-0 grid-bg-premium opacity-10"></div>
@@ -205,7 +205,7 @@ const Gallery = () => {
           ></motion.div>
         </div>
 
-        {/* ΓöÇΓöÇ MOUSE GLOW ΓöÇΓöÇ */}
+        {/* ── MOUSE GLOW ── */}
         <div
           className="fixed inset-0 z-[1] pointer-events-none opacity-30 transition-opacity duration-1000"
           style={{
@@ -213,7 +213,7 @@ const Gallery = () => {
           }}
         />
 
-        {/* ΓöÇΓöÇ NAVBAR ΓöÇΓöÇ */}
+        {/* ── NAVBAR ── */}
         <nav className="fixed top-0 left-0 right-0 z-[100] border-b border-white/5 bg-background/20 backdrop-blur-3xl">
           <div className="max-w-[1600px] mx-auto px-6 md:px-10 h-20 md:h-24 flex items-center justify-between">
             <Link to="/" className="text-2xl md:text-3xl font-mono font-black tracking-tighter text-white group">
@@ -226,7 +226,7 @@ const Gallery = () => {
         </nav>
 
         <main className="relative z-10 max-w-[1600px] mx-auto px-6 md:px-10 pt-32 md:pt-40 pb-24">
-          {/* ΓöÇΓöÇ HEADER ΓöÇΓöÇ */}
+          {/* ── HEADER ── */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-12 mb-20">
             <div className="space-y-6">
               <motion.div 
@@ -254,7 +254,7 @@ const Gallery = () => {
               </motion.p>
             </div>
 
-            {/* ΓöÇΓöÇ CATEGORY FILTER ΓöÇΓöÇ */}
+            {/* ── CATEGORY FILTER ── */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -277,7 +277,7 @@ const Gallery = () => {
             </motion.div>
           </div>
 
-          {/* ΓöÇΓöÇ GRID ΓöÇΓöÇ */}
+          {/* ── GRID ── */}
           {isLoading ? (
             <div className="py-40 flex flex-col items-center justify-center gap-8 text-center">
               <div className="w-20 h-20 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
@@ -311,7 +311,7 @@ const Gallery = () => {
                       </>
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex flex-col items-center justify-center p-10 text-center">
-                        <div className="text-8xl mb-6 group-hover:scale-110 transition-transform duration-500">{(item as any).cover_emoji || '≡ƒô¥'}</div>
+                        <div className="text-8xl mb-6 group-hover:scale-110 transition-transform duration-500">{(item as any).cover_emoji || '📝'}</div>
                         <div className="px-3 py-1 rounded-full bg-white/10 border border-white/10 text-[8px] font-black uppercase tracking-widest text-white/60 mb-4">Post Archive</div>
                       </div>
                     )}
@@ -342,7 +342,7 @@ const Gallery = () => {
             </motion.div>
           )}
 
-          {/* ΓöÇΓöÇ EMPTY STATE ΓöÇΓöÇ */}
+          {/* ── EMPTY STATE ── */}
           {!isLoading && filteredItems.length === 0 && (
             <div className="py-40 text-center border-2 border-dashed border-white/5 rounded-[4rem]">
               <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-8 text-white/10">
@@ -360,7 +360,7 @@ const Gallery = () => {
           )}
         </main>
 
-        {/* ΓöÇΓöÇ LIGHTBOX ΓöÇΓöÇ */}
+        {/* ── LIGHTBOX ── */}
         <AnimatePresence>
           {selectedItem && (
             <motion.div
@@ -396,7 +396,7 @@ const Gallery = () => {
                     />
                   ) : (
                     <div className="aspect-video bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center">
-                      <div className="text-[12rem] animate-float">{(selectedItem as any).cover_emoji || '≡ƒô¥'}</div>
+                      <div className="text-[12rem] animate-float">{(selectedItem as any).cover_emoji || '📝'}</div>
                     </div>
                   )}
                   
@@ -458,14 +458,14 @@ const Gallery = () => {
           )}
         </AnimatePresence>
 
-        {/* ΓöÇΓöÇ FOOTER ΓöÇΓöÇ */}
+        {/* ── FOOTER ── */}
         <footer className="relative z-10 border-t border-white/5 bg-black/40 backdrop-blur-xl py-20">
           <div className="max-w-[1600px] mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-10">
             <div className="text-2xl font-black font-mono tracking-tighter text-white">
               ASTRYX<span className="text-primary">.</span>
             </div>
             <div className="text-[10px] font-black uppercase tracking-[0.5em] text-white/20">
-              ┬⌐ 2026 Astryx // Visual Subsystem
+              © 2026 Astryx // Visual Subsystem
             </div>
           </div>
         </footer>

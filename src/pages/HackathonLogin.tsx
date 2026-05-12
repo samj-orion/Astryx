@@ -85,73 +85,77 @@ const HackathonLogin = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Dynamic Grid Background */}
-      <div className="absolute inset-0 grid-bg opacity-10"></div>
+  return (    <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6 relative overflow-hidden font-body">
+      {/* ── BACKGROUND VISUALS ── */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 grid-bg-premium opacity-30"></div>
+        <div className="absolute inset-0 mesh-gradient opacity-40"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[150px] animate-pulse-glow"></div>
+      </div>
       
-      {/* Decorative Glows */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none animate-pulse"></div>
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent/10 rounded-full blur-[120px] pointer-events-none animate-pulse" style={{ animationDelay: '1s' }}></div>
-
       <motion.div 
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="max-w-[420px] w-full relative z-10"
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className="max-w-[480px] w-full relative z-10"
       >
-        <Link to="/" className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-all mb-8 ml-2">
-          <ArrowLeft size={16} /> Back to Home
+        <Link to="/" className="inline-flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.4em] text-white/40 hover:text-primary transition-all mb-12 ml-4 group">
+          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Back to System
         </Link>
 
-        <div className="bg-card border border-primary/20 rounded-[2.5rem] p-10 shadow-2xl backdrop-blur-xl relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-primary to-transparent opacity-60"></div>
+        <div className="glass-panel rounded-[3rem] p-12 md:p-16 shadow-[0_50px_100px_rgba(0,0,0,0.5)] premium-blur relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
           
-          <div className="text-center mb-10">
-            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary border border-primary/30 mb-4 shadow-[0_0_20px_rgba(175,85,50,0.2)]">
-              <Trophy size={32} />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight">Team Login</h1>
-            <p className="text-muted-foreground text-sm mt-2 font-mono uppercase tracking-tighter opacity-80">Hackathon 2026 Portal</p>
+          <div className="text-center mb-12">
+            <motion.div 
+              animate={{ rotateY: [0, 360] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+              className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto text-primary border border-primary/20 mb-8 shadow-[0_0_30px_rgba(195,100,50,0.2)]"
+            >
+              <Trophy size={40} />
+            </motion.div>
+            <h1 className="text-4xl font-black tracking-tighter mb-4 text-white">Team Access</h1>
+            <p className="text-primary text-[10px] font-black uppercase tracking-[0.4em] opacity-80">Hackathon Login</p>
           </div>
 
           {error && (
             <motion.div 
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              className="mb-8 p-4 bg-destructive/10 border border-destructive/20 rounded-2xl flex items-center gap-3 text-destructive text-sm"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-10 p-5 bg-destructive/10 border border-destructive/20 rounded-2xl flex items-center gap-4 text-destructive text-xs font-bold leading-relaxed"
             >
-              <ShieldAlert size={18} className="shrink-0" />
+              <ShieldAlert size={20} className="shrink-0" />
               {error}
             </motion.div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-2">Team ID</label>
+          <form onSubmit={handleLogin} className="space-y-8">
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-4">Identification ID</label>
               <div className="relative group">
-                <Users className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={18} />
+                <Users className="absolute left-6 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-primary transition-colors duration-500" size={20} />
                 <input 
                   type="text" 
-                  placeholder="HACK-A1B2C3"
+                  placeholder="HACK-000000"
                   required
                   autoComplete="username"
-                  className="w-full bg-secondary border border-border rounded-2xl pl-12 pr-4 py-4 outline-none focus:border-primary transition-all text-sm font-mono"
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl pl-16 pr-6 py-5 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all duration-500 text-sm font-mono text-white placeholder:text-white/10"
                   value={teamId}
                   onChange={e => setTeamId(e.target.value)}
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground ml-2">Team Password</label>
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-4">Secure Passphrase</label>
               <div className="relative group">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={18} />
+                <Lock className="absolute left-6 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-primary transition-colors duration-500" size={20} />
                 <input 
                   type="password" 
-                  placeholder="••••••••"
+                  placeholder="••••••••••••"
                   required
                   autoComplete="current-password"
-                  className="w-full bg-secondary border border-border rounded-2xl pl-12 pr-4 py-4 outline-none focus:border-primary transition-all text-sm"
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl pl-16 pr-6 py-5 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all duration-500 text-sm text-white placeholder:text-white/10"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                 />
@@ -161,31 +165,34 @@ const HackathonLogin = () => {
             <button 
               type="submit" 
               disabled={isLoading}
-              className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-2xl shadow-[0_10px_30px_rgba(175,85,50,0.3)] hover:shadow-[0_15px_40px_rgba(175,85,50,0.5)] hover:-translate-y-1 active:translate-y-0 transition-all flex items-center justify-center gap-2 group"
+              className="group relative w-full bg-white text-background font-black py-5 rounded-2xl overflow-hidden hover:scale-[1.02] active:scale-[0.98] transition-all duration-500 shadow-[0_20px_40px_rgba(255,255,255,0.1)]"
             >
-              {isLoading ? (
-                <Loader2 className="animate-spin" size={20} />
-              ) : (
-                <>
-                  LOGIN TO DASHBOARD <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                </>
-              )}
+              <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+              <span className="relative z-10 flex items-center justify-center gap-3 uppercase tracking-widest text-[11px]">
+                {isLoading ? (
+                  <Loader2 className="animate-spin" size={20} />
+                ) : (
+                  <>
+                    Authorize Access <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                  </>
+                )}
+              </span>
             </button>
           </form>
 
-          <div className="mt-10 pt-8 border-t border-border flex flex-col items-center gap-4">
-            <p className="text-xs text-muted-foreground">Not registered for the hackathon yet?</p>
+          <div className="mt-12 pt-10 border-t border-white/5 flex flex-col items-center gap-5">
+            <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest">Unauthorized Access Prohibited</p>
             <Link 
               to="/hackathon-register" 
-              className="text-xs font-bold text-primary hover:underline font-mono uppercase tracking-widest"
+              className="text-[11px] font-black text-primary hover:text-white transition-colors uppercase tracking-[0.2em] border-b border-primary/20 pb-1"
             >
-              Register your team here
+              Register New Unit
             </Link>
           </div>
         </div>
         
-        <p className="mt-8 text-center text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] opacity-40">
-          Astryx Secure Hackathon Infra v.2.6
+        <p className="mt-12 text-center text-[9px] font-black text-white/20 uppercase tracking-[0.5em]">
+          AST-SECURE-INFRA-V.2.6 // CLASSIFIED
         </p>
       </motion.div>
     </div>

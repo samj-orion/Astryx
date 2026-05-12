@@ -35,7 +35,7 @@ export const secureStorage = {
   /**
    * Encrypts and saves data. Uses a unique key per session/browser.
    */
-  setItem: (key: string, value: any) => {
+  setItem: (key: string, value: unknown) => {
     try {
       const secret = getSessionSecret();
       const dynamicKey = BASE_KEY + secret;
@@ -50,7 +50,7 @@ export const secureStorage = {
   /**
    * Retrieves and decrypts data using the unique session key.
    */
-  getItem: (key: string): any | null => {
+  getItem: (key: string): unknown | null => {
     try {
       const encrypted = sessionStorage.getItem(key);
       if (!encrypted) return null;
