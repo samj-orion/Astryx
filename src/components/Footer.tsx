@@ -1,5 +1,6 @@
 import { Github, Twitter, Instagram } from "lucide-react";
 import { Link } from "react-router-dom";
+import { SECURE_ROUTES } from "@/utils/routeSecurity";
 
 const Footer = () => {
   return (
@@ -13,7 +14,7 @@ const Footer = () => {
           <span className="text-[10px] font-black uppercase tracking-[0.5em] text-white/20">
             © 2026 <span className="text-primary/40">ASTRYX</span>. ALL RIGHTS RESERVED.
           </span>
-          <Link to="/gallery" className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 hover:text-primary transition-colors">Visual Archive // Gallery</Link>
+          <Link to={SECURE_ROUTES.GALLERY} className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 hover:text-primary transition-colors">Visual Archive // Gallery</Link>
         </div>
 
         <div className="flex items-center gap-10">

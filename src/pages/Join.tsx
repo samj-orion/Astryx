@@ -159,12 +159,12 @@ const Join = () => {
 
       if (error) throw error;
 
-      rateLimit.recordAttempt('join', false);
+      rateLimit.recordAttempt('join', true);
       setRegId(generatedId);
       setIsSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e: any) {
-      showToast('System synchronization failure.', 'error');
+      showToast(`System synchronization failure: ${e.message || 'Unknown Error'}`, 'error');
     } finally {
       setIsSubmitting(false);
     }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { SECURE_ROUTES } from '@/utils/routeSecurity';
 import { 
   Lock, 
   Users, 
@@ -25,7 +26,7 @@ const HackathonLogin = () => {
 
   useEffect(() => {
     if (secureStorage.getItem('hackathon_team')) {
-      navigate('/hackathon-dashboard');
+      navigate(SECURE_ROUTES.HACKATHON_DASHBOARD);
     }
   }, [navigate]);
 
@@ -71,7 +72,7 @@ const HackathonLogin = () => {
         
         secureStorage.setItem('hackathon_team', sanitizedTeam);
         rateLimit.recordAttempt('hackathon_team', true);
-        navigate('/hackathon-dashboard');
+        navigate(SECURE_ROUTES.HACKATHON_DASHBOARD);
       } else {
         rateLimit.recordAttempt('hackathon', false);
         setError('Invalid Team ID or Password.');
@@ -183,7 +184,7 @@ const HackathonLogin = () => {
           <div className="mt-12 pt-10 border-t border-white/5 flex flex-col items-center gap-5">
             <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest">Unauthorized Access Prohibited</p>
             <Link 
-              to="/hackathon-register" 
+              to={SECURE_ROUTES.HACKATHON_REGISTER} 
               className="text-[11px] font-black text-primary hover:text-white transition-colors uppercase tracking-[0.2em] border-b border-primary/20 pb-1"
             >
               Register New Unit

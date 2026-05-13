@@ -2,6 +2,13 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { secureStorage } from '@/utils/storage';
 import { supabase } from '@/integrations/supabase/client';
+import { SECURE_ROUTES } from '@/utils/routeSecurity';
+
+interface SessionData {
+  fingerprint?: string;
+  member_id?: string;
+  registration_id?: string;
+}
 
 /**
  * Hook to enforce session inactivity timeouts and verify session validity.
@@ -13,7 +20,7 @@ import { supabase } from '@/integrations/supabase/client';
 export const useSecuritySession = (
   isAdmin = false, 
   sessionKey: string = 'club_member', 
-  redirectPath: string = '/member-login',
+  redirectPath: string = SECURE_ROUTES.MEMBER_LOGIN,
   validationTable?: string
 ) => {
   const navigate = useNavigate();
@@ -34,7 +41,7 @@ export const useSecuritySession = (
   };
 
   const verifySession = async () => {
-    const sessionData = secureStorage.getItem(sessionKey);
+    const sessionData = secureStorage.getItem(sessionKey) as SessionData | null;
     if (!sessionData) return;
 
     // 🛡️ SECURITY: Bind Session to User Context (Fingerprint + Session Secret)

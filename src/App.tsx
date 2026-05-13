@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { SECURE_ROUTES } from "./utils/routeSecurity";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -43,10 +44,34 @@ const PageLoader = () => (
 
 const queryClient = new QueryClient();
 
+
+
 const AppContent = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
+    // 🛡️ SECURITY: Legacy Route Redirection (Prevents Discovery)
+    const legacyPaths: Record<string, string> = {
+      "/admin": SECURE_ROUTES.ADMIN,
+      "/join": SECURE_ROUTES.JOIN,
+      "/member-login": SECURE_ROUTES.MEMBER_LOGIN,
+      "/member-dashboard": SECURE_ROUTES.MEMBER_DASHBOARD,
+      "/hackathon-login": SECURE_ROUTES.HACKATHON_LOGIN,
+      "/hackathon-dashboard": SECURE_ROUTES.HACKATHON_DASHBOARD,
+      "/hackathon-register": SECURE_ROUTES.HACKATHON_REGISTER,
+      "/attendance": SECURE_ROUTES.ATTENDANCE,
+      "/manage-events": SECURE_ROUTES.MANAGE_EVENTS,
+      "/write-blog": SECURE_ROUTES.WRITE_BLOG,
+      "/gallery": SECURE_ROUTES.GALLERY,
+      "/members": SECURE_ROUTES.MEMBERS,
+    };
+
+    if (legacyPaths[location.pathname]) {
+      console.warn("Security Intervention: Predictable Path Intercepted. Redirecting to Secure Node.");
+      navigate(legacyPaths[location.pathname], { replace: true });
+    }
+
     // 🛡️ Anti-Inspect Deterrents
     const handleContextMenu = (e: MouseEvent) => e.preventDefault();
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -60,24 +85,21 @@ const AppContent = () => {
 
     const trap = setInterval(() => {
       const startTime = performance.now();
-      // debugger trap - optimized to avoid lag if not in dev mode
       try {
         (function() { return (function() { return true; }["constructor"]("debugger")["call"]("action")); })();
       } catch(e) {}
       
       if (performance.now() - startTime > 100) {
-        // Only clear if we actually hit a debugger breakpoint for a long time
-        // Increase threshold to 100ms to avoid false positives on slow systems
         console.warn("Security Integrity Check: Operational Latency Detected");
       }
-    }, 2000); // Reduced frequency to 2s to reduce overhead
+    }, 2000);
 
     return () => {
       document.removeEventListener("contextmenu", handleContextMenu);
       document.removeEventListener("keydown", handleKeyDown);
       clearInterval(trap);
     };
-  }, []);
+  }, [location, navigate]);
 
   return (
     <>
@@ -85,18 +107,21 @@ const AppContent = () => {
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<PageTransition><Index /></PageTransition>} />
-          <Route path="/join" element={<PageTransition><Join /></PageTransition>} />
-          <Route path="/admin" element={<PageTransition><Admin /></PageTransition>} />
-          <Route path="/member-login" element={<PageTransition><MemberLogin /></PageTransition>} />
-          <Route path="/member-dashboard" element={<PageTransition><MemberDashboard /></PageTransition>} />
-          <Route path="/hackathon-login" element={<PageTransition><HackathonLogin /></PageTransition>} />
-          <Route path="/hackathon-dashboard" element={<PageTransition><HackathonDashboard /></PageTransition>} />
-          <Route path="/hackathon-register" element={<PageTransition><HackathonRegister /></PageTransition>} />
-          <Route path="/attendance" element={<PageTransition><Attendance /></PageTransition>} />
-          <Route path="/manage-events" element={<PageTransition><ManageEvents /></PageTransition>} />
-          <Route path="/write-blog" element={<PageTransition><WriteBlog /></PageTransition>} />
-          <Route path="/gallery" element={<PageTransition><Gallery /></PageTransition>} />
-          <Route path="/members" element={<PageTransition><Members /></PageTransition>} />
+          
+          {/* 🛡️ OBFUSCATED SECURE ROUTES */}
+          <Route path={SECURE_ROUTES.JOIN} element={<PageTransition><Join /></PageTransition>} />
+          <Route path={SECURE_ROUTES.ADMIN} element={<PageTransition><Admin /></PageTransition>} />
+          <Route path={SECURE_ROUTES.MEMBER_LOGIN} element={<PageTransition><MemberLogin /></PageTransition>} />
+          <Route path={SECURE_ROUTES.MEMBER_DASHBOARD} element={<PageTransition><MemberDashboard /></PageTransition>} />
+          <Route path={SECURE_ROUTES.HACKATHON_LOGIN} element={<PageTransition><HackathonLogin /></PageTransition>} />
+          <Route path={SECURE_ROUTES.HACKATHON_DASHBOARD} element={<PageTransition><HackathonDashboard /></PageTransition>} />
+          <Route path={SECURE_ROUTES.HACKATHON_REGISTER} element={<PageTransition><HackathonRegister /></PageTransition>} />
+          <Route path={SECURE_ROUTES.ATTENDANCE} element={<PageTransition><Attendance /></PageTransition>} />
+          <Route path={SECURE_ROUTES.MANAGE_EVENTS} element={<PageTransition><ManageEvents /></PageTransition>} />
+          <Route path={SECURE_ROUTES.WRITE_BLOG} element={<PageTransition><WriteBlog /></PageTransition>} />
+          <Route path={SECURE_ROUTES.GALLERY} element={<PageTransition><Gallery /></PageTransition>} />
+          <Route path={SECURE_ROUTES.MEMBERS} element={<PageTransition><Members /></PageTransition>} />
+          
           <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
       </AnimatePresence>

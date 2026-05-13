@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { SECURE_ROUTES } from '@/utils/routeSecurity';
 import Logo from '@/components/Logo';
 import {
   Shield,
@@ -195,7 +196,7 @@ interface Message {
 
 const Admin = () => {
   const navigate = useNavigate();
-  useSecuritySession(true, 'sb-hoaczwxlinmwlylncfur-auth-token', '/admin');
+  useSecuritySession(true, 'sb-hoaczwxlinmwlylncfur-auth-token', SECURE_ROUTES.ADMIN);
   const { logSecurityEvent } = useSecurityLogger();
   const [isAuthenticated, setIsAuthenticated] = useState(() => !!secureStorage.getItem('sb-hoaczwxlinmwlylncfur-auth-token'));
   const [activeTab, setActiveTab] = useState<string>('apps');
@@ -1085,7 +1086,7 @@ const Admin = () => {
     await supabase.auth.signOut();
     setIsAuthenticated(false);
     secureStorage.clear(); // 🛡️ SECURITY: Full vault wipe on logout
-    window.location.replace('/admin'); // 🛡️ SECURITY: Wipe history state
+    window.location.replace(SECURE_ROUTES.ADMIN); // 🛡️ SECURITY: Wipe history state
   };
 
   const handleUpdateSettings = async (e: React.FormEvent) => {

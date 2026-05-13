@@ -11,34 +11,114 @@ ALTER TABLE public.posts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.security_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.hackathon_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.hackathon_settings ENABLE ROW LEVEL SECURITY;
 
 -- 2. Identity (IP) Blocking Infrastructure
 CREATE TABLE IF NOT EXISTS public.blocked_identities (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     identity_hash TEXT UNIQUE NOT NULL, -- Fingerprint or IP
     reason TEXT,
-    blocked_until TIMESTAMP WITH TIME ZONE NOT NULL,
+    blocked_until TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
 ALTER TABLE public.blocked_identities ENABLE ROW LEVEL SECURITY;
 
--- 3. Define Admin Access Policies
--- Admins can do everything on all tables
-CREATE POLICY "Admin Full Access" ON public.club_members
-    FOR ALL TO authenticated
-    USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
+-- 3. Define Admin Access Policies (Full Override)
+DO $$ 
+BEGIN
+    -- Applications
+    DROP POLICY IF EXISTS "Admin Full Access - applications" ON public.applications;
+    CREATE POLICY "Admin Full Access - applications" ON public.applications
+        FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
 
--- 3. Define Member Self-Service Policies
-CREATE POLICY "Members View Self" ON public.club_members
-    FOR SELECT TO authenticated
-    USING (member_id::text = auth.uid()::text);
+    -- Members
+    DROP POLICY IF EXISTS "Admin Full Access - members" ON public.club_members;
+    CREATE POLICY "Admin Full Access - members" ON public.club_members
+        FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
 
--- 4. Secure Intelligence (Messages)
--- Only sender or receiver can view messages
-CREATE POLICY "Secure Messaging" ON public.messages
-    FOR SELECT TO authenticated
-    USING (sender_id = auth.uid()::text OR receiver_id = auth.uid()::text);
+    -- Registrations
+    DROP POLICY IF EXISTS "Admin Full Access - registrations" ON public.hackathon_registrations;
+    CREATE POLICY "Admin Full Access - registrations" ON public.hackathon_registrations
+        FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
+
+    -- Events & Settings
+    DROP POLICY IF EXISTS "Admin Full Access - events" ON public.hackathon_events;
+    CREATE POLICY "Admin Full Access - events" ON public.hackathon_events
+        FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
+
+    DROP POLICY IF EXISTS "Admin Full Access - settings" ON public.hackathon_settings;
+    CREATE POLICY "Admin Full Access - settings" ON public.hackathon_settings
+        FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
+
+    -- Posts
+    DROP POLICY IF EXISTS "Admin Full Access - posts" ON public.posts;
+    CREATE POLICY "Admin Full Access - posts" ON public.posts
+        FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
+
+    -- Messages & Notifications
+    DROP POLICY IF EXISTS "Admin Full Access - messages" ON public.messages;
+    CREATE POLICY "Admin Full Access - messages" ON public.messages
+        FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
+
+    DROP POLICY IF EXISTS "Admin Full Access - notifications" ON public.notifications;
+    CREATE POLICY "Admin Full Access - notifications" ON public.notifications
+        FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
+
+    -- Logs
+    DROP POLICY IF EXISTS "Admin Full Access - security_logs" ON public.security_logs;
+    CREATE POLICY "Admin Full Access - security_logs" ON public.security_logs
+        FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin'));
+END $$;
+
+-- 4. Define Public/Member Policies
+DO $$ 
+BEGIN
+    -- Allow anyone to submit applications
+    DROP POLICY IF EXISTS "Public Intake - applications" ON public.applications;
+    CREATE POLICY "Public Intake - applications" ON public.applications
+        FOR INSERT TO public WITH CHECK (true);
+
+    -- Allow anyone to register for hackathons
+    DROP POLICY IF EXISTS "Public Intake - registrations" ON public.hackathon_registrations;
+    CREATE POLICY "Public Intake - registrations" ON public.hackathon_registrations
+        FOR INSERT TO public WITH CHECK (true);
+
+    -- Allow anyone to view active events and settings
+    DROP POLICY IF EXISTS "Public View - events" ON public.hackathon_events;
+    CREATE POLICY "Public View - events" ON public.hackathon_events
+        FOR SELECT TO public USING (is_active = true);
+
+    DROP POLICY IF EXISTS "Public View - settings" ON public.hackathon_settings;
+    CREATE POLICY "Public View - settings" ON public.hackathon_settings
+        FOR SELECT TO public USING (true);
+
+    -- Allow anyone to view published posts
+    DROP POLICY IF EXISTS "Public View Posts" ON public.posts;
+    CREATE POLICY "Public View Posts" ON public.posts
+        FOR SELECT TO public USING (published = 1);
+
+    -- Allow anyone to view notifications
+    DROP POLICY IF EXISTS "Public View Notifications" ON public.notifications;
+    CREATE POLICY "Public View Notifications" ON public.notifications
+        FOR SELECT TO public USING (true);
+
+    -- Allow members to view their own data
+    DROP POLICY IF EXISTS "Members View Self" ON public.club_members;
+    CREATE POLICY "Members View Self" ON public.club_members
+        FOR SELECT TO authenticated USING (member_id::text = auth.uid()::text);
+
+    -- Allow anyone to send messages to admin (if needed)
+    DROP POLICY IF EXISTS "Secure Messaging" ON public.messages;
+    CREATE POLICY "Secure Messaging" ON public.messages
+        FOR ALL TO authenticated USING (sender_id = auth.uid()::text OR receiver_id = auth.uid()::text);
+
+    -- Allow security logs insertion (for audit trail)
+    DROP POLICY IF EXISTS "System Audit Trail" ON public.security_logs;
+    CREATE POLICY "System Audit Trail" ON public.security_logs
+        FOR INSERT TO public WITH CHECK (true);
+END $$;
 
 -- 5. Rate Limiting Function (PL/pgSQL)
 -- Prevents database-level brute force

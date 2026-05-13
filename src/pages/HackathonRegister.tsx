@@ -274,7 +274,7 @@ const HackathonRegister = () => {
         registration_id: regId,
         team_password: teamPass
       });
-      rateLimit.recordAttempt('hackathon_reg', false); // Count as attempt
+      rateLimit.recordAttempt('hackathon_reg', true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
     } catch (err: any) {

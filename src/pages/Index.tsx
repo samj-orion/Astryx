@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { SECURE_ROUTES } from '@/utils/routeSecurity';
 import { supabase } from '@/integrations/supabase/client';
 import DOMPurify from 'dompurify';
 import {
@@ -227,9 +228,9 @@ const Index = () => {
                   { label: 'Intelligence // About', to: '/#about' },
                   { label: 'Operations // Events', to: '/#events' },
                   { label: 'Archives // Blog', to: '/#blog' },
-                  { label: 'Visuals // Gallery', to: '/gallery' },
-                  { label: 'Syndicate // Members', to: '/members' },
-                  { label: 'Enrollment // Join', to: '/join' }
+                  { label: 'Visuals // Gallery', to: SECURE_ROUTES.GALLERY },
+                  { label: 'Syndicate // Members', to: SECURE_ROUTES.MEMBERS },
+                  { label: 'Enrollment // Join', to: SECURE_ROUTES.JOIN }
                 ].map((link, i) => (
                   <motion.div
                     key={link.to}
@@ -252,14 +253,14 @@ const Index = () => {
               <div className="mt-auto space-y-6 pt-8 border-t border-white/5">
                 <div className="grid grid-cols-2 gap-4">
                   <Link 
-                    to="/hackathon-login" 
+                    to={SECURE_ROUTES.HACKATHON_LOGIN} 
                     onClick={toggleMenu}
                     className="flex flex-col items-center justify-center gap-2 py-6 border border-white/10 rounded-2xl bg-white/5"
                   >
                     <span className="text-[10px] font-black uppercase tracking-widest text-white">Team Login</span>
                   </Link>
                   <Link 
-                    to="/member-login" 
+                    to={SECURE_ROUTES.MEMBER_LOGIN} 
                     onClick={toggleMenu}
                     className="flex flex-col items-center justify-center gap-2 py-6 bg-primary text-background rounded-2xl"
                   >
@@ -393,21 +394,21 @@ const Index = () => {
             {['about', 'events', 'blog', 'gallery', 'members'].map((item) => (
               <Link
                 key={item}
-                to={['gallery', 'members'].includes(item) ? `/${item}` : `/#${item}`}
+                to={item === 'gallery' ? SECURE_ROUTES.GALLERY : item === 'members' ? SECURE_ROUTES.MEMBERS : `/#${item}`}
                 className="text-[12px] font-black uppercase tracking-[0.2em] text-white/70 hover:text-primary transition-all relative group"
               >
                 {item}
                 <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full"></span>
               </Link>
             ))}
-            <Link to="/join" className="text-[12px] font-black uppercase tracking-[0.2em] text-white/70 hover:text-primary transition-colors">Join</Link>
+            <Link to={SECURE_ROUTES.JOIN} className="text-[12px] font-black uppercase tracking-[0.2em] text-white/70 hover:text-primary transition-colors">Join</Link>
           </div>
           {/* RIGHT: LOGIN PROTOCOLS */}
           <div className="hidden lg:flex items-center gap-4 relative z-20 ml-auto">
-            <Link to="/hackathon-login" className="px-8 py-3 text-[11px] font-black uppercase tracking-[0.2em] border border-white/10 rounded-xl hover:bg-white/5 hover:border-white/30 transition-all text-white/60 hover:text-white">
+            <Link to={SECURE_ROUTES.HACKATHON_LOGIN} className="px-8 py-3 text-[11px] font-black uppercase tracking-[0.2em] border border-white/10 rounded-xl hover:bg-white/5 hover:border-white/30 transition-all text-white/60 hover:text-white">
               Team Login
             </Link>
-            <Link to="/member-login" className="px-8 py-3 text-[11px] font-black uppercase tracking-[0.2em] bg-primary text-background rounded-xl shadow-[0_0_30px_rgba(195,100,50,0.3)] hover:scale-105 transition-all">
+            <Link to={SECURE_ROUTES.MEMBER_LOGIN} className="px-8 py-3 text-[11px] font-black uppercase tracking-[0.2em] bg-primary text-background rounded-xl shadow-[0_0_30px_rgba(195,100,50,0.3)] hover:scale-105 transition-all">
               Member Login
             </Link>
           </div>
@@ -476,7 +477,7 @@ const Index = () => {
             transition={{ delay: 0.6 }}
             className="flex flex-wrap justify-center gap-8"
           >
-            <Link to="/join" className="group relative px-10 py-5 bg-white text-background font-black rounded-2xl overflow-hidden hover:scale-105 transition-all duration-500 shadow-[0_20px_50px_rgba(255,255,255,0.1)]">
+            <Link to={SECURE_ROUTES.JOIN} className="group relative px-10 py-5 bg-white text-background font-black rounded-2xl overflow-hidden hover:scale-105 transition-all duration-500 shadow-[0_20px_50px_rgba(255,255,255,0.1)]">
               <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
               <span className="relative z-10 flex items-center gap-3 uppercase tracking-widest text-[13px]">
                 <Rocket size={20} />

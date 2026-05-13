@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { SECURE_ROUTES } from '@/utils/routeSecurity';
 import Logo from '@/components/Logo';
 import { 
   Lock, 
@@ -29,7 +30,7 @@ const MemberLogin = () => {
 
   useEffect(() => {
     if (secureStorage.getItem('club_member')) {
-      navigate('/member-dashboard');
+      navigate(SECURE_ROUTES.MEMBER_DASHBOARD);
     }
   }, [navigate]);
 
@@ -90,7 +91,7 @@ const MemberLogin = () => {
       };
       
       secureStorage.setItem('club_member', sanitizedMember);
-      navigate('/member-dashboard');
+      navigate(SECURE_ROUTES.MEMBER_DASHBOARD);
       return;
     } catch (err) {
       console.error('Auth Error:', err);
@@ -231,7 +232,7 @@ const MemberLogin = () => {
           </form>
 
           <div className="mt-16 text-center">
-            <Link to="/join" className="group flex flex-col items-center gap-3">
+            <Link to={SECURE_ROUTES.JOIN} className="group flex flex-col items-center gap-3">
               <span className="text-[9px] font-black text-white/20 uppercase tracking-[0.6em] group-hover:text-primary/60 transition-colors">Unauthorized Personnel?</span>
               <span className="text-[11px] font-black text-primary hover:text-white transition-all uppercase tracking-[0.2em] border-b-2 border-primary/20 pb-1 group-hover:border-primary">
                 Don't have an ID? Apply Now

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { SECURE_ROUTES } from '@/utils/routeSecurity';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Image as ImageIcon, 
@@ -433,6 +434,7 @@ const Gallery = () => {
                     {selectedItem.type === 'post' ? (
                       <Link 
                         to="/#blog" 
+                        onClick={() => setSelectedItem(null)}
                         className="w-full h-20 bg-white text-background font-black rounded-[1.5rem] flex items-center justify-center gap-4 uppercase tracking-[0.2em] text-[11px] hover:bg-primary hover:text-white transition-all shadow-[0_20px_40px_rgba(255,255,255,0.1)]"
                       >
                         Read Full Archive <ArrowRight size={20} />
