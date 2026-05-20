@@ -1328,8 +1328,8 @@ const Admin = () => {
                   </div>
                   <input
                     type="email"
-                    placeholder="ENTER EMAIL…"
-                    className="w-full bg-white/5 border border-white/10 rounded-[1.5rem] pl-16 pr-8 py-6 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all duration-500 text-[13px] font-black uppercase tracking-widest text-white placeholder:text-white/10"
+                    placeholder="Enter email..."
+                    className="w-full bg-white/5 border border-white/10 rounded-[1.5rem] pl-16 pr-8 py-6 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all duration-500 text-[13px] font-black tracking-widest text-white placeholder:text-white/10 normal-case"
                     value={loginData.username}
                     onChange={e => setLoginData({ ...loginData, username: e.target.value })}
                     required
@@ -1345,8 +1345,8 @@ const Admin = () => {
                   </div>
                   <input
                     type="password"
-                    placeholder="ENTER PASSWORD…"
-                    className="w-full bg-white/5 border border-white/10 rounded-[1.5rem] pl-16 pr-8 py-6 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all duration-500 text-[13px] font-black uppercase tracking-widest text-white placeholder:text-white/10"
+                    placeholder="Enter password..."
+                    className="w-full bg-white/5 border border-white/10 rounded-[1.5rem] pl-16 pr-8 py-6 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all duration-500 text-[13px] font-black tracking-widest text-white placeholder:text-white/10 normal-case"
                     value={loginData.password}
                     onChange={e => setLoginData({ ...loginData, password: e.target.value })}
                     required
