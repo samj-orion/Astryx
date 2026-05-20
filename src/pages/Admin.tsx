@@ -1239,6 +1239,27 @@ const Admin = () => {
   }
 
   if (!isAuthenticated) {
+    const isCredentialsError = loginError ? (loginError.toLowerCase().includes('credentials') || loginError.toLowerCase().includes('invalid')) : false;
+    const isLockoutError = loginError ? (loginError.toLowerCase().includes('locked') || loginError.toLowerCase().includes('failed attempts')) : false;
+    const isAccessDenied = loginError ? (loginError.toLowerCase().includes('privileges') || loginError.toLowerCase().includes('access denied')) : false;
+
+    let errorTitle = "Security Violation";
+    let ErrorIcon = ShieldAlert;
+
+    if (isCredentialsError) {
+      errorTitle = "Invalid Credentials";
+      ErrorIcon = XCircle;
+    } else if (isLockoutError) {
+      errorTitle = "Security Lockout";
+      ErrorIcon = ShieldAlert;
+    } else if (isAccessDenied) {
+      errorTitle = "Access Denied";
+      ErrorIcon = ShieldAlert;
+    } else if (loginError && (loginError.toLowerCase().includes('unavailable') || loginError.toLowerCase().includes('security alert'))) {
+      errorTitle = "Security Alert";
+      ErrorIcon = ShieldAlert;
+    }
+
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6 relative overflow-hidden font-body">
         {/* ── BACKGROUND VISUALS ── */}
@@ -1278,8 +1299,8 @@ const Admin = () => {
                 className="p-6 rounded-[2rem] bg-destructive/5 border border-destructive/20 text-destructive text-[11px] font-bold leading-relaxed mb-10 text-center"
               >
                 <div className="flex items-center justify-center gap-3 mb-2">
-                  <ShieldAlert size={18} />
-                  <span className="font-black uppercase tracking-[0.2em]">Security Violation</span>
+                  <ErrorIcon size={18} />
+                  <span className="font-black uppercase tracking-[0.2em]">{errorTitle}</span>
                 </div>
                 {loginError}
                 {loginError.includes("locked") && (
