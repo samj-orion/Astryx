@@ -12,8 +12,9 @@ const SECRET_SALT = "ASTRYX_BEYOND_THE_VOID_2026";
 export const obfuscateRoute = (path: string): string => {
   if (path === "/" || path === "*") return path;
   
-  // Create a pseudo-hash from the path and salt
-  const hash = btoa(`${path}:${SECRET_SALT}`)
+  const reversedPath = path.split("").reverse().join("");
+  // Create a pseudo-hash from the reversed path and salt
+  const hash = btoa(`${reversedPath}:${SECRET_SALT}`)
     .replace(/[+/=]/g, "") // Remove URL-unsafe characters
     .toLowerCase()
     .slice(0, 12); // Short, clean hash
