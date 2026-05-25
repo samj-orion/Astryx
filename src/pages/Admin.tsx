@@ -1765,8 +1765,13 @@ const Admin = () => {
                                 onClick={async () => {
                                   const newScore = prompt('Update Score:', (t.score || 0).toString());
                                   if (newScore !== null) {
-                                    const { error } = await supabase.from('hackathon_registrations').update({ score: parseInt(newScore) }).eq('id', t.id);
-                                    if (error) alert('Error: ' + error.message); else fetchData('hackathon');
+                                    const parsed = parseInt(newScore);
+                                    if (!isNaN(parsed)) {
+                                      const { error } = await supabase.from('hackathon_registrations').update({ score: parsed }).eq('id', t.id);
+                                      if (error) alert('Error: ' + error.message); else fetchData('hackathon');
+                                    } else {
+                                      alert('Invalid score');
+                                    }
                                   }
                                 }}
                                 className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-white/20 hover:text-primary hover:border-primary transition-all"
@@ -2773,8 +2778,41 @@ create policy "Admin All" on gallery for all using (true);`}
                     ) : (
                       <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4">
                         <button onClick={() => { setEditedTeam({ ...selectedTeam }); setIsEditingTeam(true); }} className="py-4 bg-white/5 border border-white/10 text-white/60 font-black rounded-2xl hover:text-accent hover:border-accent/30 transition-all text-[10px] uppercase tracking-widest">EDIT_DATA</button>
-                        <button onClick={() => { const s = prompt('SCORE:', (selectedTeam.score || 0).toString()); if(s) supabase.from('hackathon_registrations').update({score:parseInt(s)}).eq('id', selectedTeam.id).then(() => fetchData('hackathon')); }} className="py-4 bg-white/5 border border-white/10 text-white/60 font-black rounded-2xl hover:text-primary transition-all text-[10px] uppercase tracking-widest">SET_SCORE</button>
-                        <button onClick={() => { const r = prompt('RANK:', (selectedTeam.rank_number || 0).toString()); if(r) supabase.from('hackathon_registrations').update({rank_number:parseInt(r)}).eq('id', selectedTeam.id).then(() => fetchData('hackathon')); }} className="py-4 bg-white/5 border border-white/10 text-white/60 font-black rounded-2xl hover:text-accent transition-all text-[10px] uppercase tracking-widest">SET_RANK</button>
+                        <button onClick={() => { 
+                          const s = prompt('SCORE:', (selectedTeam.score || 0).toString()); 
+                          if (s !== null) { 
+                            const parsed = parseInt(s); 
+                            if (!isNaN(parsed)) {
+                              supabase.from('hackathon_registrations').update({score: parsed}).eq('id', selectedTeam.id).then(({ error }) => { 
+                                if (error) alert(error.message); 
+                                else { 
+                                  fetchData('hackathon'); 
+                                  setSelectedTeam(prev => prev ? { ...prev, score: parsed } : null); 
+                                } 
+                              }); 
+                            } else {
+                              alert('Invalid score');
+                            }
+                          } 
+                        }} className="py-4 bg-white/5 border border-white/10 text-white/60 font-black rounded-2xl hover:text-primary transition-all text-[10px] uppercase tracking-widest">SET_SCORE</button>
+                        
+                        <button onClick={() => { 
+                          const r = prompt('RANK:', (selectedTeam.rank_number || 0).toString()); 
+                          if (r !== null) { 
+                            const parsed = parseInt(r); 
+                            if (!isNaN(parsed)) {
+                              supabase.from('hackathon_registrations').update({rank_number: parsed}).eq('id', selectedTeam.id).then(({ error }) => { 
+                                if (error) alert(error.message); 
+                                else { 
+                                  fetchData('hackathon'); 
+                                  setSelectedTeam(prev => prev ? { ...prev, rank_number: parsed } : null); 
+                                } 
+                              });
+                            } else {
+                              alert('Invalid rank');
+                            }
+                          } 
+                        }} className="py-4 bg-white/5 border border-white/10 text-white/60 font-black rounded-2xl hover:text-accent transition-all text-[10px] uppercase tracking-widest">SET_RANK</button>
                         <button onClick={() => setIsTeamModalOpen(false)} className="py-4 bg-primary text-background font-black rounded-2xl shadow-xl shadow-primary/20 hover:scale-[1.02] transition-all text-[10px] uppercase tracking-widest">CLOSE_INTEL</button>
                       </div>
                     )}
