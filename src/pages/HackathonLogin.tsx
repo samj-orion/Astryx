@@ -71,7 +71,7 @@ const HackathonLogin = () => {
         };
         
         secureStorage.setItem('hackathon_team', sanitizedTeam);
-        rateLimit.recordAttempt('hackathon_team', true);
+        rateLimit.recordAttempt('hackathon', true);
         navigate(SECURE_ROUTES.HACKATHON_DASHBOARD);
       } else {
         rateLimit.recordAttempt('hackathon', false);

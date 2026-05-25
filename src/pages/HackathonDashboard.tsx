@@ -32,6 +32,36 @@ const HackathonDashboard = () => {
   const [problemStatement, setProblemStatement] = useState('');
   const [projectLink, setProjectLink] = useState('');
 
+  const fetchFreshData = async (id: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('hackathon_registrations')
+        .select('*')
+        .eq('registration_id', id)
+        .single();
+
+      if (error) throw error;
+      if (data) {
+        setTeam(data);
+        const sanitizedTeam = {
+          registration_id: data.registration_id,
+          team_name: data.team_name,
+          team_size: data.team_size,
+          id: data.id,
+          status: data.status,
+          l_name: data.l_name
+        };
+        secureStorage.setItem('hackathon_team', sanitizedTeam);
+        setProblemStatement(data.problem_statement || '');
+        setProjectLink(data.project_link || '');
+      }
+    } catch (e) {
+      console.error('Data fetch error', e);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     const parsed = secureStorage.getItem('hackathon_team');
     if (!parsed) {
@@ -62,36 +92,6 @@ const HackathonDashboard = () => {
       supabase.removeChannel(channel);
     };
   }, [navigate]);
-
-  const fetchFreshData = async (id: string) => {
-    try {
-      const { data, error } = await supabase
-        .from('hackathon_registrations')
-        .select('*')
-        .eq('registration_id', id)
-        .single();
-
-      if (error) throw error;
-      if (data) {
-        setTeam(data);
-        const sanitizedTeam = {
-          registration_id: data.registration_id,
-          team_name: data.team_name,
-          team_size: data.team_size,
-          id: data.id,
-          status: data.status,
-          l_name: data.l_name
-        };
-        secureStorage.setItem('hackathon_team', sanitizedTeam);
-        setProblemStatement(data.problem_statement || '');
-        setProjectLink(data.project_link || '');
-      }
-    } catch (e) {
-      console.error('Data fetch error', e);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
