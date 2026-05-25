@@ -54,7 +54,7 @@ const HackathonLogin = () => {
 
       if (sbError) throw sbError;
 
-      if (data && bcrypt.compareSync(password, data.password || '')) {
+      if (data && bcrypt.compareSync(password.trim(), data.password || '')) {
         // Get the session secret from cookie (it's automatically created by secureStorage if missing)
         const sessionSecret = document.cookie.split('; ').find(row => row.startsWith('astx_sess_bind='))?.split('=')[1] || '';
         const fingerprint = btoa(navigator.userAgent + navigator.language + sessionSecret).slice(0, 24);
@@ -75,7 +75,7 @@ const HackathonLogin = () => {
         navigate(SECURE_ROUTES.HACKATHON_DASHBOARD);
       } else {
         rateLimit.recordAttempt('hackathon', false);
-        setError('Invalid Team ID or Password.');
+        setError('Invalid Team ID or Password. (Check for extra spaces if you copy-pasted)');
       }
     } catch (err: any) {
       rateLimit.recordAttempt('hackathon', false);
