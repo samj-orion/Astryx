@@ -63,7 +63,7 @@ const HackathonDashboard = () => {
   };
 
   useEffect(() => {
-    const parsed = secureStorage.getItem('hackathon_team');
+    const parsed = secureStorage.getItem('hackathon_team') as any;
     if (!parsed) {
       navigate('/hackathon-login');
       return;
@@ -98,7 +98,7 @@ const HackathonDashboard = () => {
     setIsSaving(true);
     try {
       // 🛡️ SECURITY: Always pull ID from encrypted vault, never trust local state for updates
-      const vaultData = secureStorage.getItem('hackathon_team');
+      const vaultData = secureStorage.getItem('hackathon_team') as any;
       if (!vaultData || !vaultData.registration_id) throw new Error("Security verification failed");
 
       const { error } = await supabase
