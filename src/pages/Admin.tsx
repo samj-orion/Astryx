@@ -1767,8 +1767,12 @@ const Admin = () => {
                                   if (newScore !== null) {
                                     const parsed = parseInt(newScore);
                                     if (!isNaN(parsed)) {
+                                      setHackathonTeams(prev => prev.map(team => team.id === t.id ? { ...team, score: parsed } : team));
                                       const { error } = await supabase.from('hackathon_registrations').update({ score: parsed }).eq('id', t.id);
-                                      if (error) alert('Error: ' + error.message); else fetchData('hackathon');
+                                      if (error) {
+                                        alert('Error: ' + error.message);
+                                        fetchData('hackathon');
+                                      }
                                     } else {
                                       alert('Invalid score');
                                     }
@@ -2765,6 +2769,8 @@ create policy "Admin All" on gallery for all using (true);`}
                           setIsLoading(true);
                           try {
                             const dataToUpdate = { ...editedTeam };
+                            delete dataToUpdate.score;
+                            delete dataToUpdate.rank_number;
                             for (let i = editedTeam.team_size + 1; i <= 4; i++) {
                               dataToUpdate[`m${i}_name`] = null; dataToUpdate[`m${i}_email`] = null;
                             }
@@ -2783,12 +2789,13 @@ create policy "Admin All" on gallery for all using (true);`}
                           if (s !== null) { 
                             const parsed = parseInt(s); 
                             if (!isNaN(parsed)) {
+                              setSelectedTeam(prev => prev ? { ...prev, score: parsed } : null);
+                              setHackathonTeams(prev => prev.map(team => team.id === selectedTeam.id ? { ...team, score: parsed } : team));
                               supabase.from('hackathon_registrations').update({score: parsed}).eq('id', selectedTeam.id).then(({ error }) => { 
-                                if (error) alert(error.message); 
-                                else { 
-                                  fetchData('hackathon'); 
-                                  setSelectedTeam(prev => prev ? { ...prev, score: parsed } : null); 
-                                } 
+                                if (error) {
+                                  alert(error.message);
+                                  fetchData('hackathon');
+                                }
                               }); 
                             } else {
                               alert('Invalid score');
@@ -2801,12 +2808,13 @@ create policy "Admin All" on gallery for all using (true);`}
                           if (r !== null) { 
                             const parsed = parseInt(r); 
                             if (!isNaN(parsed)) {
+                              setSelectedTeam(prev => prev ? { ...prev, rank_number: parsed } : null);
+                              setHackathonTeams(prev => prev.map(team => team.id === selectedTeam.id ? { ...team, rank_number: parsed } : team));
                               supabase.from('hackathon_registrations').update({rank_number: parsed}).eq('id', selectedTeam.id).then(({ error }) => { 
-                                if (error) alert(error.message); 
-                                else { 
-                                  fetchData('hackathon'); 
-                                  setSelectedTeam(prev => prev ? { ...prev, rank_number: parsed } : null); 
-                                } 
+                                if (error) {
+                                  alert(error.message);
+                                  fetchData('hackathon');
+                                }
                               });
                             } else {
                               alert('Invalid rank');
