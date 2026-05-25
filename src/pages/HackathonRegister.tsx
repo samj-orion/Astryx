@@ -52,9 +52,13 @@ const HackathonRegister = () => {
     const handleInteraction = () => setHumanInteraction(true);
     window.addEventListener('scroll', handleInteraction, { once: true });
     window.addEventListener('mousemove', handleInteraction, { once: true });
+    window.addEventListener('touchstart', handleInteraction, { once: true });
+    window.addEventListener('keydown', handleInteraction, { once: true });
     return () => {
       window.removeEventListener('scroll', handleInteraction);
       window.removeEventListener('mousemove', handleInteraction);
+      window.removeEventListener('touchstart', handleInteraction);
+      window.removeEventListener('keydown', handleInteraction);
     };
   }, []);
   const [searchParams] = useSearchParams();
@@ -278,8 +282,8 @@ const HackathonRegister = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
     } catch (err: any) {
-      console.error('Registration Security Error:', err.message);
-      setError('❌ System Validation Intercepted. Please check your network or try again.');
+      console.error('Registration Security Error:', err);
+      setError('Registration Error: ' + (err.message || 'Validation Intercepted. Please check your network.'));
     } finally {
       setIsSubmitting(false);
     }
