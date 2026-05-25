@@ -27,7 +27,8 @@ const getSessionSecret = () => {
   // Set cookie with 24h expiry, SameSite=Strict for security
   const d = new Date();
   d.setTime(d.getTime() + (24 * 60 * 60 * 1000));
-  document.cookie = `astx_sess_bind=${newSecret};expires=${d.toUTCString()};path=/;SameSite=Strict;Secure`;
+  const isSecure = window.location.protocol === 'https:' ? ';Secure' : '';
+  document.cookie = `astx_sess_bind=${newSecret};expires=${d.toUTCString()};path=/;SameSite=Lax${isSecure}`;
   return newSecret;
 };
 

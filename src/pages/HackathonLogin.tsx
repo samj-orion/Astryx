@@ -77,10 +77,10 @@ const HackathonLogin = () => {
         rateLimit.recordAttempt('hackathon', false);
         setError('Invalid Team ID or Password.');
       }
-    } catch (err) {
+    } catch (err: any) {
       rateLimit.recordAttempt('hackathon', false);
       console.error('Login Error:', err);
-      setError('❌ Secure Connection Interrupted. System Protected.');
+      setError('Error: ' + (err.message || 'Secure Connection Interrupted'));
     } finally {
       setIsLoading(false);
     }
