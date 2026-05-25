@@ -1771,8 +1771,8 @@ const Admin = () => {
                                       const { error } = await supabase.from('hackathon_registrations').update({ score: parsed }).eq('id', t.id);
                                       if (error) {
                                         alert('Error: ' + error.message);
-                                        fetchData('hackathon');
                                       }
+                                      fetchData('hackathon');
                                     } else {
                                       alert('Invalid score');
                                     }
@@ -1782,6 +1782,28 @@ const Admin = () => {
                                 title="Update Score"
                               >
                                 <Zap size={16} />
+                              </button>
+                              <button
+                                onClick={async () => {
+                                  const newRank = prompt('Update Rank:', (t.rank_number || 0).toString());
+                                  if (newRank !== null) {
+                                    const parsed = parseInt(newRank);
+                                    if (!isNaN(parsed)) {
+                                      setHackathonTeams(prev => prev.map(team => team.id === t.id ? { ...team, rank_number: parsed } : team));
+                                      const { error } = await supabase.from('hackathon_registrations').update({ rank_number: parsed }).eq('id', t.id);
+                                      if (error) {
+                                        alert('Error: ' + error.message);
+                                      }
+                                      fetchData('hackathon');
+                                    } else {
+                                      alert('Invalid rank');
+                                    }
+                                  }
+                                }}
+                                className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-white/20 hover:text-accent hover:border-accent transition-all"
+                                title="Update Rank"
+                              >
+                                <Trophy size={16} />
                               </button>
                               <button
                                 onClick={() => { setSelectedTeam(t); setIsTeamModalOpen(true); }}
@@ -2653,6 +2675,20 @@ create policy "Admin All" on gallery for all using (true);`}
                               <input type="text" placeholder="NAME" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-[10px] font-black uppercase tracking-widest text-white" value={editedTeam.l_name} onChange={e => setEditedTeam({ ...editedTeam, l_name: e.target.value })} />
                               <input type="email" placeholder="EMAIL" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-[10px] font-black uppercase tracking-widest text-white" value={editedTeam.l_email} onChange={e => setEditedTeam({ ...editedTeam, l_email: e.target.value })} />
                               <input type="tel" placeholder="PHONE" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-[10px] font-black uppercase tracking-widest text-white" value={editedTeam.l_phone} onChange={e => setEditedTeam({ ...editedTeam, l_phone: e.target.value })} />
+                              
+                              <div className="pt-4 mt-4 border-t border-white/10 space-y-4">
+                                <h4 className="text-[9px] font-black text-white/40 uppercase tracking-widest">Tactical Assessment</h4>
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div className="space-y-2">
+                                    <label className="text-[8px] font-black text-white/20 uppercase tracking-widest">Score</label>
+                                    <input type="number" placeholder="SCORE" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-[10px] font-black uppercase tracking-widest text-primary" value={editedTeam.score || ''} onChange={e => setEditedTeam({ ...editedTeam, score: parseInt(e.target.value) || 0 })} />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <label className="text-[8px] font-black text-white/20 uppercase tracking-widest">Rank</label>
+                                    <input type="number" placeholder="RANK" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-[10px] font-black uppercase tracking-widest text-accent" value={editedTeam.rank_number || ''} onChange={e => setEditedTeam({ ...editedTeam, rank_number: parseInt(e.target.value) || 0 })} />
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           ) : (
                             <>
@@ -2769,8 +2805,6 @@ create policy "Admin All" on gallery for all using (true);`}
                           setIsLoading(true);
                           try {
                             const dataToUpdate = { ...editedTeam };
-                            delete dataToUpdate.score;
-                            delete dataToUpdate.rank_number;
                             for (let i = editedTeam.team_size + 1; i <= 4; i++) {
                               dataToUpdate[`m${i}_name`] = null; dataToUpdate[`m${i}_email`] = null;
                             }
@@ -2783,39 +2817,37 @@ create policy "Admin All" on gallery for all using (true);`}
                       </>
                     ) : (
                       <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <button onClick={() => { setEditedTeam({ ...selectedTeam }); setIsEditingTeam(true); }} className="py-4 bg-white/5 border border-white/10 text-white/60 font-black rounded-2xl hover:text-accent hover:border-accent/30 transition-all text-[10px] uppercase tracking-widest">EDIT_DATA</button>
-                        <button onClick={() => { 
+                        <button onClick={() => { { setEditedTeam({ ...selectedTeam }); setIsEditingTeam(true); } }} className="py-4 bg-white/5 border border-white/10 text-white/60 font-black rounded-2xl hover:text-accent hover:border-accent/30 transition-all text-[10px] uppercase tracking-widest">EDIT_DATA</button>
+                        <button onClick={async () => { 
                           const s = prompt('SCORE:', (selectedTeam.score || 0).toString()); 
                           if (s !== null) { 
                             const parsed = parseInt(s); 
                             if (!isNaN(parsed)) {
                               setSelectedTeam(prev => prev ? { ...prev, score: parsed } : null);
                               setHackathonTeams(prev => prev.map(team => team.id === selectedTeam.id ? { ...team, score: parsed } : team));
-                              supabase.from('hackathon_registrations').update({score: parsed}).eq('id', selectedTeam.id).then(({ error }) => { 
-                                if (error) {
-                                  alert(error.message);
-                                  fetchData('hackathon');
-                                }
-                              }); 
+                              const { error } = await supabase.from('hackathon_registrations').update({score: parsed}).eq('id', selectedTeam.id);
+                              if (error) {
+                                alert(error.message);
+                              }
+                              fetchData('hackathon');
                             } else {
                               alert('Invalid score');
                             }
                           } 
                         }} className="py-4 bg-white/5 border border-white/10 text-white/60 font-black rounded-2xl hover:text-primary transition-all text-[10px] uppercase tracking-widest">SET_SCORE</button>
                         
-                        <button onClick={() => { 
+                        <button onClick={async () => { 
                           const r = prompt('RANK:', (selectedTeam.rank_number || 0).toString()); 
                           if (r !== null) { 
                             const parsed = parseInt(r); 
                             if (!isNaN(parsed)) {
                               setSelectedTeam(prev => prev ? { ...prev, rank_number: parsed } : null);
                               setHackathonTeams(prev => prev.map(team => team.id === selectedTeam.id ? { ...team, rank_number: parsed } : team));
-                              supabase.from('hackathon_registrations').update({rank_number: parsed}).eq('id', selectedTeam.id).then(({ error }) => { 
-                                if (error) {
-                                  alert(error.message);
-                                  fetchData('hackathon');
-                                }
-                              });
+                              const { error } = await supabase.from('hackathon_registrations').update({rank_number: parsed}).eq('id', selectedTeam.id);
+                              if (error) {
+                                alert(error.message);
+                              }
+                              fetchData('hackathon');
                             } else {
                               alert('Invalid rank');
                             }
