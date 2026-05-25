@@ -3,40 +3,23 @@
  * Obfuscates sensitive paths to prevent discovery via guessing
  */
 
-const SECRET_SALT = "ASTRYX_BEYOND_THE_VOID_2026";
-
-/**
- * Simple obfuscation function (Base64 + Salt + Slice)
- * Not real encryption, but makes URLs non-guessable
- */
-export const obfuscateRoute = (path: string): string => {
-  if (path === "/" || path === "*") return path;
-  
-  const reversedPath = path.split("").reverse().join("");
-  // Create a pseudo-hash from the reversed path and salt
-  const hash = btoa(`${reversedPath}:${SECRET_SALT}`)
-    .replace(/[+/=]/g, "") // Remove URL-unsafe characters
-    .toLowerCase()
-    .slice(0, 12); // Short, clean hash
-    
-  return `/_v${hash}`;
-};
-
-/**
- * Tactical Route Mapping
- * Define all sensitive paths here to be obfuscated
- */
 export const SECURE_ROUTES = {
-  ADMIN: obfuscateRoute("/admin"),
-  MEMBER_LOGIN: obfuscateRoute("/member-login"),
-  MEMBER_DASHBOARD: obfuscateRoute("/member-dashboard"),
-  HACKATHON_LOGIN: obfuscateRoute("/hackathon-login"),
-  HACKATHON_DASHBOARD: obfuscateRoute("/hackathon-dashboard"),
-  HACKATHON_REGISTER: obfuscateRoute("/hackathon-register"),
-  ATTENDANCE: obfuscateRoute("/attendance"),
-  MANAGE_EVENTS: obfuscateRoute("/manage-events"),
-  WRITE_BLOG: obfuscateRoute("/write-blog"),
-  MEMBERS: obfuscateRoute("/members"),
-  JOIN: obfuscateRoute("/join"),
-  GALLERY: obfuscateRoute("/gallery"),
+  ADMIN: "/_v_adm_9x3k2m",
+  MEMBER_LOGIN: "/_v_mem_auth_7p2n8v",
+  MEMBER_DASHBOARD: "/_v_mem_dash_4v8n1x",
+  HACKATHON_LOGIN: "/_v_hck_auth_2x9p5c",
+  HACKATHON_DASHBOARD: "/_v_hck_dash_5m1k9z",
+  HACKATHON_REGISTER: "/_v_hck_reg_8n4v2b",
+  ATTENDANCE: "/_v_att_6k3m9n",
+  MANAGE_EVENTS: "/_v_evt_3b7v2c",
+  WRITE_BLOG: "/_v_blg_9n4x1z",
+  MEMBERS: "/_v_mbs_2c8v5m",
+  JOIN: "/_v_jon_7x2n9p",
+  GALLERY: "/_v_gal_4v1m8c",
 };
+
+// Legacy fallback for any code still trying to call this
+export const obfuscateRoute = (path: string): string => {
+  return path;
+};
+
