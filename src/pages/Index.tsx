@@ -253,14 +253,14 @@ const Index = () => {
               <div className="mt-auto space-y-6 pt-8 border-t border-white/5">
                 <div className="grid grid-cols-2 gap-4">
                   <Link 
-                    to={SECURE_ROUTES.HACKATHON_LOGIN} 
+                    to="/hackathon-login" 
                     onClick={toggleMenu}
                     className="flex flex-col items-center justify-center gap-2 py-6 border border-white/10 rounded-2xl bg-white/5"
                   >
                     <span className="text-[10px] font-black uppercase tracking-widest text-white">Team Login</span>
                   </Link>
                   <Link 
-                    to={SECURE_ROUTES.MEMBER_LOGIN} 
+                    to="/member-login" 
                     onClick={toggleMenu}
                     className="flex flex-col items-center justify-center gap-2 py-6 bg-primary text-background rounded-2xl"
                   >
@@ -405,10 +405,10 @@ const Index = () => {
           </div>
           {/* RIGHT: LOGIN PROTOCOLS */}
           <div className="hidden lg:flex items-center gap-4 relative z-20 ml-auto">
-            <Link to={SECURE_ROUTES.HACKATHON_LOGIN} className="px-8 py-3 text-[11px] font-black uppercase tracking-[0.2em] border border-white/10 rounded-xl hover:bg-white/5 hover:border-white/30 transition-all text-white/60 hover:text-white">
+            <Link to="/hackathon-login" className="px-8 py-3 text-[11px] font-black uppercase tracking-[0.2em] border border-white/10 rounded-xl hover:bg-white/5 hover:border-white/30 transition-all text-white/60 hover:text-white">
               Team Login
             </Link>
-            <Link to={SECURE_ROUTES.MEMBER_LOGIN} className="px-8 py-3 text-[11px] font-black uppercase tracking-[0.2em] bg-primary text-background rounded-xl shadow-[0_0_30px_rgba(195,100,50,0.3)] hover:scale-105 transition-all">
+            <Link to="/member-login" className="px-8 py-3 text-[11px] font-black uppercase tracking-[0.2em] bg-primary text-background rounded-xl shadow-[0_0_30px_rgba(195,100,50,0.3)] hover:scale-105 transition-all">
               Member Login
             </Link>
           </div>
